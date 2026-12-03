@@ -21,6 +21,16 @@
     display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;font-size:13px;letter-spacing:.08em}
   #info{opacity:.88;line-height:1.7;flex:1;min-width:0}
   #info b{font-weight:400;font-size:16px;letter-spacing:.15em}
+  /* 銀河・星系の名前はタップで変えられる */
+  #info .rn{pointer-events:auto;cursor:pointer}
+  .rnIco{font-size:12px;opacity:.45;margin-left:6px;letter-spacing:0}
+  #giRename{border:0;background:none;min-height:0;padding:0 4px;font-size:13px;opacity:.5;color:inherit}
+  #rename{z-index:20;background:rgba(5,6,13,.82);display:none}
+  #rename .rnCard{width:100%;max-width:360px;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;background:rgba(16,18,36,.96);text-align:left}
+  #rename h3{font-weight:400;font-size:15px;letter-spacing:.15em;margin:0 0 12px}
+  #rnInput{width:100%;box-sizing:border-box;background:rgba(0,0,0,.35);color:inherit;border:1px solid rgba(255,255,255,.2);border-radius:12px;font-size:16px;padding:10px 12px;font-family:inherit}
+  #rnNote{font-size:12px;opacity:.6;margin:6px 0 14px}
+  #rnReset{width:100%;margin-top:8px;font-size:13px;min-height:38px}
   #btns{display:flex;gap:6px;pointer-events:auto;flex-shrink:0;white-space:nowrap}
   #hint{position:fixed;left:0;right:0;top:calc(110px + env(safe-area-inset-top));text-align:center;font-size:14.5px;
     letter-spacing:.06em;line-height:1.85;pointer-events:none;transition:opacity .6s;opacity:.85;padding:0 20px}
@@ -48,13 +58,14 @@
   #labInfo .lr span{opacity:.75;margin-right:8px}
   .labgrid button i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 3px}
   .labgrid button.sel{border-color:rgba(232,217,168,.9);background:rgba(232,217,168,.16)}
-  /* 下のタブ：星の海に浮かぶ、ガラスの帯。どの画面でも出ている */
-  /* iPhone の下の横線（ホームバー）の余白をそのまま足すとすき間が広すぎるので、横線にかからない範囲で下に寄せる */
-  :root{--navB:max(8px,calc(env(safe-area-inset-bottom) - 18px))}
-  :root.vpcut{--navB:8px}
-  #nav{position:fixed;left:12px;right:12px;bottom:var(--navB);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
-    height:60px;padding:0 4px;border-radius:22px;background:linear-gradient(180deg,rgba(26,28,52,.72),rgba(10,12,26,.82));
-    border:1px solid rgba(255,255,255,.09);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
+  /* 下のタブ：画面のいちばん下にくっついた、ガラスの帯。どの画面でも出ている */
+  /* iPhone では、ホームの横線（ホームバー）の分だけ帯を下にのばし、ボタンはその上に置く。
+     iOS がページの下を隠しているとき（vpcut）は、横線はもうページの外なので、のばさない */
+  :root{--navPad:env(safe-area-inset-bottom);--navTop:calc(60px + var(--navPad))}
+  :root.vpcut{--navPad:0px}
+  #nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    height:var(--navTop);box-sizing:border-box;padding:0 4px var(--navPad);border-radius:22px 22px 0 0;background:linear-gradient(180deg,rgba(26,28,52,.78),rgba(10,12,26,.9));
+    border:1px solid rgba(255,255,255,.09);border-bottom:0;box-shadow:0 -8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);
     -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);z-index:9;max-width:520px;margin:0 auto}
   #nav button{position:relative;border:0;background:none;border-radius:16px;padding:0;min-height:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
     font-size:10.5px;letter-spacing:.06em;line-height:1;color:rgba(214,218,236,.55);transition:color .25s}
@@ -64,11 +75,15 @@
   #nav button.on::before{content:'';position:absolute;top:5px;width:4px;height:4px;border-radius:50%;background:#f4d68c;box-shadow:0 0 8px #f4d68c}
   #nav button:active svg{transform:scale(.9)}
   #nav .dot2{position:absolute;top:9px;right:calc(50% - 17px);min-width:8px;height:8px;border-radius:4px;background:#ffb36b;box-shadow:0 0 6px #ffb36b}
-  .sheet{bottom:calc(70px + var(--navB))!important}
-  #peek{bottom:calc(72px + var(--navB))!important}
-  #records,#mypage{padding-bottom:calc(88px + var(--navB))!important}
+  .sheet{bottom:calc(var(--navTop) + 10px)!important}
+  #peek{bottom:calc(var(--navTop) + 12px)!important}
+  #records,#mypage,#inbox{padding-bottom:calc(var(--navTop) + 28px)!important}
+  body.giOpen #hint{opacity:0!important}   /* 星系の説明を開いている間は、上の案内の文字を隠して銀河を見やすく */
   .sheet{transition:transform .38s cubic-bezier(.3,.7,.3,1),opacity .3s}
   #nav{transition:transform .38s cubic-bezier(.3,.7,.3,1),opacity .3s}
+  /* 鑑定・星・地上の画面では、下のメニューを隠して広く使う（戻るのは左上の「←」） */
+  body.noNav{--navTop:var(--navPad)}
+  body.noNav #nav{transform:translateY(110%);opacity:0;pointer-events:none}
   #hint{transition:opacity .3s}
   body.min .sheet{transform:translate(-50%,calc(100% + 120px));opacity:0;pointer-events:none}
 
@@ -159,7 +174,7 @@
   #inbox li .w{font-size:12px;opacity:.65;display:block}
   #inbox .close{display:block;margin:20px auto 0}
   #inboxBadge{display:none;position:absolute;top:-6px;right:-6px;background:#e8a060;color:#1a1208;border-radius:9px;padding:0 5px;font-size:11px;line-height:17px;min-width:8px}
-  #coach{position:fixed;left:14px;right:14px;bottom:calc(76px + var(--navB));z-index:7;max-width:440px;margin:0 auto;display:none;
+  #coach{position:fixed;left:14px;right:14px;bottom:calc(var(--navTop) + 16px);z-index:7;max-width:440px;margin:0 auto;display:none;
     background:linear-gradient(180deg,rgba(30,30,58,.92),rgba(16,18,38,.92));border:1px solid rgba(244,214,140,.45);border-radius:16px;padding:10px 14px 12px;
     font-size:14.5px;line-height:1.65;box-shadow:0 8px 28px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:chIn .4s ease}
   #coach.top{bottom:auto;top:calc(92px + env(safe-area-inset-top))}
@@ -322,7 +337,7 @@
 </div>
 
 <div id="galInfo" class="sheet">
-  <h3><span id="giName"></span><span id="giCls"></span></h3>
+  <h3><span id="giName"></span><button id="giRename" aria-label="名前を変える">✎</button><span id="giCls"></span></h3>
   <div id="giStatus" style="font-size:14px;line-height:1.7;margin-bottom:8px"></div>
   <dl id="giSpec" style="display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13px;margin:0 0 12px;opacity:.9"></dl>
   <div class="row2"><button id="giClose">閉じる</button><button id="giGo" class="primary">この星系へ</button></div>
@@ -356,6 +371,13 @@
   <button id="gBack" style="width:100%">星へ戻る</button>
 </div>
 <div id="replayCap"><div id="rcYear"></div><div id="rcText"></div><div style="font-size:11.5px;opacity:.5;margin-top:6px">タップで終わる</div></div>
+<div id="rename" class="overlay"><div class="rnCard">
+  <h3 id="rnTitle">名前をつける</h3>
+  <input id="rnInput" type="text" maxlength="14" autocomplete="off" enterkeyhint="done">
+  <div id="rnNote"></div>
+  <div class="row2"><button id="rnCancel">やめる</button><button id="rnOk" class="primary">この名前にする</button></div>
+  <button id="rnReset">もとの名前にもどす</button>
+</div></div>
 <div id="msg" class="overlay"><h1></h1><div></div></div>
 
 <div id="card" class="sheet">
@@ -461,6 +483,9 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 8, d: '2026-12-04', s: '銀河と星系に、好きな名前をつけられるようになった。鑑定・星・地上の画面では下のメニューを隠し、パネルが出ても星や原石が隠れないようにした' },
+  { v: 7, d: '2026-12-04', s: '下のメニューを、画面のいちばん下にくっつけた' },
+  { v: 6, d: '2026-12-04', s: '銀河の中心を、前の位置と第5版の間に戻した' },
   { v: 5, d: '2026-12-04', s: '銀河の画面で、銀河の中心を少し下に置いた' },
   { v: 4, d: '2026-12-04', s: 'iPhone のホーム画面から開いたとき、下のメニューをできるだけ下に寄せた' },
   { v: 3, d: '2026-12-04', s: 'マイページで、いま開いている版と更新のあゆみが見られるようになった' },
@@ -502,8 +527,10 @@ function resize() {
 }
 // メニューを閉じているときは、画面いっぱいを使って大きく見せる
 const NAV_H = 78;   // 下のタブのぶん、星を少し上に寄せる
+const NO_NAV = ['appraise', 'planet', 'ground'];   // 操作が中心の画面では、下のメニューを隠す
 function layout(ease) {
-  const H = innerHeight - NAV_H * 0.6;
+  const noNav = NO_NAV.includes(view); document.body.classList.toggle('noNav', noNav);
+  const H = innerHeight - (noNav ? 0 : NAV_H * 0.6);
   if (layoutView !== null && layoutView !== view) {
     // 星や星系、地上を開いたときは、メニューを閉じた状態から始める（眺めるのが先、操作したいときに開く）
     const v = view;
@@ -516,10 +543,42 @@ function layout(ease) {
   if (view === 'planet') { tR = m ? Math.min(W * 0.4, H * 0.25) : Math.min(W * 0.3, H * 0.16); tCY = m ? H * 0.52 : H * 0.365; }
   else if (view === 'appraise') { tR = m ? Math.min(W * 0.36, H * 0.24) : Math.min(W * 0.3, H * 0.19); tCY = m ? H * 0.5 : H * 0.43; }
   else if (view === 'lab') { tR = m ? Math.min(W * 0.26, H * 0.16) : Math.min(W * 0.19, H * 0.1); tCY = m ? H * 0.47 : H * 0.25; }
-  else if (view === 'galaxy') { tR = Math.min(W * 0.33, H * 0.21); tCY = m ? H * 0.54 : H * 0.52; }   // 銀河は上の案内の文字にかからないよう、少し下に置く
+  else if (view === 'galaxy') { tR = Math.min(W * 0.33, H * 0.21); tCY = m ? H * 0.52 : H * 0.46; }   // 銀河は上の案内の文字にかかりにくいよう、少し下に置く（0.40→0.52 は下すぎた）
   else { tR = Math.min(W * 0.33, H * 0.21); tCY = m ? H * 0.5 : H * 0.4; }
+  base = { R: tR, CY: tCY, RS: tRS, GR: tGR };
+  fitToSheets();
   if (!ease || R === undefined || layoutView !== view) { R = tR; CY = tCY; RS = tRS; GR = tGR; }
   layoutView = view;
+}
+// パネルやメニューが出ているときは、星・原石・銀河を、上の文字とパネルの間に収まるように寄せる
+let base = null;
+const FIT_SHEETS = ['tray', 'appraise', 'panel', 'card', 'starInfo', 'galInfo', 'searchBar', 'lab', 'vaultSheet', 'peek'];
+function fitToSheets() {
+  if (!base) return;
+  document.body.classList.toggle('giOpen', view === 'galaxy' && $('galInfo').style.display === 'block');
+  tR = base.R; tCY = base.CY; tRS = base.RS; tGR = base.GR;
+  const key = view === 'galaxy' ? 'GR' : view === 'system' ? 'RS' : ['planet', 'appraise', 'lab'].includes(view) ? 'R' : null;
+  if (!key) return;
+  let bottom = innerHeight;
+  if (!document.body.classList.contains('noNav')) bottom = Math.min(bottom, $('nav').getBoundingClientRect().top);
+  if (!minimized) for (const id of FIT_SHEETS) {
+    const el = $(id); if (!el || el.style.display !== 'block' && !(id === 'peek' && getComputedStyle(el).display !== 'none' && +getComputedStyle(el).opacity > 0.1)) continue;
+    const r = el.getBoundingClientRect(); if (r.height > 4 && r.top > 0) bottom = Math.min(bottom, r.top);
+  }
+  bottom -= 8;
+  const top = $('info').getBoundingClientRect().bottom + 8;
+  // 星系の説明を開いているときは、銀河の大きさはそのままで、選んだ星系が空いたところに来るようにずらす
+  if (key === 'GR' && selSys && $('galInfo').style.display === 'block') { tCY = (top + bottom) / 2 - selSys.y * base.GR; return; }
+  // 中心から下へどこまで描くか（ラベルや鑑定の文字のぶんも少し足す）
+  const r0 = base[key], ext = k => key === 'GR' ? k * 0.95 + 24 : key === 'RS' ? k + 16 : k * 1.12 + (view === 'appraise' ? 34 : 12);
+  if (base.CY + ext(r0) <= bottom) return;
+  let k = r0, cy = bottom - ext(k);
+  if (cy - k < top) {   // 上にもはみ出すなら、少し小さくする
+    k = Math.max(r0 * 0.55, Math.min(r0, (bottom - top) / 2 / (ext(r0) / r0)));
+    cy = Math.max(top + k, bottom - ext(k));
+  }
+  if (key === 'GR') tGR = k; else if (key === 'RS') tRS = k; else tR = k;
+  tCY = cy;
 }
 function easeLayout() {
   const k = 0.16;
@@ -871,7 +930,7 @@ function makeGalaxy(seed) {
     const ang = arm * Math.PI + t * 4.2 + (rand() - 0.5) * 0.5, rad = 0.12 + t * 0.78 + (rand() - 0.5) * 0.08;
     const x = Math.cos(ang) * rad, y = Math.sin(ang) * rad * 0.82;
     if (systems.some(q => Math.hypot(q.x - x, q.y - y) < 0.26)) continue;
-    systems.push({ id: systems.length, name: GAL_NAMES[systems.length] + '星系', star: types(), x, y, sys: null });
+    systems.push({ id: systems.length, name: GAL_NAMES[systems.length] + '星系', defName: GAL_NAMES[systems.length] + '星系', star: types(), x, y, sys: null });
   }
   systems[0].star = 'yellow';
   for (const i of [5, 9]) if (systems[i]) systems[i].star = 'binary';   // 連星は、星々の神になると育てられる
@@ -880,7 +939,44 @@ function makeGalaxy(seed) {
     const arm = i % 2, t = Math.pow(rand(), 0.8), a = arm * Math.PI + t * 4.4 + (rand() - 0.5) * (0.9 - t * 0.4), r = 0.05 + t * 0.95 + (rand() - 0.5) * 0.1;
     dust.push({ x: Math.cos(a) * r, y: Math.sin(a) * r * 0.82, s: rand() * 1.3 + 0.3, a: 0.15 + rand() * 0.45, c: rand() < 0.2 ? '255,220,190' : '190,205,255' });
   }
-  return { seed, systems, dust };
+  return { seed, systems, dust, name: GAL_DEFAULT };
+}
+// ---------- 名前：銀河と星系には、好きな名前をつけられる ----------
+// 保存データには、変えた名前だけを names に書く（なければ、もとの名前のまま）
+const GAL_DEFAULT = 'ほしのうみ銀河';
+function applyNames(n) {
+  if (!n) return;
+  if (n.gal) galaxy.name = n.gal;
+  for (const e of galaxy.systems) if (n.sys && n.sys[e.id]) e.name = n.sys[e.id];
+}
+function serNames() {
+  const sysN = {};
+  for (const e of galaxy.systems) if (e.name !== e.defName) sysN[e.id] = e.name;
+  const n = {};
+  if (galaxy.name !== GAL_DEFAULT) n.gal = galaxy.name;
+  if (Object.keys(sysN).length) n.sys = sysN;
+  return Object.keys(n).length ? n : undefined;
+}
+let renaming = null;   // { kind: 'gal' | 'sys', e }
+function openRename(kind, e) {
+  renaming = { kind, e };
+  const cur = kind === 'gal' ? galaxy.name : e.name, def = kind === 'gal' ? GAL_DEFAULT : e.defName;
+  $('rnTitle').textContent = kind === 'gal' ? 'この銀河に名前をつける' : 'この星系に名前をつける';
+  $('rnInput').value = cur; $('rnInput').placeholder = def;
+  $('rnNote').textContent = `14文字まで。もとの名前は「${def}」`;
+  $('rnReset').style.display = cur === def ? 'none' : '';
+  $('rename').style.display = 'flex';
+  setTimeout(() => { $('rnInput').focus(); $('rnInput').select(); }, 50);
+}
+function closeRename() { $('rename').style.display = 'none'; $('rnInput').blur(); renaming = null; }
+function setName(name) {
+  if (!renaming) return;
+  const { kind, e } = renaming, def = kind === 'gal' ? GAL_DEFAULT : e.defName;
+  const v = (name || '').replace(/\s+/g, ' ').trim().slice(0, 14) || def;
+  if (kind === 'gal') galaxy.name = v; else e.name = v;
+  closeRename(); save();
+  if (view === 'galaxy') { renderGalaxyInfo(); if (selSys && $('galInfo').style.display === 'block') $('giName').textContent = selSys.name; }
+  else if (view === 'system' && sys) renderSystemInfo();
 }
 const galR = () => GR;
 const galXY = e => [CX + e.x * galR(), CY + e.y * galR()];
@@ -905,13 +1001,14 @@ function deserSys(entry, d) {
 function save() {
   if (!galaxy || skipSave) return;
   savePlayer();
-  store.set('kiseki-galaxy-v5', { seed: galaxy.seed, savedAt: Date.now(), inbox, systems: galaxy.systems.map(e => e.sys ? serSys(e.sys) : null) });
+  store.set('kiseki-galaxy-v5', { seed: galaxy.seed, savedAt: Date.now(), inbox, systems: galaxy.systems.map(e => e.sys ? serSys(e.sys) : null), names: serNames() });
 }
 function allSystems() { return galaxy ? galaxy.systems.filter(e => e.sys).map(e => e.sys) : []; }
 function load() {
   vault = (player.vault || []).map((sv, i) => makeRock(i, sv.seed, sv));
   const d = store.get('kiseki-galaxy-v5', null);
   galaxy = makeGalaxy(d ? d.seed : Math.floor(Math.random() * 1e9));
+  applyNames(d && d.names);   // 名前を変えていなければ names はない（前のデータもそのまま読める）
   let savedAt = d ? d.savedAt : Date.now();
   inbox = d && d.inbox ? d.inbox : [];
   if (d) d.systems.forEach((sd, i) => { if (sd && galaxy.systems[i]) galaxy.systems[i].sys = deserSys(galaxy.systems[i], sd); });
@@ -1137,10 +1234,27 @@ $('wcInbox').addEventListener('click', () => { $('welcome').style.display = 'non
 function openGalaxy() {
   view = 'galaxy'; cur = null; curRock = null; placing = null; sys = null; selSys = null; layout();
   hideSheets(); showMsg(''); $('btnBack').style.display = 'none'; setNav(true, 'galaxy');
-  const act = allSystems(), mir = act.reduce((a, sy) => a + sy.planets.filter(p => p.fate && p.fate.life).length, 0);
-  $('info').innerHTML = `<b>ほしのうみ銀河</b><br>${rankName()}・育てている星系 ${act.length}・奇跡 ${mir}`;
+  renderGalaxyInfo(); const act = allSystems();
   showHint(act.length === 0 ? '星系をタップして、育てる場所を選ぼう<br><span style="font-size:12.5px;opacity:.75">いくつもの星系を、同時に育てられる</span>' : '');
 }
+function renderGalaxyInfo() {
+  const act = allSystems(), mir = act.reduce((a, sy) => a + sy.planets.filter(p => p.fate && p.fate.life).length, 0);
+  $('info').innerHTML = `<b class="rn" data-rn="gal">${esc(galaxy.name)}<span class="rnIco">✎</span></b><br>${rankName()}・育てている星系 ${act.length}・奇跡 ${mir}`;
+}
+function renderSystemInfo() {
+  $('info').innerHTML = `<b class="rn" data-rn="sys">${esc(sys.home.name)}<span class="rnIco">✎</span></b><br>${esc(sys.S.name)}・星 ${sys.planets.length}/3`;
+}
+$('info').addEventListener('click', ev => {
+  const t = ev.target.closest('.rn'); if (!t) return;
+  if (t.dataset.rn === 'gal' && view === 'galaxy') openRename('gal');
+  else if (t.dataset.rn === 'sys' && view === 'system' && sys) openRename('sys', sys.home);
+});
+$('giRename').addEventListener('click', () => { if (selSys) openRename('sys', selSys); });
+$('rnOk').addEventListener('click', () => setName($('rnInput').value));
+$('rnReset').addEventListener('click', () => setName(''));
+$('rnCancel').addEventListener('click', closeRename);
+$('rnInput').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing) setName($('rnInput').value); });
+$('rename').addEventListener('click', ev => { if (ev.target === $('rename')) closeRename(); });
 function sysStatus(sy) {
   if (!sy) return '<span style="opacity:.7">まだ誰も手をつけていない星系</span>';
   const pl = sy.planets, run = pl.filter(p => p.state === 'running').length, mir = pl.filter(p => p.fate && p.fate.life).length;
@@ -1209,7 +1323,7 @@ const tempAt = r => tempAtS(sys.S, r);
 function showSystem() {
   view = 'system'; cur = null; curRock = null; placing = null; searching = false; layout(); setNav(false);
   hideSheets(); $('tray').style.display = 'block'; $('btnBack').style.display = 'inline-block'; $('btnBack').textContent = '← 銀河へ';
-  $('info').innerHTML = `<b>${esc(sys.home.name)}</b><br>${esc(sys.S.name)}・星 ${sys.planets.length}/3`;
+  renderSystemInfo();
   searching = false;
   showHint(records.length === 0 && sys.planets.length === 0 ? (vault.length ? '原石を鑑定して、どこに置くかを決めよう<br><span style="font-size:12.5px;opacity:.75">ぼんやり光る帯が、命の生まれやすい距離。経験を積むほど、はっきり見える</span>' : '「原石を探す」で見つけよう') : '');
   showMsg('');
@@ -2714,6 +2828,7 @@ function drawMoon(p, front) {
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 6.2832); ctx.fill();
 }
 function draw(time) {
+  if (frameN % 6 === 0) fitToSheets();
   easeLayout();
   ctx.fillStyle = '#05060d'; ctx.fillRect(0, 0, W, H);
   for (const s of stars) { ctx.fillStyle = `rgba(220,226,255,${0.35 + 0.35 * Math.sin(time * 0.001 * s.s + s.p)})`; ctx.fillRect(s.x * W, s.y * H, s.r, s.r); }
