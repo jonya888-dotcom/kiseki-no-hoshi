@@ -461,6 +461,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 5, d: '2026-12-04', s: '銀河の画面で、銀河の中心を少し下に置いた' },
   { v: 4, d: '2026-12-04', s: 'iPhone のホーム画面から開いたとき、下のメニューをできるだけ下に寄せた' },
   { v: 3, d: '2026-12-04', s: 'マイページで、いま開いている版と更新のあゆみが見られるようになった' },
   { v: 2, d: '2026-12-04', s: '下のメニューの下のすき間を詰めた（iPhone）' },
@@ -515,6 +516,7 @@ function layout(ease) {
   if (view === 'planet') { tR = m ? Math.min(W * 0.4, H * 0.25) : Math.min(W * 0.3, H * 0.16); tCY = m ? H * 0.52 : H * 0.365; }
   else if (view === 'appraise') { tR = m ? Math.min(W * 0.36, H * 0.24) : Math.min(W * 0.3, H * 0.19); tCY = m ? H * 0.5 : H * 0.43; }
   else if (view === 'lab') { tR = m ? Math.min(W * 0.26, H * 0.16) : Math.min(W * 0.19, H * 0.1); tCY = m ? H * 0.47 : H * 0.25; }
+  else if (view === 'galaxy') { tR = Math.min(W * 0.33, H * 0.21); tCY = m ? H * 0.54 : H * 0.52; }   // 銀河は上の案内の文字にかからないよう、少し下に置く
   else { tR = Math.min(W * 0.33, H * 0.21); tCY = m ? H * 0.5 : H * 0.4; }
   if (!ease || R === undefined || layoutView !== view) { R = tR; CY = tCY; RS = tRS; GR = tGR; }
   layoutView = view;
