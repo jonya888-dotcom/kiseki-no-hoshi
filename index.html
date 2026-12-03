@@ -51,6 +51,7 @@
   /* 下のタブ：星の海に浮かぶ、ガラスの帯。どの画面でも出ている */
   /* iPhone の下の横線（ホームバー）の余白をそのまま足すとすき間が広すぎるので、横線にかからない範囲で下に寄せる */
   :root{--navB:max(8px,calc(env(safe-area-inset-bottom) - 18px))}
+  :root.vpcut{--navB:8px}
   #nav{position:fixed;left:12px;right:12px;bottom:var(--navB);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
     height:60px;padding:0 4px;border-radius:22px;background:linear-gradient(180deg,rgba(26,28,52,.72),rgba(10,12,26,.82));
     border:1px solid rgba(255,255,255,.09);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
@@ -442,6 +443,7 @@
   <div class="mpCard mpHelp" id="mpVer">
     <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="mpVerNo" id="mpVerNo"></span><span style="opacity:.6;font-size:12px" id="mpVerDate"></span></div>
     <div style="font-size:12px;opacity:.65;margin-top:2px" id="mpVerHow"></div>
+    <div style="font-size:11.5px;opacity:.5;margin-top:2px" id="mpVerScr"></div>
     <details style="margin-top:8px"><summary>更新のあゆみ</summary><div id="mpVerLog"></div></details>
     <button id="mpVerCheck" class="sm" style="width:100%;margin-top:10px">新しい版をさがす</button>
     <div id="mpVerMsg" style="font-size:12px;opacity:.8;margin-top:6px"></div>
@@ -459,11 +461,25 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 4, d: '2026-12-04', s: 'iPhone のホーム画面から開いたとき、下のメニューをできるだけ下に寄せた' },
   { v: 3, d: '2026-12-04', s: 'マイページで、いま開いている版と更新のあゆみが見られるようになった' },
   { v: 2, d: '2026-12-04', s: '下のメニューの下のすき間を詰めた（iPhone）' },
   { v: 1, d: '2026-12-04', s: 'ホーム画面に置けるアプリとして公開した' },
 ];
 const APP_VERSION = CHANGELOG[0].v;
+
+// ---------- 画面の下が切れる不具合への手当て ----------
+// iOS 26〜27 のホーム画面アプリでは、画面の下の60ポイントほどをページに使わせてくれないことがある
+// （WebKit の不具合 https://bugs.webkit.org/show_bug.cgi?id=301994 ）。
+// そのときはホームの横線がもうページの外にあるので、横線ぶんの余白をとらずにメニューを下に寄せる。
+function viewportCut() {
+  const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const full = matchMedia('(orientation: portrait)').matches ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  return home ? Math.max(0, Math.round(full - innerHeight)) : 0;
+}
+function applyViewportCut() { document.documentElement.classList.toggle('vpcut', viewportCut() > 20); }
+applyViewportCut();
+addEventListener('resize', applyViewportCut);
 </script>
 <script>
 (() => {
@@ -957,6 +973,8 @@ function renderVersion() {
   $('mpVerDate').textContent = fmtD(CHANGELOG[0].d);
   const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   $('mpVerHow').textContent = home ? 'ホーム画面のアイコンから開いている' : 'ブラウザで開いている';
+  const cut = viewportCut();
+  $('mpVerScr').textContent = `画面の高さ ${Math.max(screen.width, screen.height)}／使える高さ ${innerHeight}` + (cut > 20 ? `（下の${cut}が端末に隠されている）` : '');
   $('mpVerLog').innerHTML = CHANGELOG.map(c => `<p><b>第${c.v}版</b><span>${esc(c.s)}<br><span style="opacity:.55;font-size:11.5px">${fmtD(c.d)}</span></span></p>`).join('');
 }
 $('mpVerCheck').addEventListener('click', async () => {
