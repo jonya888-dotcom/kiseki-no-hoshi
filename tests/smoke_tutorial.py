@@ -36,6 +36,12 @@ async def main():
         cx,cy = await pg.evaluate("[__kiseki.ap()[4], __kiseki.ap()[5]]"); RS = await pg.evaluate("Math.min(innerWidth*0.46,(innerHeight-78*0.6)*0.3)")
         await pg.mouse.click(cx+RS*0.5, cy+3); await pg.wait_for_timeout(800)
         print(await step())
+        # パネルに合わせて星系の図がなめらかに動くので、止まってからタップする
+        prev = None
+        for _ in range(40):
+            cur = await pg.evaluate("__kiseki.pos(0).map(v => Math.round(v))")
+            if cur == prev: break
+            prev = cur; await pg.wait_for_timeout(100)
         x,y = await pg.evaluate("__kiseki.pos(0)"); await pg.mouse.click(x,y); await pg.wait_for_timeout(900)
         await shot(7); print(await step())
         await pg.click('#btnStart'); await pg.wait_for_timeout(800)

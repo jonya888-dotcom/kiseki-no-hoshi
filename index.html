@@ -10,7 +10,8 @@
 <meta name="theme-color" content="#05060d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- ステータスバーは透かさない。透かすと iOS がその高さぶん、ページの下を削ってしまう（下にすき間ができる） -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="奇跡の惑星">
 <style>
   html,body{margin:0;height:100%;background:#05060d;overflow:hidden;color:#e8e6f0;
@@ -23,6 +24,7 @@
   #info b{font-weight:400;font-size:16px;letter-spacing:.15em}
   /* 銀河・星系の名前はタップで変えられる */
   #info .rn{pointer-events:auto;cursor:pointer}
+  #info .nw{white-space:nowrap}
   .rnIco{font-size:12px;opacity:.45;margin-left:6px;letter-spacing:0}
   #giRename{border:0;background:none;min-height:0;padding:0 4px;font-size:13px;opacity:.5;color:inherit}
   #updBar{position:fixed;left:50%;top:calc(90px + env(safe-area-inset-top));transform:translateX(-50%);z-index:21;display:none;
@@ -66,6 +68,8 @@
      iOS がページの下を隠しているとき（vpcut）は、横線はもうページの外なので、のばさない */
   :root{--navPad:env(safe-area-inset-bottom);--navTop:calc(60px + var(--navPad))}
   :root.vpcut{--navPad:0px}
+  /* 下が削られているときは、メニューの帯の色を削られた側までのばしておく（描かれるなら、すき間が帯の色になる） */
+  #nav::after{content:'';position:absolute;left:-1px;right:-1px;top:100%;height:var(--cut,0px);background:rgba(10,12,26,.98);pointer-events:none}
   #nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
     height:var(--navTop);box-sizing:border-box;padding:0 4px var(--navPad);border-radius:22px 22px 0 0;background:linear-gradient(180deg,rgba(26,28,52,.78),rgba(10,12,26,.9));
     border:1px solid rgba(255,255,255,.09);border-bottom:0;box-shadow:0 -8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);
@@ -122,12 +126,20 @@
   .dev button{grid-row:1/3;grid-column:2;padding:8px 10px;font-size:13px;border-radius:10px;white-space:nowrap}
   #apBar{height:3px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden;margin:2px 0 10px}
   #apBar i{display:block;height:100%;background:linear-gradient(90deg,#d9c48c,#f3e7c2);width:100%;transition:width .2s}
-  #apInfo{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:0 0 10px}
-  #apInfo dt{opacity:.6}
-  #apInfo dd{margin:0;text-align:right}
+  /* 鑑定のパネル：小さくまとめて、原石と進み具合が隠れないようにする */
+  #apClr{display:flex;align-items:center;gap:10px;font-size:13px;margin:0 0 8px}
+  #apClr b{font-weight:400;color:#a8e6ff;min-width:3.2em;text-align:right}
+  #apClr .bar{flex:1;height:5px;border-radius:3px;background:rgba(150,225,255,.15);overflow:hidden}
+  #apClr .bar i{display:block;height:100%;background:linear-gradient(90deg,#6fc6ee,#c9f0ff);transition:width .3s}
+  #apInfo{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px;margin:0 0 10px}
+  #apInfo div{min-width:0}
+  #apInfo small{display:block;opacity:.55;font-size:11px;line-height:1.4}
+  #apInfo .w{grid-column:1/-1}
+  #apCost{font-size:11px;opacity:.5;margin:-4px 0 8px}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   /* 星の画面 */
-  #ptime{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;margin-bottom:8px}
+  #ptime{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;font-size:13px;margin-bottom:8px}
+  #ptime b,#ptime span{white-space:nowrap}   /* 言葉の途中で折り返さない。入りきらなければ右側を次の行へ */
   #ptime b{font-weight:400;font-size:15.5px;letter-spacing:.1em}
   #ptime span{opacity:.75;font-size:12.5px;text-align:right}
   #event{display:none;font-size:13.5px;line-height:1.6;background:rgba(255,170,90,.12);border:1px solid rgba(255,190,120,.35);border-radius:10px;padding:6px 10px;margin-bottom:8px}
@@ -269,7 +281,9 @@
 <div id="appraise" class="sheet">
   <h3><span>鑑定の力</span><span id="apPct"></span></h3>
   <div id="apBar"><i></i></div>
-  <dl id="apInfo"></dl>
+  <div id="apClr"><span>透け具合</span><span class="bar"><i></i></span><b></b></div>
+  <div id="apInfo"></div>
+  <div id="apCost"></div>
   <div class="row2"><button id="apBack">戻る</button><button id="apPlace" class="primary">この原石を置く</button></div>
 </div>
 
@@ -489,6 +503,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 11, d: '2026-12-04', s: '上のステータスバーを透かさないようにして、iPhone の下のすき間をなくした。鑑定の原石とパネルを小さくして、進み具合が見えるようにした。ほかの画面の文字の折り返しや重なりも整えた' },
   { v: 10, d: '2026-12-04', s: 'マイページの「版と更新」で、更新をチェックして最新にできるようにした。新しい版があれば、マイページのいちばん上にも出る' },
   { v: 9, d: '2026-12-04', s: '新しい版を公開したら、アプリに戻ったときに自動で新しくなるようにした' },
   { v: 8, d: '2026-12-04', s: '銀河と星系に、好きな名前をつけられるようになった。鑑定・星・地上の画面では下のメニューを隠し、パネルが出ても星や原石が隠れないようにした' },
@@ -506,12 +521,24 @@ const APP_VERSION = CHANGELOG[0].v;
 // iOS 26〜27 のホーム画面アプリでは、画面の下の60ポイントほどをページに使わせてくれないことがある
 // （WebKit の不具合 https://bugs.webkit.org/show_bug.cgi?id=301994 ）。
 // そのときはホームの横線がもうページの外にあるので、横線ぶんの余白をとらずにメニューを下に寄せる。
+// 調べてわかったこと：削られる高さは、上のステータスバーの高さと同じ（iPhone 16 Pro なら 62）。
+// ステータスバーを透かしているとき（上の余白 safe-area-inset-top が 0 より大きい）にだけ起きる。
+function safeTop() {
+  let pr = document.getElementById('safeProbe');
+  if (!pr) { pr = document.createElement('div'); pr.id = 'safeProbe'; pr.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; document.documentElement.appendChild(pr); }
+  return pr.getBoundingClientRect().height;
+}
 function viewportCut() {
   const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const full = matchMedia('(orientation: portrait)').matches ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
   return home ? Math.max(0, Math.round(full - innerHeight)) : 0;
 }
-function applyViewportCut() { document.documentElement.classList.toggle('vpcut', viewportCut() > 20); }
+function viewportCutIsBug() { const c = viewportCut(), st = safeTop(); return c > 20 && st > 0 && c >= st - 4; }
+function applyViewportCut() {
+  const bug = viewportCutIsBug();
+  document.documentElement.classList.toggle('vpcut', bug);
+  document.documentElement.style.setProperty('--cut', (bug ? viewportCut() : 0) + 'px');
+}
 applyViewportCut();
 addEventListener('resize', applyViewportCut);
 </script>
@@ -549,7 +576,7 @@ function layout(ease) {
   tRS = m ? Math.min(W * 0.47, H * 0.4) : Math.min(W * 0.46, H * 0.3);
   tGR = m ? Math.min(W * 0.48, H * 0.42) : Math.min(W * 0.47, H * 0.32);
   if (view === 'planet') { tR = m ? Math.min(W * 0.4, H * 0.25) : Math.min(W * 0.3, H * 0.16); tCY = m ? H * 0.52 : H * 0.365; }
-  else if (view === 'appraise') { tR = m ? Math.min(W * 0.36, H * 0.24) : Math.min(W * 0.3, H * 0.19); tCY = m ? H * 0.5 : H * 0.43; }
+  else if (view === 'appraise') { tR = m ? Math.min(W * 0.34, H * 0.22) : Math.min(W * 0.25, H * 0.155); tCY = m ? H * 0.5 : H * 0.4; }   // 原石は少し小さめに。下の進み具合の文字まで見えるように
   else if (view === 'lab') { tR = m ? Math.min(W * 0.26, H * 0.16) : Math.min(W * 0.19, H * 0.1); tCY = m ? H * 0.47 : H * 0.25; }
   else if (view === 'galaxy') { tR = Math.min(W * 0.33, H * 0.21); tCY = m ? H * 0.52 : H * 0.46; }   // 銀河は上の案内の文字にかかりにくいよう、少し下に置く（0.40→0.52 は下すぎた）
   else { tR = Math.min(W * 0.33, H * 0.21); tCY = m ? H * 0.5 : H * 0.4; }
@@ -574,11 +601,13 @@ function fitToSheets() {
     const r = el.getBoundingClientRect(); if (r.height > 4 && r.top > 0) bottom = Math.min(bottom, r.top);
   }
   bottom -= 8;
-  const top = $('info').getBoundingClientRect().bottom + 8;
+  let top = $('info').getBoundingClientRect().bottom + 8;
+  const hint = $('hint');   // 上の案内の文字が出ているときは、その下から
+  if (hint.textContent.trim() && +getComputedStyle(hint).opacity > 0.1 && !document.body.classList.contains('giOpen')) top = Math.max(top, hint.getBoundingClientRect().bottom + 6);
   // 星系の説明を開いているときは、銀河の大きさはそのままで、選んだ星系が空いたところに来るようにずらす
   if (key === 'GR' && selSys && $('galInfo').style.display === 'block') { tCY = (top + bottom) / 2 - selSys.y * base.GR; return; }
   // 中心から下へどこまで描くか（ラベルや鑑定の文字のぶんも少し足す）
-  const r0 = base[key], ext = k => key === 'GR' ? k * 0.95 + 24 : key === 'RS' ? k + 16 : k * 1.12 + (view === 'appraise' ? 34 : 12);
+  const r0 = base[key], ext = k => key === 'GR' ? k * 0.95 + 24 : key === 'RS' ? k + 16 : (view === 'appraise' ? k * 1.18 + 44 : k * 1.12 + 12);
   if (base.CY + ext(r0) <= bottom) return;
   let k = r0, cy = bottom - ext(k);
   if (cy - k < top) {   // 上にもはみ出すなら、少し小さくする
@@ -1080,8 +1109,8 @@ function renderVersion() {
   $('mpVerDate').textContent = fmtD(CHANGELOG[0].d);
   const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   $('mpVerHow').textContent = home ? 'ホーム画面のアイコンから開いている' : 'ブラウザで開いている';
-  const cut = viewportCut();
-  $('mpVerScr').textContent = `画面の高さ ${Math.max(screen.width, screen.height)}／使える高さ ${innerHeight}` + (cut > 20 ? `（下の${cut}が端末に隠されている）` : '');
+  const cut = viewportCut(), st = Math.round(safeTop());
+  $('mpVerScr').textContent = `画面の高さ ${Math.max(screen.width, screen.height)}／使える高さ ${innerHeight}／上の余白 ${st}` + (viewportCutIsBug() ? `（下の${cut}が端末に隠されている）` : '');
   $('mpVerLog').innerHTML = CHANGELOG.map(c => `<p><b>第${c.v}版</b><span>${esc(c.s)}<br><span style="opacity:.55;font-size:11.5px">${fmtD(c.d)}</span></span></p>`).join('');
 }
 // ---------- 新しい版をすぐ届ける ----------
@@ -1274,7 +1303,7 @@ function openGalaxy() {
 }
 function renderGalaxyInfo() {
   const act = allSystems(), mir = act.reduce((a, sy) => a + sy.planets.filter(p => p.fate && p.fate.life).length, 0);
-  $('info').innerHTML = `<b class="rn" data-rn="gal">${esc(galaxy.name)}<span class="rnIco">✎</span></b><br>${rankName()}・育てている星系 ${act.length}・奇跡 ${mir}`;
+  $('info').innerHTML = `<b class="rn" data-rn="gal">${esc(galaxy.name)}<span class="rnIco">✎</span></b><br><span class="nw">${rankName()}</span>・<span class="nw">育てている星系 ${act.length}</span>・<span class="nw">奇跡 ${mir}</span>`;
 }
 function renderSystemInfo() {
   $('info').innerHTML = `<b class="rn" data-rn="sys">${esc(sys.home.name)}<span class="rnIco">✎</span></b><br>${esc(sys.S.name)}・星 ${sys.planets.length}/3`;
@@ -1466,12 +1495,14 @@ function updateAppraise() {
   $('apBar').firstElementChild.style.width = (player.apPower * 100) + '%';
   $('apPct').textContent = Math.round(player.apPower * 100) + '%';
   const comp = r.w.map((x, i) => [COMPS[i].name, x]).sort((a, b) => b[1] - a[1]).map(([n, x]) => `${n} ${Math.round(x * 100)}%`).join('・');
+  const clr = Math.round(r.clarity * 100);
+  $('apClr').querySelector('i').style.width = clr + '%'; $('apClr').querySelector('b').textContent = r.clarity >= 1 ? '完了' : clr + '%';
   $('apInfo').innerHTML =
-    `<dt>透け具合</dt><dd>${Math.round(r.clarity * 100)}%　<span style="opacity:.6">スキャン1回で力を${Math.round(SCAN_COST / skill() * GRIND_COST[dev('grinder')] * 100)}%使う</span></dd>` +
-    `<dt>主な成分</dt><dd>${r.clarity >= thMain(r) ? COMPS[r.main].name : '……'}</dd>` +
-    `<dt>大きさ</dt><dd>${r.clarity >= thSize(r) ? SIZES[r.size].name : '……'}</dd>` +
-    `<dt>組成</dt><dd>${r.clarity >= thComp() ? comp : '……'}</dd>` +
-    `<dt>素質</dt><dd>${potStars(r)}</dd>`;
+    `<div><small>主な成分</small>${r.clarity >= thMain(r) ? COMPS[r.main].name : '……'}</div>` +
+    `<div><small>大きさ</small>${r.clarity >= thSize(r) ? SIZES[r.size].name : '……'}</div>` +
+    `<div class="w"><small>組成</small>${r.clarity >= thComp() ? comp : '……'}</div>` +
+    `<div class="w"><small>素質</small>${potStars(r)}</div>`;
+  $('apCost').textContent = r.clarity >= 1 ? '' : `なでてゲージがたまるとスキャンする。1回で鑑定の力を${Math.round(SCAN_COST / skill() * GRIND_COST[dev('grinder')] * 100)}%使う`;
 }
 function refreshAp() { if (view === 'lab') renderLab(); else updateAppraise(); }
 $('apBack').addEventListener('click', goBack);
