@@ -1,0 +1,2828 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>奇跡の惑星</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#05060d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="奇跡の惑星">
+<style>
+  html,body{margin:0;height:100%;background:#05060d;overflow:hidden;color:#e8e6f0;
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
+    -webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none}
+  #hud{position:fixed;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 14px 0;
+    display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;font-size:13px;letter-spacing:.08em}
+  #info{opacity:.88;line-height:1.7;flex:1;min-width:0}
+  #info b{font-weight:400;font-size:16px;letter-spacing:.15em}
+  #btns{display:flex;gap:6px;pointer-events:auto;flex-shrink:0;white-space:nowrap}
+  #hint{position:fixed;left:0;right:0;top:calc(110px + env(safe-area-inset-top));text-align:center;font-size:14.5px;
+    letter-spacing:.06em;line-height:1.85;pointer-events:none;transition:opacity .6s;opacity:.85;padding:0 20px}
+  button{font-family:inherit;background:rgba(255,255,255,.07);color:#eef;border:1px solid rgba(255,255,255,.25);
+    border-radius:20px;padding:10px 16px;font-size:14px;letter-spacing:.08em;cursor:pointer;min-height:40px}
+  button:disabled{opacity:.35;cursor:default}
+  button.primary{background:rgba(160,200,255,.16);border-color:rgba(190,220,255,.55)}
+  button.on{background:rgba(232,217,168,.2);border-color:rgba(232,217,168,.7);color:#f6ecc8}
+  #btns button{padding:6px 0;font-size:15px;min-height:38px;min-width:40px;letter-spacing:0;position:relative}
+  #btns #btnSpeed{font-size:13px;min-width:56px}
+  #btnBack{white-space:nowrap}
+  .sheet{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    width:min(95vw,400px);box-sizing:border-box;background:rgba(10,12,26,.82);border:1px solid rgba(255,255,255,.12);
+    border-radius:16px;padding:12px 14px 14px;display:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .sheet h3{margin:0 0 8px;font-weight:400;font-size:13px;letter-spacing:.2em;opacity:.7;display:flex;justify-content:space-between}
+  #rocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:232px;overflow-y:auto;touch-action:pan-y}
+  .labgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:170px;overflow-y:auto;touch-action:pan-y}
+  .labgrid button{padding:7px 2px;border-radius:10px;font-size:12px;line-height:1.45;letter-spacing:0}
+  #labAp{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:12px;opacity:.85;margin:8px 0 4px}
+  #labAp .b{height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+  #labAp .b i{display:block;height:100%;background:linear-gradient(90deg,#9fd8ff,#e8d9a8)}
+  #labInfo .lr{border-top:1px solid rgba(255,255,255,.08);padding:6px 0;font-size:12.5px;line-height:1.65}
+  #labInfo .lr.on{color:#fff}
+  #labInfo .lr b{font-weight:400;color:#e8d9a8;margin-right:6px}
+  #labInfo .lr span{opacity:.75;margin-right:8px}
+  .labgrid button i{display:block;width:22px;height:22px;border-radius:50%;margin:0 auto 3px}
+  .labgrid button.sel{border-color:rgba(232,217,168,.9);background:rgba(232,217,168,.16)}
+  /* 下のタブ：星の海に浮かぶ、ガラスの帯。どの画面でも出ている */
+  #nav{position:fixed;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    height:60px;padding:0 4px;border-radius:22px;background:linear-gradient(180deg,rgba(26,28,52,.72),rgba(10,12,26,.82));
+    border:1px solid rgba(255,255,255,.09);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
+    -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);z-index:9;max-width:520px;margin:0 auto}
+  #nav button{position:relative;border:0;background:none;border-radius:16px;padding:0;min-height:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    font-size:10.5px;letter-spacing:.06em;line-height:1;color:rgba(214,218,236,.55);transition:color .25s}
+  #nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s,filter .25s}
+  #nav button.on{color:#f4e6bc}
+  #nav button.on svg{transform:translateY(-1px);filter:drop-shadow(0 0 6px rgba(244,214,140,.55))}
+  #nav button.on::before{content:'';position:absolute;top:5px;width:4px;height:4px;border-radius:50%;background:#f4d68c;box-shadow:0 0 8px #f4d68c}
+  #nav button:active svg{transform:scale(.9)}
+  #nav .dot2{position:absolute;top:9px;right:calc(50% - 17px);min-width:8px;height:8px;border-radius:4px;background:#ffb36b;box-shadow:0 0 6px #ffb36b}
+  .sheet{bottom:calc(78px + env(safe-area-inset-bottom))!important}
+  #peek{bottom:calc(80px + env(safe-area-inset-bottom))!important}
+  #records,#mypage{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  .sheet{transition:transform .38s cubic-bezier(.3,.7,.3,1),opacity .3s}
+  #nav{transition:transform .38s cubic-bezier(.3,.7,.3,1),opacity .3s}
+  #hint{transition:opacity .3s}
+  body.min .sheet{transform:translate(-50%,calc(100% + 120px));opacity:0;pointer-events:none}
+
+  body.min #hint{opacity:0!important}
+  #peek{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    transition:transform .38s,opacity .3s;z-index:4;padding:6px 18px;min-height:34px;font-size:12.5px;letter-spacing:.2em;background:rgba(10,12,26,.6)}
+  body.min #peek{transform:translate(-50%,0);opacity:.85;pointer-events:auto}
+  #peek{letter-spacing:.08em!important;font-size:13px!important;padding:8px 20px!important;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  #peek.act{border-color:rgba(232,217,168,.75);color:#f3e6bd;animation:peekPulse 2.4s ease-in-out infinite}
+  @keyframes peekPulse{0%,100%{box-shadow:0 0 0 rgba(232,217,168,0)}50%{box-shadow:0 0 16px rgba(232,217,168,.45)}}
+  .grip{display:block;width:100%;height:18px;margin:-8px 0 4px;background:none;border:none;padding:0;min-height:0;cursor:pointer}
+  .grip::before{content:'';display:block;width:42px;height:4px;border-radius:2px;background:rgba(255,255,255,.28);margin:7px auto 0}
+  #planetsRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  #planetsRow button{flex:1 1 0;min-width:0;padding:7px 4px;font-size:12.5px;border-radius:10px;letter-spacing:.03em;line-height:1.4}
+  .rock{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 6px;text-align:center;font-size:12.5px;line-height:1.55}
+  .rock .dot{width:30px;height:30px;border-radius:50%;margin:0 auto}
+  .ring{display:block;width:max-content;margin:2px auto 4px;padding:3px;border-radius:50%;background:conic-gradient(#e8d9a8 var(--p),rgba(255,255,255,.13) 0)}
+  .ring.done{background:conic-gradient(#9fe0bf 100%,transparent 0);box-shadow:0 0 8px rgba(159,224,191,.45)}
+  .ring>*{display:block;margin:0!important}
+  .clr{display:block;font-size:11.5px;letter-spacing:0;color:#e8d9a8;opacity:.95}
+  .clr.done{color:#9fe0bf}
+  .rock .nm{font-size:13.5px;letter-spacing:.1em}
+  .rock .q{opacity:.75;min-height:34px}
+  .rock button{width:100%;padding:7px 0;font-size:13px;min-height:36px;margin-top:4px;border-radius:8px;letter-spacing:.05em}
+  .rock .rb{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .rock .q{min-height:0}
+  .rock.used{opacity:.5}
+  #btnNewSys{width:100%;margin-top:10px;display:none}
+  .dev{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 11px;margin-bottom:7px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+  .dev b{font-weight:400;font-size:15px;letter-spacing:.1em}
+  .dev .lv{color:#e8d9a8;font-size:11px;margin-left:6px;letter-spacing:.2em}
+  .dev .d{grid-column:1;font-size:12.5px;opacity:.72;line-height:1.6}
+  .dev button{grid-row:1/3;grid-column:2;padding:8px 10px;font-size:13px;border-radius:10px;white-space:nowrap}
+  #apBar{height:3px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden;margin:2px 0 10px}
+  #apBar i{display:block;height:100%;background:linear-gradient(90deg,#d9c48c,#f3e7c2);width:100%;transition:width .2s}
+  #apInfo{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:0 0 10px}
+  #apInfo dt{opacity:.6}
+  #apInfo dd{margin:0;text-align:right}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  /* 星の画面 */
+  #ptime{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;margin-bottom:8px}
+  #ptime b{font-weight:400;font-size:15.5px;letter-spacing:.1em}
+  #ptime span{opacity:.75;font-size:12.5px;text-align:right}
+  #event{display:none;font-size:13.5px;line-height:1.6;background:rgba(255,170,90,.12);border:1px solid rgba(255,190,120,.35);border-radius:10px;padding:6px 10px;margin-bottom:8px}
+  #tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:8px}
+  #tabs button{padding:7px 0;font-size:13.5px;min-height:38px;border-radius:8px;letter-spacing:.06em}
+  #gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}
+  .g .l{font-size:12px;opacity:.7;letter-spacing:.12em}
+  .g .b{display:block;height:3px;background:rgba(255,255,255,.12);border-radius:2px;margin:4px 0 3px;overflow:hidden}
+  .g .b i{display:block;height:100%;width:0;background:#cfe0ff;transition:width .5s}
+  .g .w{font-size:14.5px;letter-spacing:.04em}
+  .g .w.ok{color:#bfe8c8}
+  #log{font-size:12.5px;opacity:.75;line-height:1.7;margin-top:8px;min-height:18px}
+  #powerRow{font-size:11px;opacity:.8;letter-spacing:.1em;display:flex;justify-content:space-between;margin-bottom:8px}
+  #powerRow b{font-weight:400;letter-spacing:.3em;color:#e8d9a8}
+  .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .acts button{padding:8px 2px;font-size:13.5px;min-height:52px;letter-spacing:.03em;border-radius:10px;line-height:1.35}
+  .acts button small{display:block;font-size:11px;opacity:.7;letter-spacing:0}
+  #btnStart{width:100%;padding:11px;margin-top:10px}
+  #btnBack{display:none;pointer-events:auto;padding:5px 11px;font-size:11px;margin-bottom:6px}
+  .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+  #starSel{z-index:7;background:rgba(5,6,13,.9);display:none}
+  #starSel h2{font-weight:400;letter-spacing:.3em;font-size:18px;margin:0 0 6px}
+  #starSel .sub{font-size:12px;opacity:.7;margin-bottom:22px;letter-spacing:.1em}
+  #starSel .opt{display:flex;align-items:center;gap:14px;width:min(86vw,340px);text-align:left;margin-bottom:10px;border-radius:14px;padding:12px 16px}
+  #starSel .opt i{flex:none;width:34px;height:34px;border-radius:50%}
+  #starSel .opt b{display:block;font-weight:400;font-size:14px;letter-spacing:.12em}
+  #starSel .opt span{font-size:12.5px;opacity:.7;letter-spacing:.04em;line-height:1.6}
+  #intro{background:#05060d;z-index:10;cursor:pointer;transition:opacity 1.4s}
+  #intro p{font-size:clamp(13px,4vw,16px);line-height:2.4;letter-spacing:.12em;white-space:nowrap;margin:0;opacity:0;transition:opacity 2.2s}
+  #intro .tap{font-size:12px;margin-top:56px;letter-spacing:.35em;opacity:0;transition:opacity 1.5s}
+  #msg{pointer-events:none;z-index:5;opacity:0;transition:opacity 1s;justify-content:flex-start;padding-top:calc(110px + env(safe-area-inset-top))}
+  #msg h1{font-weight:400;font-size:22px;letter-spacing:.25em;margin:0 0 8px;text-shadow:0 0 18px rgba(160,200,255,.5)}
+  #msg div{font-size:14.5px;opacity:.85;letter-spacing:.1em;line-height:1.8}
+  #card{z-index:6}
+  #card .name{font-size:19px;letter-spacing:.18em}
+  #card .type{font-size:14.5px;opacity:.88;margin:4px 0 10px;letter-spacing:.06em;line-height:1.7}
+  #card table{width:100%;font-size:13.5px;border-collapse:collapse}
+  #card td{padding:2px 0;opacity:.85}
+  #card td:last-child{text-align:right}
+  #card button{width:100%;margin-top:12px}
+  #inbox{position:fixed;inset:0;z-index:8;background:rgba(5,6,13,.95);display:none;overflow:auto;padding:calc(48px + env(safe-area-inset-top)) 20px 32px;box-sizing:border-box}
+  #inbox h2{font-weight:400;letter-spacing:.3em;font-size:19px;margin:0 0 4px;text-align:center}
+  #inbox .sum{text-align:center;font-size:13px;opacity:.7;margin-bottom:16px}
+  #inbox ul{list-style:none;padding:0;margin:0 auto;max-width:440px}
+  #inbox li button{width:100%;text-align:left;border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:14px;letter-spacing:.04em;line-height:1.6}
+  #inbox li button.new{border-color:rgba(255,200,140,.7);background:rgba(255,190,120,.1)}
+  #inbox li .w{font-size:12px;opacity:.65;display:block}
+  #inbox .close{display:block;margin:20px auto 0}
+  #inboxBadge{display:none;position:absolute;top:-6px;right:-6px;background:#e8a060;color:#1a1208;border-radius:9px;padding:0 5px;font-size:11px;line-height:17px;min-width:8px}
+  #coach{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;max-width:440px;margin:0 auto;display:none;
+    background:linear-gradient(180deg,rgba(30,30,58,.92),rgba(16,18,38,.92));border:1px solid rgba(244,214,140,.45);border-radius:16px;padding:10px 14px 12px;
+    font-size:14.5px;line-height:1.65;box-shadow:0 8px 28px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:chIn .4s ease}
+  #coach.top{bottom:auto;top:calc(92px + env(safe-area-inset-top))}
+  @keyframes chIn{from{opacity:0;transform:translateY(-8px)}}
+  .chHead{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;letter-spacing:.15em;color:#f4d68c;margin-bottom:4px}
+  #chSkip{border:0;background:none;min-height:0;padding:4px 0;font-size:11.5px;opacity:.6;letter-spacing:.05em}
+  #chText small{display:block;font-size:12.5px;opacity:.7;margin-top:2px}
+  body.tut #hint{display:none}
+  .tutT{animation:tutPulse 1.6s ease-in-out infinite!important;border-color:rgba(244,214,140,.95)!important;position:relative;z-index:2}
+  @keyframes tutPulse{0%,100%{box-shadow:0 0 0 0 rgba(244,214,140,.0)}50%{box-shadow:0 0 0 5px rgba(244,214,140,.35),0 0 18px rgba(244,214,140,.45)}}
+  #mypage{position:fixed;inset:0;z-index:8;background:radial-gradient(120% 60% at 50% 0%,rgba(60,52,96,.55),transparent 60%),rgba(5,6,13,.96);display:none;overflow:auto;
+    padding:calc(52px + env(safe-area-inset-top)) 18px 32px;box-sizing:border-box}
+  #mypage>*{max-width:440px;margin-left:auto;margin-right:auto}
+  .mpHead{display:flex;gap:14px;align-items:center}
+  .mpCrest svg{width:62px;height:62px;fill:none;stroke-linecap:round}
+  .mpCrest .o{stroke:rgba(244,214,140,.35);stroke-width:1}.mpCrest .i{stroke:rgba(244,214,140,.7);stroke-width:1.3}.mpCrest .r{stroke:#f4d68c;stroke-width:1.4}.mpCrest .c{fill:#f4d68c;filter:drop-shadow(0 0 6px #f4d68c)}
+  .mpRank{font-size:22px;letter-spacing:.25em;color:#f4e6bc}
+  .mpSub{font-size:12.5px;opacity:.65;margin-top:4px}
+  .mpBar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin:16px 0 6px}
+  .mpBar i{display:block;height:100%;background:linear-gradient(90deg,#9fd8ff,#f4d68c);border-radius:3px}
+  .mpNext{font-size:12px;opacity:.7;margin-bottom:16px}
+  .mpGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .mpGrid div{border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px 8px;text-align:center;background:rgba(255,255,255,.03)}
+  .mpGrid b{display:block;font-size:20px;font-weight:400;color:#f4e6bc}
+  .mpGrid small{font-size:11px;opacity:.65}
+  .mpCard{border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px 14px;margin-bottom:12px;background:rgba(255,255,255,.03);font-size:13.5px;line-height:1.7}
+  .mpRow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 14px;border-radius:14px;margin-bottom:12px}
+  .mpRow small{opacity:.65;font-size:12px;text-align:right}.mpRow b{font-weight:400;opacity:.6}
+  #mypage h4{font-weight:400;font-size:12px;letter-spacing:.25em;opacity:.55;margin:20px auto 8px}
+  .mpSet{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}
+  .seg{display:flex;border:1px solid rgba(255,255,255,.14);border-radius:12px;overflow:hidden}
+  .seg button{border:0;border-radius:0;min-height:36px;padding:0 14px;font-size:13px;background:none}
+  .seg button.on{background:rgba(244,214,140,.18);color:#f4e6bc}
+  button.sm{min-height:38px;padding:0 14px;font-size:13px}
+  .mpHelp p{margin:6px 0 2px;font-size:13px;opacity:.85}
+  .mpHelp details{border-top:1px solid rgba(255,255,255,.07);padding:8px 0}.mpHelp details:first-child{border-top:0}
+  .mpHelp summary{cursor:pointer;font-size:14px}
+  #mpImportTxt{width:100%;box-sizing:border-box;background:rgba(0,0,0,.3);color:inherit;border:1px solid rgba(255,255,255,.15);border-radius:10px;font-size:16px;padding:8px}
+  #records{position:fixed;inset:0;z-index:8;background:rgba(5,6,13,.95);display:none;overflow:auto;
+    padding:calc(48px + env(safe-area-inset-top)) 20px 32px;box-sizing:border-box}
+  #records h2{font-weight:400;letter-spacing:.3em;font-size:18px;margin:0 0 4px;text-align:center}
+  #records .sum{text-align:center;font-size:12px;opacity:.7;margin-bottom:20px;letter-spacing:.1em}
+  #records ul{list-style:none;padding:0;margin:0 auto;max-width:420px}
+  #records li{border-bottom:1px solid rgba(255,255,255,.1);padding:10px 2px;font-size:14.5px}
+  #records li .row{display:flex;justify-content:space-between;gap:10px}
+  #records li .t{opacity:.75;font-size:13px}
+  #records li .r{opacity:.6;font-size:12.5px;margin-top:2px}
+  #records li.miracle .n{color:#bfe3ff}
+  #records .close{display:block;margin:24px auto 0}
+  #replayCap{position:fixed;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom));text-align:center;display:none;z-index:3;pointer-events:none;text-shadow:0 0 12px #000}
+  #rcYear{font-size:22px;letter-spacing:.25em;color:#e8d9a8}
+  #rcText{font-size:14px;letter-spacing:.12em;margin-top:6px;min-height:20px;transition:opacity .4s}
+  #recTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:420px;margin:10px auto 14px}
+  #recTabs button{padding:8px 0;min-height:38px;font-size:13.5px}
+  #zukan{max-width:420px;margin:0 auto}
+  .trg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:18px}
+  .tr{border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:7px 9px;font-size:13px;line-height:1.5}
+  .tr.got{border-color:rgba(232,217,168,.5);background:rgba(232,217,168,.08)}
+  .tr small{display:block;opacity:.6;font-size:11.5px}
+  .zp{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;border-bottom:1px solid rgba(255,255,255,.1);padding:10px 2px}
+  .zp .ball{width:44px;height:44px;border-radius:50%;position:relative}
+  .zp .ball i{position:absolute;width:9px;height:9px;border-radius:50%;right:-6px;top:-2px;background:#d9dbe4}
+  .chips span{display:inline-block;font-size:11.5px;border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:0 6px;margin:3px 3px 0 0;opacity:.85}
+  .qc{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:11px 13px;margin-bottom:8px;font-size:14.5px;line-height:1.6}
+  .qc small{display:block;opacity:.65;font-size:12px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div><button id="btnBack">← 星系へ</button><div id="info"></div></div>
+  <div id="btns"><button id="btnInbox" aria-label="知らせ">✉<span id="inboxBadge"></span></button><button id="btnDev" aria-label="装置" style="display:none">⚙</button><button id="btnSpeed">×1</button><button id="btnRec" aria-label="記録" style="display:none">☰</button><button id="btnSnd" aria-label="音">♪</button></div>
+</div>
+<div id="hint"></div>
+<div id="coach"><div class="chHead"><span id="chStep"></span><button id="chSkip">案内をとばす</button></div><div id="chText"></div><button id="chOk" class="primary" style="display:none;width:100%;margin-top:10px">わかった</button></div>
+
+<div id="tray" class="sheet">
+  <h3><span id="vaultHead">保管庫</span><span id="apLeft"></span></h3>
+  <div id="rocks"></div>
+  <div id="planetsRow"></div>
+  <div class="row2" style="margin-top:10px"><button id="btnSearch">原石を探す</button><button id="btnLab">ラボ</button></div>
+  <button id="btnNewSys" class="primary">銀河に戻って、別の星系を育てる</button>
+</div>
+
+<div id="appraise" class="sheet">
+  <h3><span>鑑定の力</span><span id="apPct"></span></h3>
+  <div id="apBar"><i></i></div>
+  <dl id="apInfo"></dl>
+  <div class="row2"><button id="apBack">戻る</button><button id="apPlace" class="primary">この原石を置く</button></div>
+</div>
+
+<div id="panel" class="sheet">
+  <div id="ptime"><b id="tAge"></b><span id="tLeft"></span></div>
+  <div id="event"></div>
+  <div id="tabs"><button data-tab="env" class="on">気配</button><button data-tab="star">星を動かす</button><button data-tab="world">環境を変える</button></div>
+  <div id="tabEnv">
+    <div id="gauges">
+      <div class="g" data-k="temp"><div class="l">温度</div><span class="b"><i></i></span><div class="w"></div></div>
+      <div class="g" data-k="water"><div class="l">水</div><span class="b"><i></i></span><div class="w"></div></div>
+      <div class="g" data-k="air"><div class="l">大気</div><span class="b"><i></i></span><div class="w"></div></div>
+      <div class="g" data-k="mag"><div class="l">磁場</div><span class="b"><i></i></span><div class="w"></div></div>
+      <div class="g" data-k="stab"><div class="l">安定</div><span class="b"><i></i></span><div class="w"></div></div>
+      <div class="g" data-k="life"><div class="l">命</div><span class="b"><i></i></span><div class="w"></div></div>
+    </div>
+    <div id="nbr" style="font-size:12.5px;line-height:1.7;margin-top:8px"></div>
+    <div id="log"></div>
+    <button class="btnGround" style="width:100%;margin-top:8px;padding:8px;font-size:13px;min-height:36px">地上を眺める</button>
+  </div>
+  <div id="tabStar" style="display:none">
+    <div class="powerRow"></div>
+    <div class="acts">
+      <button data-act="orbitIn">軌道を内へ<small>恒星に近づき温まる</small></button>
+      <button data-act="orbitOut">軌道を外へ<small>恒星から離れ冷える</small></button>
+      <button data-act="tilt">地軸を傾ける<small id="tiltNow"></small></button>
+      <button data-act="spinUp">自転を速める<small>昼夜の差が小さく</small></button>
+      <button data-act="spinDown">自転を遅める<small>昼夜の差が大きく</small></button>
+      <button data-act="core">核を揺らす<small>磁場が強まる</small></button>
+      <button data-act="moon">月を授ける<small>揺れを抑える・1度</small></button>
+    </div>
+  </div>
+  <div id="tabWorld" style="display:none">
+    <div class="powerRow"></div>
+    <div class="acts">
+      <button data-act="comet">彗星を呼ぶ<small>水が増え、冷える</small></button>
+      <button data-act="volcano">火山を起こす<small>大気が増え、温まる</small></button>
+      <button data-act="asteroid">小惑星をぶつける<small>大気を吹き飛ばす</small></button>
+      <button data-act="ring">環をかける<small id="ringNote">隕石を受け止める・1度</small></button>
+      <button data-act="cloud">雲を呼ぶ<small>冷えて、雨が降る</small></button>
+      <button data-act="raise">大地を隆起<small>陸が広がる</small></button>
+      <button data-act="sink">大地を沈める<small>海が広がる</small></button>
+    </div>
+  </div>
+  <button id="btnStart" class="primary">時を流す</button>
+</div>
+
+<div id="lab" class="sheet">
+  <h3><span>ラボ</span><span id="labShards"></span></h3>
+  <div id="labNote" style="font-size:12.5px;opacity:.8;line-height:1.7;margin-bottom:8px"></div>
+  <div id="labRocks" class="labgrid"></div>
+  <div id="labAp"><span>鑑定の力</span><span class="b"><i></i></span><span id="labApPct"></span></div>
+  <div id="labInfo"></div>
+  <div id="labPred" style="font-size:13.5px;line-height:1.7;margin:8px 0;min-height:20px"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><button id="labBack">戻る</button><button id="labBreak">砕く</button><button id="labFuse" class="primary">混ぜる</button></div>
+</div>
+
+<div id="devices" class="sheet">
+  <h3><span>装置</span><span id="shards"></span></h3>
+  <div style="font-size:12.5px;opacity:.75;line-height:1.7;margin-bottom:8px">星のかけらは、星の結果が出たとき・ラボで原石を砕いたとき・原石を回収したとき（たまに）に手に入る</div>
+  <div id="devList"></div>
+  <button id="devClose" style="width:100%;margin-top:10px">閉じる</button>
+</div>
+
+<div id="searchBar" class="sheet">
+  <h3><span>原石を探す</span><span id="sbScope"></span></h3>
+  <div id="sbText" style="font-size:13.5px;line-height:1.7;opacity:.85;margin-bottom:10px"></div>
+  <button id="sbEnd" style="width:100%">探すのをやめる</button>
+</div>
+
+<div id="galInfo" class="sheet">
+  <h3><span id="giName"></span><span id="giCls"></span></h3>
+  <div id="giStatus" style="font-size:14px;line-height:1.7;margin-bottom:8px"></div>
+  <dl id="giSpec" style="display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13px;margin:0 0 12px;opacity:.9"></dl>
+  <div class="row2"><button id="giClose">閉じる</button><button id="giGo" class="primary">この星系へ</button></div>
+</div>
+
+<div id="starInfo" class="sheet">
+  <h3><span id="siName"></span><span id="siCls"></span></h3>
+  <div id="siNote" style="font-size:13.5px;opacity:.8;line-height:1.7;margin-bottom:10px"></div>
+  <dl id="siSpec" style="display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:14px;margin:0 0 12px"></dl>
+  <button id="siClose" style="width:100%">閉じる</button>
+</div>
+
+<button id="peek">︿ メニュー</button>
+<nav id="nav">
+  <button data-nav="galaxy" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.7"/><path d="M12 5.2c4.1 0 6.8 2.7 6.8 6 0 3.1-2.5 5.4-5.5 5.4-2.5 0-4.4-1.8-4.4-4 0-1.9 1.5-3.2 3.2-3.2"/><path d="M12 18.8c-4.1 0-6.8-2.7-6.8-6"/></svg><span>銀河</span></button>
+  <button data-nav="vault"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 9.2 9.4 5h5.2l3.2 4.2L12 19.5z"/><path d="M6.2 9.2h11.6M9.4 5 12 9.2 14.6 5M12 9.2v10.3"/></svg><span>保管庫</span></button>
+  <button data-nav="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 3.5h4.8M10.4 3.5v5.3L5.6 17.6a1.7 1.7 0 0 0 1.5 2.5h9.8a1.7 1.7 0 0 0 1.5-2.5l-4.8-8.8V3.5"/><path d="M7.6 14.2h8.8"/></svg><span>ラボ</span></button>
+  <button data-nav="rec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.6A1.6 1.6 0 0 1 7.1 4h11.4v13.6H7.1a1.6 1.6 0 0 0-1.6 1.6z"/><path d="M5.5 19.2a1.6 1.6 0 0 0 1.6 1.6h11.4v-3.2"/><path d="M9.2 8h5.6M9.2 11h3.8"/></svg><span>記録</span></button>
+  <button data-nav="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.3"/><path d="M5.4 20.2c.8-3.7 3.5-5.7 6.6-5.7s5.8 2 6.6 5.7"/><path d="M9.6 3.6 12 2.4l2.4 1.2"/></svg><span>マイページ</span></button>
+</nav>
+
+<div id="vaultSheet" class="sheet">
+  <h3><span id="vsHead">保管庫</span><span id="vsPower"></span></h3>
+  <div id="vsRocks" class="labgrid" style="max-height:260px"></div>
+  <div style="font-size:12.5px;opacity:.7;margin-top:8px;line-height:1.6">原石を置くのは、星系に入ってから。ここでは鑑定とラボができる</div>
+</div>
+
+<div id="groundBar" class="sheet" style="text-align:center">
+  <div id="gName" style="font-size:16px;letter-spacing:.2em;margin-bottom:4px"></div>
+  <div id="gSub" style="font-size:12.5px;opacity:.75;line-height:1.7;margin-bottom:10px"></div>
+  <button id="gBack" style="width:100%">星へ戻る</button>
+</div>
+<div id="replayCap"><div id="rcYear"></div><div id="rcText"></div><div style="font-size:11.5px;opacity:.5;margin-top:6px">タップで終わる</div></div>
+<div id="msg" class="overlay"><h1></h1><div></div></div>
+
+<div id="card" class="sheet">
+  <div class="name"></div>
+  <div class="type"></div>
+  <table></table>
+  <div id="cardCiv" style="display:none;border:1px solid rgba(255,214,140,.25);border-radius:12px;padding:10px 12px;margin:6px 0 8px"></div>
+  <div id="cardQ" style="display:none;border:1px solid rgba(232,217,168,.35);border-radius:12px;padding:10px 12px;margin:6px 0 8px">
+    <div style="font-size:12px;opacity:.7">住人から、問いが届いている</div>
+    <div id="cqText" style="font-size:15px;line-height:1.7;margin:4px 0 8px"></div>
+    <div style="display:grid;gap:6px"><button id="cqA0" style="font-size:13.5px"></button><button id="cqA1" style="font-size:13.5px"></button></div>
+  </div>
+  <div id="cardPray" style="font-size:12.5px;line-height:1.7;opacity:.85;margin:6px 0"></div>
+  <div class="row2" style="margin-bottom:8px"><button class="btnGround">地上を眺める</button><button id="btnReplay">創世の記憶を見る</button></div>
+  <div id="cardRelic" style="font-size:12.5px;line-height:1.7;opacity:.85;margin:2px 0 6px"></div>
+  <div class="row2" id="cardRelicBtns" style="margin-bottom:8px"><button id="btnRelic">名残を持ち帰る</button><button id="btnReturn">星を原石に還す</button></div>
+  <button id="btnPray" class="primary" style="width:100%;margin-bottom:8px;display:none"></button>
+  <button id="btnCardBack">星系に戻る</button>
+</div>
+
+<div id="starSel" class="overlay">
+  <h2>恒星を選ぶ</h2>
+  <div class="sub">恒星によって、命が生まれる帯の場所と幅が変わる</div>
+  <button class="opt" data-star="yellow"><i style="background:radial-gradient(circle,#fff6c8,#f2c04a 60%,#c98a1a)"></i><div><b>黄色い恒星</b><span>生命の帯はほどほど。はじめはここから</span></div></button>
+  <button class="opt" data-star="red"><i style="background:radial-gradient(circle,#ffd0b0,#e0603a 60%,#9a2a18)"></i><div><b>赤い小さな恒星</b><span>帯が近くて狭い。狙いが難しいが、寿命は長い</span></div></button>
+  <button class="opt" data-star="blue"><i style="background:radial-gradient(circle,#ffffff,#a9c8ff 60%,#5a7fd8)"></i><div><b>青白い大きな恒星</b><span>帯が遠くて広い。けれど寿命が短く、命が育ちきらないことも</span></div></button>
+</div>
+
+<div id="inbox">
+  <h2>出来事の知らせ</h2>
+  <div class="sum">タップすると、その星へ飛べる</div>
+  <ul id="inboxList"></ul>
+  <button class="close" id="inboxClose">閉じる</button>
+</div>
+
+<div id="welcome" class="sheet">
+  <h3><span>おかえりなさい</span><span id="wcTime"></span></h3>
+  <div id="wcBody" style="font-size:13.5px;line-height:1.8;margin-bottom:10px"></div>
+  <div class="row2"><button id="wcClose">閉じる</button><button id="wcInbox" class="primary">知らせを見る</button></div>
+</div>
+
+<div id="records">
+  <h2>創世の記録</h2>
+  <div id="recTabs"><button data-rt="log" class="on">記録</button><button data-rt="zukan">図鑑</button><button data-rt="quest">依頼</button></div>
+  <div class="sum"></div>
+  <ul></ul>
+  <div id="zukan"></div>
+  <button class="close" id="btnRecClose">閉じる</button>
+</div>
+
+<div id="mypage">
+  <div class="mpHead">
+    <div class="mpCrest"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" class="o"/><circle cx="32" cy="32" r="21" class="i"/><path d="M32 12v8M32 44v8M12 32h8M44 32h8" class="r"/><circle cx="32" cy="32" r="6" class="c"/></svg></div>
+    <div><div class="mpRank" id="mpRank"></div><div class="mpSub" id="mpRankSub"></div></div>
+  </div>
+  <div class="mpBar"><i id="mpBar"></i></div>
+  <div class="mpNext" id="mpNext"></div>
+  <div class="mpGrid" id="mpStats"></div>
+  <div class="mpCard" id="mpSight"></div>
+  <button class="mpRow" id="mpDev"><span>装置</span><small id="mpDevSum"></small><b>›</b></button>
+  <h4>設定</h4>
+  <div class="mpCard">
+    <div class="mpSet"><span>時の速さ</span><div class="seg"><button data-sp="1">×1</button><button data-sp="1000">×1000</button></div></div>
+    <div class="mpSet"><span>音</span><div class="seg"><button data-snd="1">あり</button><button data-snd="0">なし</button></div></div>
+    <div class="mpSet"><span>全画面で遊ぶ</span><button id="mpFull" class="sm">全画面にする</button></div>
+  </div>
+  <h4>ホーム画面に置く</h4>
+  <div class="mpCard mpHelp" id="mpHome"></div>
+  <h4>遊び方</h4>
+  <div class="mpCard mpHelp">
+    <details><summary>星をつくる流れ</summary><p>銀河で星系を選ぶ → 「原石を探す」で回収 → 原石をなでて鑑定 → 命の帯（緑の帯）の中に置く → 御業で整えて「時を流す」 → 2〜3日で行く末が決まる</p></details>
+    <details><summary>5つの気配</summary><p>温度・水・大気は「ほどよい」が命に向く。磁場と安定は強いほど良い。気配が4つ以上そろうと、命が生まれやすく、やがて文明が芽生える</p></details>
+    <details><summary>星のかけら</summary><p>星の結果が出たとき、ラボで原石を砕いたとき、依頼を果たしたとき、祈りを受け取ったときに手に入る。装置の強化に使う</p></details>
+    <details><summary>神の位と星読み</summary><p>星を育て、依頼を果たすと経験がたまる。位が上がると環や連星が使えるようになり、星読みが冴えると命の帯がはっきり見えてくる</p></details>
+    <button id="mpTut" class="sm" style="margin-top:10px">はじめの案内をもう一度見る</button>
+  </div>
+  <h4>データ</h4>
+  <div class="mpCard mpHelp">
+    <p style="margin-top:0">データはこの端末のブラウザにだけ保存されている。別の端末に移すときや、念のための控えに使える。</p>
+    <div class="row2"><button id="mpExport" class="sm">データをコピー</button><button id="mpImportOpen" class="sm">データを取り込む</button></div>
+    <div id="mpImportBox" style="display:none;margin-top:10px"><textarea id="mpImportTxt" rows="4" placeholder="コピーしたデータを貼りつける"></textarea><button id="mpImport" class="sm" style="width:100%;margin-top:6px">取り込む（今のデータは上書きされる）</button></div>
+    <div id="mpDataMsg" style="font-size:12px;opacity:.8;margin-top:6px"></div>
+  </div>
+</div>
+
+<div id="intro" class="overlay">
+  <p id="l1">遠い昔。</p>
+  <p id="l2">まだ生命のある星がほとんどなかったころ。</p>
+  <div class="tap" id="tap">タップしてはじめる</div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = v => Math.max(0, Math.min(1, v));
+
+// ---------- 画面 ----------
+const cv = $('c'), ctx = cv.getContext('2d');
+let W, H, DPR, R, CX, CY, RS, GR;
+let tR, tCY, tRS, tGR, minimized = false, layoutView = null;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  layout();
+}
+// メニューを閉じているときは、画面いっぱいを使って大きく見せる
+const NAV_H = 78;   // 下のタブのぶん、星を少し上に寄せる
+function layout(ease) {
+  const H = innerHeight - NAV_H * 0.6;
+  if (layoutView !== null && layoutView !== view) {
+    // 星や星系、地上を開いたときは、メニューを閉じた状態から始める（眺めるのが先、操作したいときに開く）
+    const v = view;
+    if (AUTO_MIN.includes(v)) queueMicrotask(() => { if (view === v && !placing && !searching && !(player.tut >= 0)) { setMin(true); layout(); } });
+    else if (minimized) { minimized = false; document.body.classList.remove('min'); }
+  }
+  CX = W / 2; const m = minimized;
+  tRS = m ? Math.min(W * 0.47, H * 0.4) : Math.min(W * 0.46, H * 0.3);
+  tGR = m ? Math.min(W * 0.48, H * 0.42) : Math.min(W * 0.47, H * 0.32);
+  if (view === 'planet') { tR = m ? Math.min(W * 0.4, H * 0.25) : Math.min(W * 0.3, H * 0.16); tCY = m ? H * 0.52 : H * 0.365; }
+  else if (view === 'appraise') { tR = m ? Math.min(W * 0.36, H * 0.24) : Math.min(W * 0.3, H * 0.19); tCY = m ? H * 0.5 : H * 0.43; }
+  else if (view === 'lab') { tR = m ? Math.min(W * 0.26, H * 0.16) : Math.min(W * 0.19, H * 0.1); tCY = m ? H * 0.47 : H * 0.25; }
+  else { tR = Math.min(W * 0.33, H * 0.21); tCY = m ? H * 0.5 : H * 0.4; }
+  if (!ease || R === undefined || layoutView !== view) { R = tR; CY = tCY; RS = tRS; GR = tGR; }
+  layoutView = view;
+}
+function easeLayout() {
+  const k = 0.16;
+  R += (tR - R) * k; CY += (tCY - CY) * k; RS += (tRS - RS) * k; GR += (tGR - GR) * k;
+}
+const AUTO_MIN = ['system', 'planet', 'ground'];
+function setMin(on) {
+  if (on) updatePeek();
+  if (minimized === on) return;
+  minimized = on; document.body.classList.toggle('min', on); layout(true);
+}
+// 閉じているときの「︿」ボタンに、開くと何ができるかを書く。操作が必要なときは金色に光る
+function updatePeek() {
+  const pk = $('peek'); let t = 'メニュー', act = false;
+  if (view === 'system') { const n = vault.length; t = n ? `保管庫 ${n}個・原石を探す` : '原石を探す・保管庫'; act = n > 0 && sys && sys.planets.length < 3; }
+  else if (view === 'planet' && cur) {
+    if (cur.state === 'creating') { t = '御業をかけて、時を流す'; act = true; }
+    else if (cur.state === 'running') { t = cur.events.length ? `気配と御業　⚠ ${(EVENTS.find(e => e.id === cur.events[0].id) || { name: '出来事' }).name}` : '気配と御業'; act = cur.events.length > 0 || cur.power >= 5; }
+    else { t = '星の記録'; act = cur.prayers > 0 || !!(cur.cv && cur.cv.q >= 0); if (act) t = cur.cv && cur.cv.q >= 0 ? '星の記録　✧ 問いが届いている' : '星の記録　✧ 祈りが届いている'; }
+  }
+  else if (view === 'ground') t = 'この場所のこと・星へ戻る';
+  else if (view === 'appraise') t = '鑑定';
+  else if (view === 'lab') t = 'ラボ';
+  pk.textContent = '︿ ' + t; pk.classList.toggle('act', act);
+}
+
+// ---------- 乱数とノイズ ----------
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function makeNoise(rand) {
+  const perm = [...Array(256).keys()];
+  for (let i = 255; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+  const p = new Uint8Array(512); for (let i = 0; i < 512; i++) p[i] = perm[i & 255];
+  const G = [[1,1,0],[-1,1,0],[1,-1,0],[-1,-1,0],[1,0,1],[-1,0,1],[1,0,-1],[-1,0,-1],[0,1,1],[0,-1,1],[0,1,-1],[0,-1,-1]];
+  const fade = t => t * t * t * (t * (t * 6 - 15) + 10), lerp = (a, b, t) => a + (b - a) * t;
+  const grad = (h, x, y, z) => { const g = G[h % 12]; return g[0] * x + g[1] * y + g[2] * z; };
+  function n(x, y, z) {
+    let X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+    x -= X; y -= Y; z -= Z; X &= 255; Y &= 255; Z &= 255;
+    const u = fade(x), v = fade(y), w = fade(z);
+    const A = p[X] + Y, AA = p[A] + Z, AB = p[A + 1] + Z, B = p[X + 1] + Y, BA = p[B] + Z, BB = p[B + 1] + Z;
+    return lerp(
+      lerp(lerp(grad(p[AA], x, y, z), grad(p[BA], x - 1, y, z), u), lerp(grad(p[AB], x, y - 1, z), grad(p[BB], x - 1, y - 1, z), u), v),
+      lerp(lerp(grad(p[AA + 1], x, y, z - 1), grad(p[BA + 1], x - 1, y, z - 1), u), lerp(grad(p[AB + 1], x, y - 1, z - 1), grad(p[BB + 1], x - 1, y - 1, z - 1), u), v), w);
+  }
+  return (x, y, z, oct) => { let s = 0, a = 1, f = 1, t = 0; for (let i = 0; i < oct; i++) { s += a * n(x * f, y * f, z * f); t += a; a *= 0.5; f *= 2; } return s / t; };
+}
+
+// ---------- 形（ローポリの球） ----------
+function norm(a) { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; }
+function icosphere(sub) {
+  const t = (1 + Math.sqrt(5)) / 2;
+  const v = [[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(norm);
+  let f = [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  for (let s = 0; s < sub; s++) {
+    const cache = new Map();
+    const mid = (a, b) => {
+      const k = a < b ? a * 100000 + b : b * 100000 + a;
+      if (cache.has(k)) return cache.get(k);
+      v.push(norm([(v[a][0] + v[b][0]) / 2, (v[a][1] + v[b][1]) / 2, (v[a][2] + v[b][2]) / 2]));
+      cache.set(k, v.length - 1); return v.length - 1;
+    };
+    const nf = [];
+    for (const [a, b, c] of f) { const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a); nf.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]); }
+    f = nf;
+  }
+  return { v, f };
+}
+const GEO = icosphere(5), NV = GEO.v.length, NF = GEO.f.length;
+const DX = new Float32Array(NV), DY = new Float32Array(NV), DZ = new Float32Array(NV);
+GEO.v.forEach((d, i) => { DX[i] = d[0]; DY[i] = d[1]; DZ[i] = d[2]; });
+const FA = new Uint16Array(NF), FB = new Uint16Array(NF), FC = new Uint16Array(NF);
+GEO.f.forEach((f, i) => { FA[i] = f[0]; FB[i] = f[1]; FC[i] = f[2]; });
+
+// ---------- データ ----------
+const COMPS = [
+  { name: '鉄',     look: '赤みがかって、ずしりと重い', rock: [156, 72, 50],  land: [150, 100, 72] },
+  { name: '氷',     look: '白っぽく、ひんやりと軽い',   rock: [170, 205, 236], land: [134, 126, 110] },
+  { name: '炭素',   look: '黒く、鈍く光る',             rock: [52, 46, 62],   land: [98, 88, 74] },
+  { name: 'ケイ素', look: 'ざらざらとした灰色',         rock: [150, 136, 108], land: [148, 134, 108] },
+];
+const IRON = 0, ICE = 1, CARBON = 2;
+const SIZES = {
+  s: { name: '小さい',       scale: 0.62, px: 5,  air: 0.08, airK: 0.55, mag: -0.1 },
+  m: { name: 'ちょうどいい', scale: 1.0,  px: 7,  air: 0.24, airK: 1,    mag: 0 },
+  l: { name: '大きい',       scale: 1.3,  px: 9,  air: 0.42, airK: 1,    mag: 0.1 },
+  g: { name: '巨大',         scale: 1.9,  px: 13, air: 1,    airK: 0,    mag: 0.3 },
+};
+const STARS = {
+  yellow: { cls: 'G型', K: '約5,800K', lum: '太陽の1倍', rad: '太陽の1倍', mass: '太陽の1倍', life: '約100億年', band: 'ほどほど', note: '安定して長く輝く、命を育てやすい恒星',
+            name: '黄色い恒星',       core: '#fff6c8', mid: '242,192,74',  glow: '255,210,120', size: 15, hz: 0.52, half: 0.12, p: 1 },
+  red:    { cls: 'M型', K: '約3,200K', lum: '太陽の0.02倍', rad: '太陽の0.3倍', mass: '太陽の0.3倍', life: '約1兆年', band: '近くて狭い', note: '暗く小さいが、とても長生き。帯に入れるのが難しい',
+            name: '赤い小さな恒星',   core: '#ffd8c0', mid: '224,96,58',   glow: '255,120,80',  size: 10, hz: 0.29, half: 0.065, p: 1.1 },
+  blue:   { cls: 'A型', K: '約9,500K', lum: '太陽の20倍', rad: '太陽の1.8倍', mass: '太陽の2.2倍', life: '約10億年', band: '遠くて広い', note: '明るく熱いが寿命が短く、命が陸にあがる前に燃え尽きる',
+            name: '青白い大きな恒星', core: '#ffffff', mid: '169,200,255', glow: '170,200,255', size: 22, hz: 0.75, half: 0.17, p: 0.8, short: true },
+  binary: { cls: 'G型＋K型', K: '約5,600K と 約4,400K', lum: '太陽の1.3倍（2つ合わせて）', rad: '太陽の1倍と0.8倍', mass: '太陽の1倍と0.7倍', life: '約100億年', band: 'ほどほどだが、揺れる', note: '2つの太陽が回り合う。命の帯の温度が季節のように揺れ、軌道も乱されやすい。そのかわり、命が宿れば強い',
+            name: '連星（2つの太陽）', core: '#fff0d0', mid: '245,190,110', glow: '255,205,140', size: 12, hz: 0.6, half: 0.1, p: 1.35, binary: true },
+};
+const FATES = {
+  tempLow:   { name: '氷に閉ざされた星',   why: '寒すぎて、命は目覚めなかった' },
+  tempHigh:  { name: '灼熱の星',           why: '熱すぎて、命は生まれなかった' },
+  waterLow:  { name: '乾いた砂の星',       why: '水が足りなかった' },
+  waterHigh: { name: '果てしない海の星',   why: '水が多すぎて、陸が生まれなかった' },
+  airLow:    { name: '静かな岩の星',       why: '大気が薄く、命を守れなかった' },
+  airHigh:   { name: '厚い雲に覆われた星', why: '大気が濃すぎて、光が届かなかった' },
+  magLow:    { name: 'むき出しの星',       why: '磁場が弱く、恒星の風に命の芽をはがされた' },
+  stabLow:   { name: '揺らぐ星',           why: '星が揺れ続け、気候が定まらなかった' },
+  sleep:     { name: '眠り続ける星',       why: '条件は揃っていた。けれど、奇跡は起きなかった' },
+  extinct:   { name: '命の途絶えた星',     why: '命は生まれた。けれど、守りきれなかった' },
+  gas:       { name: 'ガスの巨星',         why: '命は宿らないが、星系を静かに見守っている' },
+};
+const GOOD_LO = 0.38, GOOD_HI = 0.68;
+const TOTAL = 60, CHECK = 15, REGEN = 4;        // 時間（実時間の「時」）
+const LIFE_ST = [
+  { at: 0,    y: '40億年前', s: '海の中で、小さな命が生まれた' },
+  { at: 0.2,  y: '25億年前', s: '命が空気をつくり、空が青く澄んだ' },
+  { at: 0.45, y: '5億年前',  s: '命が陸にあがり、緑が広がった' },
+  { at: 0.7,  y: '1億年前',  s: '森の中を、動物たちが歩きはじめた' },
+  { at: 0.88, y: '1万年前',  s: '火を手にした者たちが、街をつくりはじめた', civ: true },
+];
+const PRAY_H = 6;   // 文明の星から、祈りの印が届く間隔（時間）
+const EVENTS = [
+  { id: 'ice',     w: 1,   name: '氷河期が始まった',   sub: '温度が下がり続けている', dur: 4, drift: { temp: -0.06 } },
+  { id: 'erupt',   w: 1,   name: '大噴火が続いている', sub: '大気が濃くなり、温まっていく', dur: 3, drift: { air: 0.06, temp: 0.025 } },
+  { id: 'drought', w: 1,   name: '干ばつが続いている', sub: '海が少しずつ干上がっていく', dur: 5, drift: { water: -0.04 } },
+  { id: 'rain',    w: 1,   name: '長い大雨',           sub: '海が広がり続けている', dur: 4, drift: { water: 0.035 } },
+  { id: 'flare',   w: 0.8, name: '恒星フレア' },
+  { id: 'impact',  w: 0.8, name: '隕石の衝突' },
+  { id: 'wobble',  w: 0.6, name: '自転の乱れ' },
+];
+const SYL = ['ア','イ','エ','オ','カ','キ','ク','セ','ソ','タ','テ','ナ','ノ','ハ','ミ','ム','ラ','リ','ル','レ','ロ','ヴァ','ゼ','シ','ユ','ティ','フィ','メ'];
+function planetName(rand) {
+  let s = '', last = ''; const n = 2 + Math.floor(rand() * 2);
+  for (let i = 0; i < n; i++) { let y; do { y = SYL[Math.floor(rand() * SYL.length)]; } while (y === last); s += y; last = y; }
+  if (rand() < 0.3) s += 'ー' + SYL[Math.floor(rand() * SYL.length)];
+  return s;
+}
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+let records = store.get('kiseki-records-v4', []);
+const skill = () => 1 + Math.min(1, records.length * 0.08);
+// ---------- 装置 ----------
+let player = store.get('kiseki-player-v5', null) || { shards: 6, dev: { scope: 1, grinder: 1, spectro: 0, reson: 0 } };
+if (!player.dev.storage) player.dev.storage = 1;
+if (!player.vault) player.vault = [];
+if (!player.rockN) player.rockN = 0;
+if (player.apPower == null) player.apPower = 1;          // 鑑定の力（どこでも共通）
+let vault = [];                                   // 保管庫の原石（星系をまたいで使える）
+const CAP = [0, 6, 9, 12], vaultCap = () => CAP[dev('storage')];
+const savePlayer = () => { if (skipSave) return; player.vault = vault.map(serRock); store.set('kiseki-player-v5', player); };
+const DEVICES = [
+  { id: 'scope', name: '望遠鏡', max: 3, cost: [0, 0, 8, 18],
+    desc: ['', '明るい信号をとらえる', 'かすかな信号もとらえる', 'ほとんど見えない信号までとらえる。かすかな信号ほど素質が高い'] },
+  { id: 'storage', name: '保管庫', max: 3, cost: [0, 0, 8, 16],
+    desc: ['', '原石を6個まで保管できる', '原石を9個まで保管できる', '原石を12個まで保管できる'] },
+  { id: 'grinder', name: '研磨機', max: 3, cost: [0, 0, 6, 14],
+    desc: ['', '鑑定のための磨き。ふつうの速さ', '磨く速さ1.5倍、鑑定の力の消費が少ない', '磨く速さ2.2倍、消費がさらに少ない'] },
+  { id: 'spectro', name: '分光器', max: 2, cost: [0, 10, 20],
+    desc: ['まだ持っていない', '信号の段階で、主な成分と大きさがわかる', '少し磨くだけで、組成の割合までわかる'] },
+  { id: 'reson', name: '共鳴計', max: 3, cost: [0, 12, 20, 32],
+    desc: ['まだ持っていない', '原石の「素質」をおおまかに測る（★の幅が広い）', '素質をより正確に測る', '素質をぴったり測り、素質の高い信号が金色に光る'] },
+];
+const dev = id => player.dev[id] || 0;
+const GRIND = [1, 1, 1.5, 2.2], GRIND_COST = [1, 1, 0.75, 0.55], SCOPE = [0, 0.33, 0.6, 1.01], RANGE = [0, 1.2, 1.2, 1.2];
+const thMain = r => r.known ? 0 : 0.25, thSize = r => r.known ? 0 : dev('spectro') >= 2 ? 0.25 : 0.5, thComp = () => dev('spectro') >= 2 ? 0.4 : 0.85;
+function potStars(r) {
+  if (dev('reson') <= 0) return '共鳴計が必要';
+  if (r.clarity < 0.5) return '……';
+  const v = 1 + r.pot * 4, err = [0, 1.5, 0.75, 0][dev('reson')], n = (mulberry(r.seed ^ 77)() - 0.5) * err;
+  const lo = Math.max(1, Math.round(v - err / 2 + n)), hi = Math.min(5, Math.round(v + err / 2 + n));
+  return lo === hi ? '★'.repeat(lo) : `★${lo}〜★${hi}`;
+}
+function renderDevices() {
+  $('shards').textContent = `星のかけら ${player.shards}`;
+  $('devList').innerHTML = DEVICES.map(d => {
+    const lv = dev(d.id), next = lv < d.max ? d.cost[lv + 1] : null;
+    const btn = next == null ? '<button disabled>最大</button>' : `<button data-dev="${d.id}" ${player.shards < next ? 'disabled' : ''}>${lv === 0 ? '手に入れる' : '強化'}<br>かけら ${next}</button>`;
+    return `<div class="dev"><div><b>${d.name}</b><span class="lv">${lv ? 'Lv' + lv : '未入手'}</span></div>${btn}<div class="d">${d.desc[lv]}${next != null ? `<br><span style="opacity:.75">次：${d.desc[lv + 1]}</span>` : ''}</div></div>`;
+  }).join('');
+}
+$('btnDev').addEventListener('click', () => { renderDevices(); hideSheets(); $('devices').style.display = 'block'; });
+$('devClose').addEventListener('click', () => { $('devices').style.display = 'none'; if (view === 'galaxy') setNav(true, 'galaxy'); restoreSheet(); });
+$('devList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-dev]'); if (!b) return;
+  const d = DEVICES.find(x => x.id === b.dataset.dev), lv = dev(d.id), c = d.cost[lv + 1];
+  if (lv >= d.max || player.shards < c) return;
+  player.shards -= c; player.dev[d.id] = lv + 1; savePlayer(); renderDevices();
+  chime([659.25, 987.8, 1318.5], 0.05, 2.5, 0.12);
+  showMsg(`${d.name}${lv === 0 ? 'を手に入れた' : 'を強化した'}`, d.desc[lv + 1], 3.5);
+});
+function restoreSheet() {
+  if (view === 'system') { if (searching) $('searchBar').style.display = 'block'; else $('tray').style.display = 'block'; }
+  else if (view === 'planet' && cur) { if (cur.state === 'done') showCard(cur); else $('panel').style.display = 'block'; }
+  else if (view === 'appraise') $('appraise').style.display = 'block';
+  else if (view === 'lab') $('lab').style.display = 'block';
+}
+
+// ---------- ラボ：原石を混ぜる・砕く ----------
+let labSel = [], labAnim = 0, labResult = null, breakArm = false;
+const SIZE_MASS = { s: 0.24, m: 1, l: 2.2, g: 6.9 }, BREAK_GAIN = { s: 0, m: 1, l: 2, g: 3 };
+const massToSize = m => m < 0.45 ? 's' : m < 1.5 ? 'm' : m < 4 ? 'l' : 'g';
+let returnTo = 'system';
+function goBack() { save(); if (returnTo === 'galaxy') { openGalaxy(); if (returnVault) openVault(); } else showSystem(); }
+let returnVault = false;
+function openLab() {
+  returnTo = view === 'galaxy' ? 'galaxy' : view === 'lab' || view === 'appraise' ? returnTo : 'system';
+  returnVault = false;
+  view = 'lab'; labSel = []; labResult = null; labAnim = 0; breakArm = false; curRock = null; apStroke = 0; apScan = 0; trail.length = 0; scale = 0; scaleTarget = 1; layout();
+  hideSheets(); setNav(false); $('lab').style.display = 'block'; showHint(''); showMsg('');
+  $('btnBack').style.display = 'none';
+  $('info').innerHTML = '<b>ラボ</b><br>原石を混ぜる・砕く';
+  $('labNote').innerHTML = '台の上の原石は、撫でると鑑定できる。中身を見ながら、混ぜるか砕こう';
+  renderLab();
+}
+function renderLab() {
+  $('labShards').textContent = `星のかけら ${player.shards}`;
+  $('labRocks').innerHTML = vault.length ? vault.map((r, i) => `<button data-i="${i}" class="${labSel.includes(r) ? 'sel' : ''}">${ringWrap(r, `<i style="${rockDot(r)}"></i>`)}${esc(r.label)}${r.fused ? '⚗' : ''}${clrTxt(r)}<span style="opacity:.7">${r.clarity >= thSize(r) ? SIZES[r.size].name : '？'}</span></button>`).join('')
+    : '<div style="grid-column:1/-1;font-size:12px;opacity:.7;text-align:center;padding:8px 0">保管庫に原石がない</div>';
+  $('labAp').querySelector('i').style.width = (player.apPower * 100) + '%';
+  $('labApPct').textContent = Math.round(player.apPower * 100) + '%';
+  $('labInfo').innerHTML = labSel.map(r => {
+    const comp = r.w.map((x, i) => [COMPS[i].name, x]).sort((a, b) => b[1] - a[1]).map(([n, x]) => `${n}${Math.round(x * 100)}%`).join(' ');
+    return `<div class="lr ${r === curRock ? 'on' : ''}"><b>${esc(r.label)}</b><span>透け ${Math.round(r.clarity * 100)}%</span><span>${r.clarity >= thMain(r) ? COMPS[r.main].name + 'が多い' : '成分 ……'}</span><span>${r.clarity >= thSize(r) ? SIZES[r.size].name : '大きさ ……'}</span><br><span>組成 ${r.clarity >= thComp() ? comp : '……'}</span><span>素質 ${potStars(r)}</span></div>`;
+  }).join('');
+  const [a, b] = labSel;
+  let pred = '';
+  if (labSel.length === 2) {
+    const sizeKnown = a.clarity >= thSize(a) && b.clarity >= thSize(b);
+    pred = `混ぜると：大きさ ${sizeKnown ? SIZES[massToSize(SIZE_MASS[a.size] + SIZE_MASS[b.size])].name : '？'}・主な成分 ${a.clarity >= thMain(a) && b.clarity >= thMain(b) ? COMPS[mixW(a, b).main].name : '？'}${a.main === b.main && a.clarity >= thMain(a) && b.clarity >= thMain(b) ? '<br><span style="color:#bfe8c8">同じ成分どうし。なじみやすい</span>' : ''}`;
+  } else if (labSel.length === 1) {
+    const g = BREAK_GAIN[a.size], potKnown = dev('reson') > 0 && a.clarity >= 0.5;
+    pred = a.clarity < thSize(a) ? '砕くと：星のかけら 1〜7個くらい<span style="opacity:.65">（鑑定で大きさがわかると予想しやすい）</span>'
+      : potKnown ? `砕くと：星のかけら 約${1 + g + Math.round(a.pot * 3)}個<span style="opacity:.65">（素質の高い原石ほど多い。置けば奇跡に近いかも）</span>`
+      : `砕くと：星のかけら 約${1 + g}〜${4 + g}個`;
+  }
+  else pred = '<span style="opacity:.6">原石を選ぼう</span>';
+  $('labPred').innerHTML = pred;
+  $('labFuse').disabled = labSel.length !== 2 || player.shards < 1 || labAnim > 0;
+  $('labFuse').textContent = 'かけら1で混ぜる';
+  $('labBreak').disabled = labSel.length !== 1 || labAnim > 0;
+  $('labBreak').textContent = breakArm ? '本当に砕く？' : '砕く';
+}
+function mixW(a, b) {
+  const ma = SIZE_MASS[a.size], mb = SIZE_MASS[b.size];
+  const w = a.w.map((x, i) => (x * ma + b.w[i] * mb) / (ma + mb));
+  let main = 0; w.forEach((x, i) => { if (x > w[main]) main = i; });
+  return { w, main };
+}
+$('labRocks').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'); if (!b || labAnim > 0) return;
+  const r = vault[+b.dataset.i]; breakArm = false; labResult = null;
+  if (labSel.includes(r)) labSel = labSel.filter(x => x !== r);
+  else { labSel.push(r); if (labSel.length > 2) labSel.shift(); }
+  curRock = labSel.includes(r) ? r : labSel[labSel.length - 1] || null; apStroke = 0; apScan = 0;
+  renderLab();
+});
+$('labBack').addEventListener('click', goBack);
+$('labBreak').addEventListener('click', () => {
+  if (labSel.length !== 1) return;
+  if (!breakArm) { breakArm = true; renderLab(); return; }
+  const r = labSel[0], gain = 1 + BREAK_GAIN[r.size] + Math.round(r.pot * 3);
+  vault = vault.filter(x => x !== r); labSel = []; breakArm = false;
+  player.shards += gain; save();
+  rumble(); spawnSpark(CX, CY, 50, 'rgba(240,215,140,1)');
+  showMsg(`${r.label}を砕いた`, `星のかけら +${gain}`, 3);
+  renderLab();
+});
+$('labFuse').addEventListener('click', () => {
+  if (labSel.length !== 2 || player.shards < 1) return;
+  const [a, b] = labSel, { w } = mixW(a, b);
+  const rand = Math.random;
+  const pot = clamp((a.pot + b.pot) / 2 + (rand() - 0.35) * 0.3 + (a.main === b.main ? 0.06 : 0));
+  const size = massToSize(SIZE_MASS[a.size] + SIZE_MASS[b.size]);
+  const known = (a.known || a.clarity >= 0.5) && (b.known || b.clarity >= 0.5);
+  const r = makeRock(0, Math.floor(rand() * 1e9), { label: '合成石' + (++player.rockN), w, size, pot, fused: true, clarity: 0, known });
+  player.shards -= 1;
+  labAnim = 1.6; labResult = r;
+  vault = vault.filter(x => x !== a && x !== b);
+  setTimeout(() => {
+    vault.push(r); labSel = []; save();
+    chime([523.25, 783.99, 1046.5, 1568], 0.05, 3, 0.1);
+    showMsg(`${r.label}ができた`, known ? `${COMPS[r.main].name}が多い・${SIZES[r.size].name}` : '鑑定すると中身がわかる', 3.5);
+    renderLab();
+  }, 1600);
+  chime([392, 440], 0.03, 1.5, 0.3);
+  renderLab();
+});
+$('btnLab').addEventListener('click', openLab);
+
+// ---------- 状態 ----------
+let view = 'intro';
+let skipSave = false;
+let galaxy = null, sys = null, cur = null, selSys = null, curRock = null, placing = null, tab = 'env';
+let rot = [1, 0, 0, 0, 1, 0, 0, 0, 1], scale = 0, scaleTarget = 1, lastTouch = -9999;
+let speed = store.get('kiseki-speed', 1), live = true;
+const particles = [], comets = [];
+addEventListener('resize', resize); resize();
+
+function rockPot(seed) { const r2 = mulberry(seed ^ 0x5bd1e995); const pot = Math.pow(r2(), 1.6); const faint = clamp(pot * 0.75 + r2() * 0.35 - 0.05); return { pot, faint }; }
+function rockBasics(seed) {
+  const rand = mulberry(seed);
+  let w = COMPS.map(() => Math.pow(rand(), 2) + 0.05);
+  const sum = w.reduce((a, b) => a + b, 0); w = w.map(x => x / sum);
+  let main = 0; w.forEach((x, i) => { if (x > w[main]) main = i; });
+  const u = rand(), size = u < 0.28 ? 's' : u < 0.63 ? 'm' : u < 0.9 ? 'l' : 'g';
+  return { w, main, size, ...rockPot(seed) };
+}
+function serRock(r) { return { seed: r.seed, clarity: r.clarity, placed: r.placed, known: r.known, label: r.label, w: r.w, size: r.size, pot: r.pot, fused: r.fused, relic: r.relic }; }
+function makeRock(k, seed, saved) {
+  const rand = mulberry(seed);
+  let w = COMPS.map(() => Math.pow(rand(), 2) + 0.05);
+  const sum = w.reduce((a, b) => a + b, 0); w = w.map(x => x / sum);
+  const u = rand();
+  let size = u < 0.28 ? 's' : u < 0.63 ? 'm' : u < 0.9 ? 'l' : 'g';
+  if (saved && saved.w) w = saved.w.slice();          // ラボで混ぜた原石は、組成と大きさを記録から戻す
+  if (saved && saved.size) size = saved.size;
+  let main = 0; w.forEach((x, i) => { if (x > w[main]) main = i; });
+  const name = planetName(rand), jitter = rand();
+  const fbm = makeNoise(rand), o = rand() * 50;
+  const crust = new Float32Array(NV), tone = new Float32Array(NV);
+  for (let i = 0; i < NV; i++) {
+    const x = DX[i], y = DY[i], z = DZ[i];
+    crust[i] = Math.max(0.03, 0.12 + 0.14 * fbm(x * 1.1 + o, y * 1.1, z * 1.1, 2) + 0.06 * fbm(x * 4 + o, y * 4, z * 4, 3));
+    tone[i] = fbm(x * 5 + o, y * 5 + o, z * 5, 2);
+  }
+  const mix = key => [0, 1, 2].map(c => COMPS.reduce((a, cp, i) => a + cp[key][c] * w[i], 0));
+  return { k, label: (saved && saved.label) || '原石' + (k + 1), seed, w, main, size, name, jitter, crust, tone, rockCol: mix('rock'), landCol: mix('land'),
+    pot: saved && saved.pot != null ? saved.pot : rockPot(seed).pot, fused: saved ? !!saved.fused : false,
+    clarity: saved ? saved.clarity : 0, placed: saved ? saved.placed : false, known: saved ? !!saved.known : false, relic: saved ? saved.relic || '' : '' };
+}
+
+function newSystem(entry) {
+  entry.sys = { home: entry, star: entry.star, S: STARS[entry.star], rocks: [], planets: [], power: 1, signals: [], respawn: [] };
+  for (let i = 0; i < 12; i++) entry.sys.signals.push(makeSignal());
+  sys = entry.sys;
+  save(); showSystem();
+}
+
+function makeSignal() { const seed = Math.floor(Math.random() * 1e9); return { seed, rr: 0.16 + Math.random() * 0.78, ang: Math.random() * 6.283, ph: Math.random() * 6.28 }; }
+// ---------- 銀河 ----------
+const GAL_NAMES = ['アルカ', 'セレナ', 'ミラ', 'ノヴァ', 'リュネ', 'カペル', 'ソラス', 'ティア', 'ヴェガ', 'エルナ', 'シオン', 'ルミナ', 'オルテ', 'ハルカ', 'ネイア', 'フィオ'];
+function makeGalaxy(seed) {
+  const rand = mulberry(seed), systems = [];
+  const types = () => { const u = rand(); return u < 0.45 ? 'yellow' : u < 0.8 ? 'red' : 'blue'; };
+  let tries = 0;
+  while (systems.length < 12 && tries++ < 6000) {
+    const arm = systems.length % 2, t = 0.25 + rand() * 0.95;
+    const ang = arm * Math.PI + t * 4.2 + (rand() - 0.5) * 0.5, rad = 0.12 + t * 0.78 + (rand() - 0.5) * 0.08;
+    const x = Math.cos(ang) * rad, y = Math.sin(ang) * rad * 0.82;
+    if (systems.some(q => Math.hypot(q.x - x, q.y - y) < 0.26)) continue;
+    systems.push({ id: systems.length, name: GAL_NAMES[systems.length] + '星系', star: types(), x, y, sys: null });
+  }
+  systems[0].star = 'yellow';
+  for (const i of [5, 9]) if (systems[i]) systems[i].star = 'binary';   // 連星は、星々の神になると育てられる
+  const dust = [];
+  for (let i = 0; i < 1600; i++) {
+    const arm = i % 2, t = Math.pow(rand(), 0.8), a = arm * Math.PI + t * 4.4 + (rand() - 0.5) * (0.9 - t * 0.4), r = 0.05 + t * 0.95 + (rand() - 0.5) * 0.1;
+    dust.push({ x: Math.cos(a) * r, y: Math.sin(a) * r * 0.82, s: rand() * 1.3 + 0.3, a: 0.15 + rand() * 0.45, c: rand() < 0.2 ? '255,220,190' : '190,205,255' });
+  }
+  return { seed, systems, dust };
+}
+const galR = () => GR;
+const galXY = e => [CX + e.x * galR(), CY + e.y * galR()];
+
+// ---------- 保存と復元 ----------
+function serSys(sy) {
+  return { star: sy.star, power: sy.power, signals: sy.signals, respawn: sy.respawn,
+    rocks: sy.rocks.map(serRock),
+    planets: sy.planets.map(p => ({ k: p.rock.k, r: p.r, ang: p.ang, envT: p.envT, mag: p.mag, tilt: p.tilt, spin: p.spin, moon: p.moon,
+      power: p.power, powerT: p.powerT, t: p.t, state: p.state, fate: p.fate, health: p.health, lifeSeed: p.lifeSeed, events: p.events, log: p.log.slice(-12), cloud: p.cloud, stageShown: p.stageShown, recorded: p.recorded, prayers: p.prayers || 0, prayT: p.prayT || 0, relicTaken: !!p.relicTaken, cv: p.cv || null, hist: p.hist || null, ring: !!p.ring, gm: p.gm || null })) };
+}
+function deserSys(entry, d) {
+  if (d.star && STARS[d.star]) entry.star = d.star;   // 前から育てている星系は、恒星の種類を引き継ぐ
+  const sy = { home: entry, star: entry.star, S: STARS[entry.star], power: d.power, planets: [], signals: d.signals || [], respawn: d.respawn || [] };
+  while (sy.signals.length < 12) sy.signals.push(makeSignal());
+  const all = d.rocks.map((r, k) => makeRock(k, r.seed, r)), map = {};
+  sy.rocks = [];
+  all.forEach((r, i) => { if (r.placed) { map[i] = sy.rocks.length; r.k = sy.rocks.length; sy.rocks.push(r); } else vault.push(r); });  // 置いていない原石は保管庫へ
+  for (const sp of d.planets) sy.planets.push(makePlanet(sy.rocks[map[sp.k]], sp.r, sp, sy));
+  return sy;
+}
+function save() {
+  if (!galaxy || skipSave) return;
+  savePlayer();
+  store.set('kiseki-galaxy-v5', { seed: galaxy.seed, savedAt: Date.now(), inbox, systems: galaxy.systems.map(e => e.sys ? serSys(e.sys) : null) });
+}
+function allSystems() { return galaxy ? galaxy.systems.filter(e => e.sys).map(e => e.sys) : []; }
+function load() {
+  vault = (player.vault || []).map((sv, i) => makeRock(i, sv.seed, sv));
+  const d = store.get('kiseki-galaxy-v5', null);
+  galaxy = makeGalaxy(d ? d.seed : Math.floor(Math.random() * 1e9));
+  let savedAt = d ? d.savedAt : Date.now();
+  inbox = d && d.inbox ? d.inbox : [];
+  if (d) d.systems.forEach((sd, i) => { if (sd && galaxy.systems[i]) galaxy.systems[i].sys = deserSys(galaxy.systems[i], sd); });
+  else {
+    // 前の試作の星系を、同じ種類の恒星の星系に引き継ぐ
+    const old = store.get('kiseki-sys-v4', null);
+    if (old && STARS[old.star]) {
+      const e = galaxy.systems.find(q => q.star === old.star) || galaxy.systems[0];
+      e.star = old.star; e.sys = deserSys(e, old); savedAt = old.savedAt || Date.now();
+    }
+  }
+  const hours = Math.max(0, (Date.now() - savedAt) / 3600000);
+  player.apPower = Math.min(1, player.apPower + hours * apRegen());
+  offlineNew = 0; awayHours = hours;
+  if (hours > 0.01) { live = false; for (const sy of allSystems()) { tickSystem(sy, hours); for (const p of sy.planets) { simulate(p, Math.min(hours, TOTAL + 1)); tickPrayer(p, hours); } } galaxyTick(hours); live = true; }
+  save();
+  return allSystems().length > 0;
+}
+addEventListener('visibilitychange', () => { if (document.hidden && !skipSave) save(); });
+addEventListener('pagehide', save);
+
+function setNav(on, active) { navSync(active); }
+// 今いる場所に合わせて、下のタブの光る位置を決める
+function navSync(force) {
+  const k = force && force !== 'dev' ? force : $('mypage').style.display === 'block' ? 'me' : $('records').style.display === 'block' ? 'rec' :
+    view === 'lab' ? 'lab' : $('vaultSheet').style.display === 'block' || (view === 'appraise' && returnTo === 'galaxy') ? 'vault' : 'galaxy';
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.nav === k));
+  const dot = $('nav').querySelector('[data-nav=rec] .dot2'); const needQ = (player.quests || []).length && !player.questSeen;
+  if (!dot && needQ) $('nav').querySelector('[data-nav=rec]').insertAdjacentHTML('beforeend', '<i class="dot2"></i>'); else if (dot && !needQ) dot.remove();
+}
+setInterval(() => navSync(), 700);
+function openMyPage() {
+  hideSheets(); renderMyPage(); $('mypage').style.display = 'block'; $('mypage').scrollTop = 0; navSync('me');
+}
+function renderMyPage() {
+  const rl = rankLv(), nx = RANKS[rl + 1], x = rankXP();
+  $('mpRank').textContent = RANKS[rl].name;
+  $('mpRankSub').textContent = RANKS[rl].gift ? `授かったもの：${RANKS[rl].gift.replace(/が使えるようになった|を育てられるようになった|になった/, '')}` : 'はじまりの神。星をつくるところから';
+  const lo = RANKS[rl].at, hi = nx ? nx.at : lo + 1;
+  $('mpBar').style.width = (nx ? Math.min(100, (x - lo) / (hi - lo) * 100) : 100) + '%';
+  $('mpNext').textContent = nx ? `次の位「${nx.name}」まで、あと${nx.at - x}の経験　（${nx.gift}）` : 'すべての位をきわめた';
+  const life = records.filter(r => r.life), civ = records.filter(r => r.civ || r.type === '文明の星');
+  const st = [[records.filter(r => !r.gas).length, '育てた星'], [life.length, '奇跡の星'], [civ.length, '文明の星'],
+    [`${(player.traits || []).length}/${TRAITS.length}`, '図鑑'], [player.questDone || 0, '果たした依頼'], [player.shards, '星のかけら']];
+  $('mpStats').innerHTML = st.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('');
+  const sl = sightLv();
+  $('mpSight').innerHTML = `<div style="display:flex;justify-content:space-between"><span>星読み Lv${sl}</span><span style="opacity:.7">${SIGHT_NAME[sl]}</span></div><div style="font-size:12.5px;opacity:.7">${sightNext() || '命の帯を、原石ごとに見極められる'}</div>` +
+    `<div style="display:flex;justify-content:space-between;margin-top:8px"><span>鑑定の力</span><span style="opacity:.7">${Math.round(player.apPower * 100)}%　（1時間に${Math.round(apRegen() * 100)}%戻る）</span></div>`;
+  $('mpDevSum').textContent = `望遠鏡Lv${dev('scope')}・保管庫Lv${dev('storage')}・研磨Lv${dev('grinder')}`;
+  document.querySelectorAll('[data-sp]').forEach(b => b.classList.toggle('on', +b.dataset.sp === speed));
+  document.querySelectorAll('[data-snd]').forEach(b => b.classList.toggle('on', (b.dataset.snd === '1') === soundOn));
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  $('mpHome').innerHTML = ios
+    ? '<p style="margin-top:0">Safariでこのゲームのページを開き、下の共有ボタン（□に↑）→「ホーム画面に追加」を選ぶと、ホーム画面のアイコンからすぐ開ける。</p><p style="opacity:.6">Claudeアプリの中で開いている場合は、右上のメニューから「Safariで開く」を選んでから追加しよう。</p>'
+    : '<p style="margin-top:0">Chromeでこのゲームのページを開き、右上の「︙」→「ホーム画面に追加」を選ぶと、ホーム画面のアイコンからすぐ開ける。</p><p style="opacity:.6">Claudeアプリの中で開いている場合は、メニューから「ブラウザで開く」を選んでから追加しよう。</p>';
+}
+$('mpDev').addEventListener('click', () => { closeOverlays(); renderDevices(); hideSheets(); $('devices').style.display = 'block'; navSync('me'); });
+document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { setSpeed(+b.dataset.sp); renderMyPage(); }));
+document.querySelectorAll('[data-snd]').forEach(b => b.addEventListener('click', () => { const on = b.dataset.snd === '1'; if (on !== soundOn) $('btnSnd').click(); renderMyPage(); }));
+$('mpFull').addEventListener('click', async () => {
+  try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
+  catch (err) { $('mpFull').textContent = 'この画面ではできない'; }
+});
+const SAVE_KEYS = ['kiseki-galaxy-v5', 'kiseki-player-v5', 'kiseki-records-v4', 'kiseki-speed'];
+$('mpExport').addEventListener('click', async () => {
+  save(); const data = {}; for (const k of SAVE_KEYS) { try { data[k] = localStorage.getItem(k); } catch (err) {} }
+  const txt = 'KISEKI1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  try { await navigator.clipboard.writeText(txt); $('mpDataMsg').textContent = 'コピーした。メモなどに貼りつけて保管しておこう'; }
+  catch (err) { $('mpImportBox').style.display = 'block'; $('mpImportTxt').value = txt; $('mpDataMsg').textContent = 'コピーできなかったので、下の欄から手で選んでコピーしてね'; }
+});
+$('mpImportOpen').addEventListener('click', () => { $('mpImportBox').style.display = 'block'; $('mpImportTxt').value = ''; });
+let importArm = false;
+$('mpImport').addEventListener('click', () => {
+  const t = $('mpImportTxt').value.trim();
+  try {
+    if (!t.startsWith('KISEKI1:')) throw 0;
+    const data = JSON.parse(decodeURIComponent(escape(atob(t.slice(8)))));
+    if (!importArm) { importArm = true; $('mpImport').textContent = '本当に上書きする？　もう一度押すと取り込む'; return; }
+    for (const k of SAVE_KEYS) if (data[k] != null) localStorage.setItem(k, data[k]);
+    skipSave = true; location.reload();
+  } catch (err) { $('mpDataMsg').textContent = 'データの形がちがうみたい。コピーしたものをそのまま貼りつけてね'; }
+});
+// ---------- はじめの案内：最初の1個を、一歩ずつ ----------
+const TUT = [
+  { t: 'まず、育てる星系を選ぼう。<br>光っている星系を、どれかタップしてみて', done: () => $('galInfo').style.display === 'block' || view !== 'galaxy' },
+  { t: '恒星の種類で、命の育ちやすさが変わる。<br>まずはこの星系を育ててみよう', el: () => $('giGo'), done: () => view === 'system' },
+  { t: '星系の中を、原石が漂っている。<br>「原石を探す」を押そう', el: () => $('btnSearch'), done: () => searching || vault.length > 0 },
+  { t: '光る点が、原石の信号。<br>タップして回収しよう<small>見えない信号もある。望遠鏡を強くすると見つかる</small>', done: () => vault.length > 0 },
+  { t: '回収できた。<br>「探すのをやめる」を押そう', el: () => $('sbEnd'), done: () => !searching },
+  { t: '原石の「鑑定」を押して、中身を調べよう<small>どんな成分・大きさかで、育つ星が変わる</small>', el: () => document.querySelector('#rocks [data-ap]'), done: () => view === 'appraise' || placing || (sys && sys.planets.length > 0) },
+  { t: '原石を指でなでると、観測装置が中身を透かす。<br>少しなでたら「この原石を置く」を押そう', el: () => $('apPlace'), done: () => !!placing || (sys && sys.planets.length > 0) },
+  { t: '緑にぼんやり光る帯が、命の生まれやすい距離。<br>帯の中をタップして、星を置こう<small>恒星に近いほど熱く、遠いほど冷たい</small>', done: () => sys && sys.planets.length > 0 },
+  { t: '星が生まれた。<br>星をタップして、近くで見てみよう', done: () => view === 'planet' },
+  { t: '「星を動かす」「環境を変える」の御業で、星を整えられる。<br>準備ができたら「時を流す」', el: () => $('btnStart'), done: () => cur && cur.state !== 'creating' },
+  { t: '時が流れはじめた。<br>ふつうは2〜3日かけて、ゆっくり育つ<small>気配が崩れたら、御業で手当てしよう。急ぐときは右上の「×1」で早送り。下のタブから、どこへでも行ける</small>', ok: true, done: () => false },
+];
+let tutEl = null;
+function tutTick() {
+  const on = player.tut != null && player.tut >= 0 && player.tut < TUT.length && view !== 'intro';
+  document.body.classList.toggle('tut', on);
+  if (tutEl && (!on || !document.body.contains(tutEl))) { tutEl.classList.remove('tutT'); tutEl = null; }
+  if (!on) { $('coach').style.display = 'none'; return; }
+  let moved = false;
+  while (player.tut < TUT.length && TUT[player.tut].done()) { player.tut++; moved = true; }
+  if (moved) savePlayer();
+  if (player.tut >= TUT.length) { player.tut = -1; savePlayer(); $('coach').style.display = 'none'; return; }
+  const st = TUT[player.tut];
+  if ($('chText').dataset.k !== String(player.tut)) {
+    $('chText').dataset.k = player.tut; $('chText').innerHTML = st.t; $('chStep').textContent = `はじめの案内　${player.tut + 1}/${TUT.length}`;
+    $('chOk').style.display = st.ok ? 'block' : 'none'; $('coach').style.display = 'block';
+    $('coach').style.animation = 'none'; void $('coach').offsetWidth; $('coach').style.animation = '';
+  }
+  // メニューが開いているときは上に、閉じているときは下に出して、星や操作を隠さない
+  const sheetOpen = !minimized && [...document.querySelectorAll('.sheet')].some(x => x.style.display === 'block');
+  $('coach').classList.toggle('top', sheetOpen || view === 'appraise' || view === 'lab');
+  const el = st.el ? st.el() : null;
+  if (el !== tutEl) { if (tutEl) tutEl.classList.remove('tutT'); tutEl = el; if (el) el.classList.add('tutT'); }
+  // 案内中は、操作するメニューを開いておく
+  if (minimized && ['system', 'planet'].includes(view) && el) setMin(false);
+}
+setInterval(tutTick, 350);
+$('chSkip').addEventListener('click', () => { player.tut = -1; savePlayer(); tutTick(); });
+$('chOk').addEventListener('click', () => { player.tut = -1; savePlayer(); tutTick(); showMsg('案内はここまで', 'マイページの「遊び方」から、いつでも見返せる', 4); });
+$('mpTut').addEventListener('click', () => { player.tut = 0; savePlayer(); closeOverlays(); openGalaxy(); $('chText').dataset.k = ''; tutTick(); });
+function closeOverlays() { $('records').style.display = 'none'; $('mypage').style.display = 'none'; }
+function openVault() {
+  hideSheets(); setNav(true, 'vault'); selSys = null;
+  $('vsHead').textContent = `保管庫 ${vault.length}/${vaultCap()}`;
+  $('vsPower').textContent = `鑑定の力 ${Math.round(player.apPower * 100)}%`;
+  $('vsRocks').innerHTML = vault.length ? vault.map((r, i) => `<button data-i="${i}">${ringWrap(r, `<i style="${rockDot(r)}"></i>`)}${esc(r.label)}${r.fused ? '⚗' : ''}${clrTxt(r)}<span style="opacity:.7">${r.clarity >= thMain(r) ? COMPS[r.main].name : '？'}・${r.clarity >= thSize(r) ? SIZES[r.size].name : '？'}</span>${dev('reson') && r.clarity >= 0.5 ? '<br>' + potStars(r) : ''}</button>`).join('')
+    : '<div style="grid-column:1/-1;font-size:12px;opacity:.7;text-align:center;padding:10px 0;line-height:1.8">保管庫は空っぽ。<br>星系に入って「原石を探す」で見つけよう</div>';
+  $('vaultSheet').style.display = 'block';
+}
+$('vsRocks').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) openAppraise(vault[+b.dataset.i]); });
+// どの画面からでも、ひと押しで行き来できる
+$('nav').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.nav; closeOverlays(); save();
+  if (k === 'galaxy') { if (view === 'galaxy') { hideSheets(); } else openGalaxy(); }
+  if (k === 'vault') {
+    if (sys) { showSystem(); setTimeout(() => setMin(false), 30); }   // 星系の中なら、その星系の保管庫（そのまま置ける）
+    else { if (view !== 'galaxy') openGalaxy(); openVault(); }
+  }
+  if (k === 'lab') { if (view !== 'lab') openLab(); }
+  if (k === 'rec') { player.questSeen = true; renderRecords(); $('records').style.display = 'block'; }
+  if (k === 'me') openMyPage();
+  navSync();
+});
+let awayHours = 0;
+function updateBadge() {
+  const n = inbox.filter(x => !x.read).length, b = $('inboxBadge');
+  if (!b) return;
+  b.textContent = n > 99 ? '99+' : n; b.style.display = n ? 'inline-block' : 'none';
+}
+function fmtAgo(ms) {
+  const m = Math.round((Date.now() - ms) / 60000);
+  return m < 1 ? 'たった今' : m < 60 ? `${m}分前` : m < 1440 ? `${Math.floor(m / 60)}時間前` : `${Math.floor(m / 1440)}日前`;
+}
+function openInbox() {
+  const list = inbox.slice().reverse();
+  $('inboxList').innerHTML = list.length ? list.map((x, i) => {
+    const e = galaxy.systems[x.s];
+    return `<li><button data-k="${inbox.length - 1 - i}" class="${x.read ? '' : 'new'}">${esc(x.title)}<span class="w">${e ? esc(e.name) + '・' : ''}${esc(x.n)}　${x.off ? '閉じている間に' : fmtAgo(x.at)}${x.sub ? '<br>' + esc(x.sub) : ''}</span></button></li>`;
+  }).join('') : '<li style="text-align:center;opacity:.6;font-size:14px">まだ知らせはない</li>';
+  $('inbox').style.display = 'block';
+}
+$('btnInbox').addEventListener('click', openInbox);
+$('inboxClose').addEventListener('click', () => { inbox.forEach(x => { x.read = true; }); updateBadge(); save(); $('inbox').style.display = 'none'; });
+$('inboxList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  const x = inbox[+b.dataset.k]; if (!x) return;
+  x.read = true; updateBadge(); $('inbox').style.display = 'none';
+  if (x.s === -3) { $('inbox').style.display = 'none'; openGalaxy(); return; }
+  if (x.s === -2) { recTab = 'log'; renderRecords(); $('records').style.display = 'block'; return; }
+  if (x.s === -1) { recTab = 'quest'; renderRecords(); $('records').style.display = 'block'; return; }
+  const ent = galaxy.systems[x.s]; if (!ent || !ent.sys) return;
+  sys = ent.sys; const p = sys.planets.find(q => q.name === x.n);
+  if (p) openPlanet(p); else showSystem();
+});
+// もどったときのまとめ
+function showWelcome() {
+  const news = inbox.filter(x => x.off);
+  if (awayHours < 0.05 && !news.length) return;
+  const h = awayHours, t = h < 1 ? `${Math.max(1, Math.round(h * 60))}分` : h < 48 ? `${Math.round(h)}時間` : `${Math.round(h / 24)}日`;
+  $('wcTime').textContent = `${t}ぶり`;
+  const born = news.filter(x => x.title.includes('奇跡')).length, lost = news.filter(x => x.title.includes('途絶')).length;
+  const care = allSystems().reduce((a, sy) => a.concat(sy.planets.filter(needsCare).map(p => sy.home.name + '・' + p.name)), []);
+  $('wcBody').innerHTML = (news.length ? `閉じている間に、${news.length}件の出来事があった。${born ? `<br>✦ 命が生まれた星 ${born}` : ''}${lost ? `<br>命が途絶えた星 ${lost}` : ''}<ul style="margin:6px 0 0;padding-left:1.1em;font-size:13px;opacity:.85">${news.slice(-4).reverse().map(x => `<li>${esc(x.n)}：${esc(x.title)}</li>`).join('')}</ul>` : '閉じている間、星々は静かに時を重ねていた。')
+    + (care.length ? `<div style="color:#ffc890;margin-top:6px">⚠ 手当てが必要：${care.map(esc).join('、')}</div>` : '');
+  $('wcInbox').style.display = news.length ? '' : 'none';
+  inbox.forEach(x => { x.off = false; });
+  $('welcome').style.display = 'block';
+}
+$('wcClose').addEventListener('click', () => { $('welcome').style.display = 'none'; });
+$('wcInbox').addEventListener('click', () => { $('welcome').style.display = 'none'; openInbox(); });
+function openGalaxy() {
+  view = 'galaxy'; cur = null; curRock = null; placing = null; sys = null; selSys = null; layout();
+  hideSheets(); showMsg(''); $('btnBack').style.display = 'none'; setNav(true, 'galaxy');
+  const act = allSystems(), mir = act.reduce((a, sy) => a + sy.planets.filter(p => p.fate && p.fate.life).length, 0);
+  $('info').innerHTML = `<b>ほしのうみ銀河</b><br>${rankName()}・育てている星系 ${act.length}・奇跡 ${mir}`;
+  showHint(act.length === 0 ? '星系をタップして、育てる場所を選ぼう<br><span style="font-size:12.5px;opacity:.75">いくつもの星系を、同時に育てられる</span>' : '');
+}
+function sysStatus(sy) {
+  if (!sy) return '<span style="opacity:.7">まだ誰も手をつけていない星系</span>';
+  const pl = sy.planets, run = pl.filter(p => p.state === 'running').length, mir = pl.filter(p => p.fate && p.fate.life).length;
+  const care = pl.filter(needsCare);
+  return `置いた星 ${pl.length}/3・時の流れている星 ${run}・奇跡 ${mir}${care.length ? `<br><span style="color:#ffc890">⚠ 手当てが必要：${care.map(p => esc(p.name) + '（' + shortStatus(p).replace('⚠ ', '') + '）').join('、')}</span>` : ''}`;
+}
+function openGalInfo(e) {
+  selSys = e; const S = STARS[e.star];
+  $('giName').textContent = e.name; $('giCls').textContent = `${S.name}・${S.cls}`;
+  $('giStatus').innerHTML = sysStatus(e.sys) + ((player.boons || {})[e.id] ? `<br><span style="color:#e8d9a8">✦ ${esc(player.boons[e.id])}の民がたどり着いた星系。命が生まれやすい</span>` : '');
+  $('giSpec').innerHTML = starSpecHTML(S, null);
+  const locked = e.star === 'binary' && !e.sys && rankLv() < 2;
+  $('giGo').disabled = locked;
+  $('giGo').textContent = locked ? '「星々の神」になると育てられる' : e.sys ? 'この星系へ' : 'この星系を育てる';
+  hideSheets(); setNav(true, 'galaxy'); $('galInfo').style.display = 'block';
+}
+$('giClose').addEventListener('click', () => { $('galInfo').style.display = 'none'; selSys = null; });
+$('giGo').addEventListener('click', () => { const e = selSys; if (!e) return; if (e.sys) { sys = e.sys; showSystem(); } else newSystem(e); });
+function nearestSystem(x, y) {
+  let best = null, bd = 34;
+  for (const e of galaxy.systems) { const [px, py] = galXY(e), d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = e; } }
+  return best;
+}
+
+// ---------- 星系 ----------
+// ---------- 星読み：命の帯を見極める目は、経験とともに冴えていく ----------
+const SIGHT_AT = [0, 2, 5, 9, 14];                    // この経験に届くと、星読みのLvが上がる
+const SIGHT_ERR = [0.7, 0.4, 0.15, 0, 0];             // 帯の位置のずれ（帯の幅に対する割合）
+const SIGHT_WID = [1.9, 1.45, 1.15, 1, 1];            // 帯がどれだけぼやけて広く見えるか
+const SIGHT_NAME = ['ぼんやり', 'うっすら', 'かなり見える', 'はっきり見える', '原石ごとに見える'];
+const sightXP = () => records.filter(r => !r.gas).length + records.filter(r => r.life).length;   // 命が生まれた星は2倍の経験
+const sightLv = () => { const x = sightXP(); let l = 0; SIGHT_AT.forEach((t, i) => { if (x >= t) l = i; }); return l; };
+function sightBand(sy) {   // 今の目で見える帯：{ c: 中心, hw: 半分の幅 }
+  const S = sy.S, lv = sightLv(), u = mulberry((sy.home.id + 1) * 977)() * 2 - 1;
+  return { c: S.hz + u * SIGHT_ERR[lv] * S.half, hw: S.half * SIGHT_WID[lv], lv };
+}
+function rockShift(r, S) {   // 原石の組成で、その原石にとっての帯が外や内にずれる
+  const dt = r.w[IRON] * 0.06 + r.w[CARBON] * 0.04 - r.w[ICE] * 0.08;
+  return dt / 0.15 * S.half;
+}
+// ---------- 神の位：経験と依頼で位が上がり、できることが増える ----------
+const RANKS = [
+  { at: 0,  name: '新米の神',   gift: '' },
+  { at: 3,  name: '星守りの神', gift: '御業「環をかける」が使えるようになった' },
+  { at: 7,  name: '星々の神',   gift: '連星（2つの太陽をもつ星系）を育てられるようになった' },
+  { at: 12, name: '銀河の神',   gift: '鑑定の力の戻りが1.5倍になった' },
+  { at: 20, name: '創世の神',   gift: '銀河のすべてを、見守る者になった' },
+];
+const rankXP = () => sightXP() + (player.questDone || 0);
+const rankLv = () => { const x = rankXP(); let l = 0; RANKS.forEach((r, i) => { if (x >= r.at) l = i; }); return l; };
+const rankName = () => RANKS[rankLv()].name;
+const apRegen = () => 0.06 * (rankLv() >= 3 ? 1.5 : 1);
+let rankShown = -1;
+function checkRank() {
+  const lv = rankLv();
+  if (rankShown < 0) { rankShown = player.rankShown ?? lv; player.rankShown = rankShown; }
+  if (lv > rankShown) {
+    rankShown = player.rankShown = lv; savePlayer();
+    inbox.push({ at: Date.now(), s: -2, n: '上位の神', title: `位が上がった — ${RANKS[lv].name}`, sub: RANKS[lv].gift, read: false, off: !live }); updateBadge();
+    if (live) setTimeout(() => { showMsg(`あなたは「${RANKS[lv].name}」になった`, RANKS[lv].gift, 6); chime([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.05, 5, 0.12); }, 10000);
+  }
+}
+function sightNext() { const lv = sightLv(); return lv >= SIGHT_AT.length - 1 ? '' : `あと${SIGHT_AT[lv + 1] - sightXP()}の経験で冴える`; }
+const tempAtS = (S, r) => clamp(0.53 + (S.hz - r) / S.half * 0.15);
+const tempAt = r => tempAtS(sys.S, r);
+function showSystem() {
+  view = 'system'; cur = null; curRock = null; placing = null; searching = false; layout(); setNav(false);
+  hideSheets(); $('tray').style.display = 'block'; $('btnBack').style.display = 'inline-block'; $('btnBack').textContent = '← 銀河へ';
+  $('info').innerHTML = `<b>${esc(sys.home.name)}</b><br>${esc(sys.S.name)}・星 ${sys.planets.length}/3`;
+  searching = false;
+  showHint(records.length === 0 && sys.planets.length === 0 ? (vault.length ? '原石を鑑定して、どこに置くかを決めよう<br><span style="font-size:12.5px;opacity:.75">ぼんやり光る帯が、命の生まれやすい距離。経験を積むほど、はっきり見える</span>' : '「原石を探す」で見つけよう') : '');
+  showMsg('');
+  renderTray();
+}
+// 鑑定率：原石のまわりの輪と、数字で見せる
+function ringWrap(r, inner) { const pc = Math.round(r.clarity * 100); return `<span class="ring ${pc >= 100 ? 'done' : ''}" style="--p:${pc}%">${inner}</span>`; }
+function clrTxt(r) { const pc = Math.round(r.clarity * 100); return pc >= 100 ? '<span class="clr done">✓ 鑑定済み</span>' : `<span class="clr">鑑定 ${pc}%</span>`; }
+function rockDot(r) {
+  if (r.clarity < thMain(r)) return 'background:radial-gradient(circle at 35% 35%,#c9c9cf,#6d6d74 70%)';
+  const c = r.rockCol.map(v => v | 0), d = c.map(v => v * 0.55 | 0);
+  return `background:radial-gradient(circle at 35% 35%,rgb(${c.map(v => Math.min(255, v + 60)).join(',')}),rgb(${c.join(',')}) 55%,rgb(${d.join(',')}))`;
+}
+function rockQ(r) { return `${r.clarity >= thMain(r) ? COMPS[r.main].name + 'が多い' : '中身は？'}<br>${r.clarity >= thSize(r) ? SIZES[r.size].name : '大きさは？'}${dev('reson') && r.clarity >= 0.5 ? '<br>' + potStars(r) : ''}`; }
+function renderTray() {
+  $('apLeft').textContent = `鑑定の力 ${Math.round(player.apPower * 100)}%`;
+  $('vaultHead').textContent = `保管庫 ${vault.length}/${vaultCap()}`;
+  const full = sys.planets.length >= 3, vfull = vault.length >= vaultCap();
+  $('btnSearch').disabled = vfull;
+  $('btnSearch').textContent = vfull ? '保管庫がいっぱい' : '原石を探す';
+  $('rocks').innerHTML = vault.length
+    ? vault.map((r, i) => `<div class="rock">${ringWrap(r, `<div class="dot" style="${rockDot(r)}"></div>`)}<div class="nm">${esc(r.label)}${r.fused ? ' ⚗' : ''}</div>${clrTxt(r)}<div class="q">${rockQ(r)}</div><div class="rb"><button data-ap="${i}">鑑定</button><button data-pl="${i}" ${full ? 'disabled' : ''}>置く</button></div></div>`).join('')
+    : '<div style="grid-column:1/-1;font-size:12px;opacity:.75;line-height:1.8;text-align:center;padding:6px 0">保管庫は空っぽ。<br>「原石を探す」で、星系の中に漂う原石を見つけよう</div>';
+  $('planetsRow').innerHTML = sys.planets.map((p, i) => `<button data-open="${i}">${esc(p.name)}<br><span style="opacity:.7">${planetStatus(p)}</span></button>`).join('');
+  renderTrayLite();
+}
+$('rocks').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ap) openAppraise(vault[+b.dataset.ap]);
+  if (b.dataset.pl) startPlacing(vault[+b.dataset.pl]);
+});
+$('planetsRow').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openPlanet(sys.planets[+b.dataset.open]); });
+function planetStatus(p) {
+  if (!p) return '';
+  if (p.gas) return p.gm && p.gm.life ? '✦ 衛星に命' : 'ガスの巨星';
+  if (p.state === 'creating') return '時を待つ';
+  if (p.state === 'running') return p.fate && p.fate.life ? '✦ 命が育つ' : `${Math.min(46, Math.floor(p.t / TOTAL * 46))}億年`;
+  return p.fate.life ? (p.fate.civ ? '✦ 文明' : '✦ 奇跡') : '眠る星';
+}
+$('btnNewSys').addEventListener('click', () => { save(); openGalaxy(); });
+let searching = false;
+const sigVisible = sg => sg.sn || rockPot(sg.seed).faint <= SCOPE[dev('scope')] && sg.rr <= RANGE[dev('scope')];
+function startSearch() {
+  searching = true; hideSheets(); $('searchBar').style.display = 'block';
+  $('sbScope').textContent = `望遠鏡 Lv${dev('scope')}`;
+  updateSearchText();
+  showHint('光る信号をタップして、原石を回収しよう');
+}
+function updateSearchText() {
+  const vis = sys.signals.filter(sigVisible).length, hidden = sys.signals.length - vis;
+  $('sbText').innerHTML = `保管庫 ${vault.length}/${vaultCap()}　とらえた信号 ${vis}個${hidden ? `<br><span style="opacity:.75">望遠鏡を強化すれば、まだ見えない信号が見つかるかもしれない</span>` : ''}${sys.respawn.length ? `<br><span style="opacity:.75">新しい原石が流れてくるまで ${fmtLeft(Math.min(...sys.respawn))}</span>` : ''}`;
+}
+function endSearch() { searching = false; showHint(''); showSystem(); }
+$('btnSearch').addEventListener('click', startSearch);
+$('sbEnd').addEventListener('click', endSearch);
+function collect(sg) {
+  sys.signals = sys.signals.filter(x => x !== sg);
+  sys.respawn.push(0.67);                    // 40分（ふつうの速さ）で新しい原石が流れてくる
+  if (vault.length >= vaultCap()) { showMsg('保管庫がいっぱい', '原石を置くか、ラボで砕いて空きをつくろう', 3); return; }
+  const r = sg.sn ? makeRock(0, sg.seed, { label: '星屑の原石' + (++player.rockN), clarity: 0, pot: clamp(0.65 + Math.random() * 0.33), relic: 'sn' }) : makeRock(0, sg.seed, { label: '原石' + (++player.rockN), clarity: 0 });
+  if (dev('spectro') >= 1) r.known = true;
+  vault.push(r);
+  chime([784, 1174.7], 0.05, 2, 0.1);
+  const bonus = Math.random() < 0.25;
+  if (bonus) player.shards += 1;
+  showMsg(`${r.label}を回収した`, (dev('spectro') >= 1 ? `${COMPS[r.main].name}が多い・${SIZES[r.size].name}` : COMPS[r.main].look + '原石') + (bonus ? '　星のかけら +1' : ''), 3);
+  save();
+  if (vault.length >= vaultCap()) endSearch(); else updateSearchText();
+}
+function nearestSignal(x, y) {
+  let best = null, bd = 30;
+  for (const sg of sys.signals) { if (!sigVisible(sg)) continue; const px = CX + Math.cos(sg.ang) * sg.rr * RS, py = CY + Math.sin(sg.ang) * sg.rr * RS, d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = sg; } }
+  return best;
+}
+function tickSystem(sy, hours) {
+  for (let i = 0; i < sy.respawn.length; i++) sy.respawn[i] -= hours;
+  while (sy.respawn.length && Math.min(...sy.respawn) <= 0) { sy.respawn.splice(sy.respawn.indexOf(Math.min(...sy.respawn)), 1); if (sy.signals.length < 12) sy.signals.push(makeSignal()); }
+}
+function startPlacing(r) {
+  placing = { rock: r, rr: null };
+  $('tray').style.display = 'none';
+  showHint(`${r.label}を置く距離をタップしよう<br><span style="font-size:12.5px;opacity:.75">恒星に近いほど熱く、遠いほど冷たい</span>`);
+}
+function place(rr) {
+  const r = placing.rock; placing = null;
+  vault = vault.filter(x => x !== r); r.placed = true; r.k = sys.rocks.length; sys.rocks.push(r);
+  sys.planets.push(makePlanet(r, rr, null, sys));
+  chime([523.25, 784], 0.04, 2.5, 0.12);
+  save(); showSystem();
+}
+
+// ---------- 鑑定 ----------
+function openAppraise(r) {
+  if (view === 'galaxy') { returnTo = 'galaxy'; returnVault = $('vaultSheet').style.display === 'block'; } else if (view !== 'appraise') { returnTo = 'system'; returnVault = false; }
+  $('apPlace').disabled = returnTo === 'galaxy'; $('apPlace').textContent = returnTo === 'galaxy' ? '置くのは星系で' : 'この原石を置く';
+  setNav(false); view = 'appraise'; curRock = r; scale = 0; scaleTarget = 1; layout();
+  hideSheets(); $('appraise').style.display = 'block';
+  $('info').innerHTML = `<b>${r.label}を鑑定する</b><br>${COMPS[r.main].look}原石`;
+  apStroke = 0; apScan = 0; pad = null; trail.length = 0;
+  showHint(records.length === 0 ? '研磨パッドで原石を撫でよう<br><span style="font-size:12.5px;opacity:.75">ゲージがたまると、観測装置がスキャンして中身が透ける</span>' : '撫でてゲージをため、スキャンしよう');
+  updateAppraise();
+}
+function updateAppraise() {
+  const r = curRock;
+  $('apBar').firstElementChild.style.width = (player.apPower * 100) + '%';
+  $('apPct').textContent = Math.round(player.apPower * 100) + '%';
+  const comp = r.w.map((x, i) => [COMPS[i].name, x]).sort((a, b) => b[1] - a[1]).map(([n, x]) => `${n} ${Math.round(x * 100)}%`).join('・');
+  $('apInfo').innerHTML =
+    `<dt>透け具合</dt><dd>${Math.round(r.clarity * 100)}%　<span style="opacity:.6">スキャン1回で力を${Math.round(SCAN_COST / skill() * GRIND_COST[dev('grinder')] * 100)}%使う</span></dd>` +
+    `<dt>主な成分</dt><dd>${r.clarity >= thMain(r) ? COMPS[r.main].name : '……'}</dd>` +
+    `<dt>大きさ</dt><dd>${r.clarity >= thSize(r) ? SIZES[r.size].name : '……'}</dd>` +
+    `<dt>組成</dt><dd>${r.clarity >= thComp() ? comp : '……'}</dd>` +
+    `<dt>素質</dt><dd>${potStars(r)}</dd>`;
+}
+function refreshAp() { if (view === 'lab') renderLab(); else updateAppraise(); }
+$('apBack').addEventListener('click', goBack);
+$('apPlace').addEventListener('click', () => { const r = curRock; save(); showSystem(); startPlacing(r); });
+// 鑑定：研磨パッドで撫でると「研磨ゲージ」がたまり、満タンになると観測装置がスキャンする。
+// 鑑定の力はスキャンのときだけ使う（軽く触れただけでは減らない）
+let apStroke = 0, apScan = 0, pad = null, warnT = 0;
+const trail = [];
+const SCAN_GAIN = 0.12, SCAN_COST = 0.1;   // はじめは1回で12%しか透けない（研磨機と経験で伸びる）
+function appraiseRub(dist, x, y) {
+  const r = curRock; if (r.clarity >= 1) return false;
+  pad = { x, y }; trail.push({ x, y, t: performance.now() }); if (trail.length > 40) trail.shift();
+  if (apScan > 0) return true;                       // スキャン中は待つ
+  apStroke = Math.min(1, apStroke + dist / (R * 3) * GRIND[dev('grinder')]);
+  if (apStroke < 1) return true;
+  const cost = SCAN_COST / skill() * GRIND_COST[dev('grinder')];
+  if (player.apPower < cost) { if (performance.now() - warnT > 2500) { warnT = performance.now(); showMsg('鑑定の力が足りない', '時間がたつと、少しずつ戻ってくる', 2.5); } return false; }
+  apStroke = 0; apScan = 1; player.apPower = Math.max(0, player.apPower - cost);
+  const before = r.clarity;
+  r.clarity = Math.min(1, r.clarity + SCAN_GAIN * skill());
+  chime([660, 990], 0.035, 1.6, 0.06);
+  for (const th of [thMain(r), thSize(r), 0.5, thComp()]) if (th > 0 && before < th && r.clarity >= th) setTimeout(() => chime([880 + th * 400], 0.04, 1.5), 700);
+  setTimeout(refreshAp, 750);
+  refreshAp();
+  return true;
+}
+
+// ---------- 惑星 ----------
+function makePlanet(r, rr, sv, sy) {
+  const rand = mulberry(r.seed + 7), fbm = makeNoise(rand), o = rand() * 50, o2 = rand() * 50;
+  const h = new Float32Array(NV), band = new Float32Array(NV);
+  for (let i = 0; i < NV; i++) {
+    h[i] = 1.5 * fbm(DX[i] * 1.4 + o, DY[i] * 1.4 + o, DZ[i] * 1.4, 5);
+    band[i] = fbm(DX[i] * 0.8 + o2, DY[i] * 7, DZ[i] * 0.8, 3);
+  }
+  const sorted = Array.from(h).sort((a, b) => a - b);
+  const w = r.w, S = SIZES[r.size];
+  const t0 = tempAtS(sy.S, rr);
+  let temp = clamp(t0 + w[IRON] * 0.06 + w[CARBON] * 0.04 - w[ICE] * 0.08 + (r.jitter - 0.5) * 0.04);
+  let water = clamp(0.18 + w[ICE] * 0.75 + (r.jitter - 0.5) * 0.08 - Math.max(0, temp - 0.7) * 0.6);
+  let air = clamp(S.air + w[CARBON] * 0.3);
+  const p = {
+    sy, rock: r, name: r.name, r: rr, ang: Math.random() * 6.28, gas: r.size === 'g', h, sorted, tone: r.tone, band,
+    lifeAng: new Float32Array(NV), glow: new Float32Array(NV), fauna: [],
+    envT: { temp, water, air }, env: { temp, water, air },
+    mag: clamp(0.15 + w[IRON] * 0.6 + S.mag + (r.jitter - 0.5) * 0.1), tilt: 0.1 + rand() * 0.55, spin: 0.2 + rand() * 0.7,
+    moon: false, moonA: -1.2, moonS: 0, power: 5, powerT: 0, t: 0, cloud: 0,
+    state: r.size === 'g' ? 'done' : 'creating', fate: null, health: 1, lifeSeed: -1, events: [], log: [], stageShown: -1, recorded: false, sea: 0,
+  };
+  if (sv) {
+    Object.assign(p, { ang: sv.ang, envT: { ...sv.envT }, env: { ...sv.envT }, mag: sv.mag, tilt: sv.tilt, spin: sv.spin, moon: sv.moon, moonS: sv.moon ? 1 : 0,
+      power: sv.power, powerT: sv.powerT, t: sv.t, state: sv.state, fate: sv.fate, health: sv.health, lifeSeed: sv.lifeSeed, events: sv.events || [], log: sv.log || [], cloud: sv.cloud || 0, stageShown: sv.stageShown, recorded: sv.recorded, prayers: sv.prayers || 0, prayT: sv.prayT || 0, relicTaken: !!sv.relicTaken, cv: sv.cv || null, hist: sv.hist || null, ring: !!sv.ring, ringS: sv.ring ? 1 : 0, gm: sv.gm || null });
+    if (p.lifeSeed >= 0) seedLife(p, p.lifeSeed);
+  }
+  p.sea = seaLevel(p);
+  if (p.gas && !p.fate) { p.fate = { life: false, kind: 'gas' }; record(p); }
+  return p;
+}
+function seaLevel(p) { const q = clamp(p.env.water * 0.92); return p.sorted[Math.min(NV - 1, Math.floor(q * NV))] - (q < 0.02 ? 1 : 0); }
+// ---------- 星どうしの影響 ----------
+const CLOSE = 0.08;   // 軌道がこれより近いと、引っぱり合って揺れる
+function neighbors(p) {
+  const out = { shield: null, seeds: [], close: [] }; if (!p.sy) return out;
+  for (const q of p.sy.planets) {
+    if (q === p) continue;
+    if (q.gas && q.r > p.r && (!out.shield || q.r < out.shield.r)) out.shield = q;      // 外側のガスの巨星が隕石を引き寄せる
+    if (q.fate && q.fate.life && !q.gas) out.seeds.push(q);                               // 命の星から、命の種が飛んでくる
+    if (Math.abs(q.r - p.r) < CLOSE) out.close.push(q);                                   // 軌道が近すぎる
+  }
+  return out;
+}
+const closePull = p => neighbors(p).close.reduce((a, q) => a + (q.gas ? 0.28 : 0.18), 0);
+function nbrHTML(p) {
+  const n = neighbors(p), L = [];
+  if (n.shield) L.push(`<span style="color:#d8c08a">◎ 外側の${esc(n.shield.name)}（ガスの巨星）が、隕石を引き寄せて守っている</span>`);
+  if (n.seeds.length && !p.fate) L.push(`<span style="color:#9fe0bf">✦ ${n.seeds.map(q => esc(q.name)).join('・')}から、命の種が届いている</span>`);
+  if (n.close.length) L.push(`<span style="color:#ffb98a">⚠ ${n.close.map(q => esc(q.name)).join('・')}と軌道が近く、引っぱり合って揺れている</span>`);
+  return L.join('<br>');
+}
+function stabOf(p) { return clamp(1 - Math.abs(p.tilt - 0.28) * 1.5 - Math.abs(p.spin - 0.6) * 1.1 + (p.moon ? 0.25 : 0) - closePull(p) - (p.sy && p.sy.S.binary ? 0.15 : 0) + (p.ring ? 0.05 : 0)); }
+function vals(p) { return { temp: p.envT.temp, water: p.envT.water, air: p.envT.air, mag: p.mag, stab: stabOf(p) }; }
+function goodCount(p) {
+  const v = vals(p); let g = 0, worst = null, wd = 0;
+  for (const k of ['temp', 'water', 'air', 'mag', 'stab']) {
+    const x = v[k], two = k === 'temp' || k === 'water' || k === 'air';
+    if (x >= GOOD_LO && (!two || x <= GOOD_HI)) g++;
+    const d = x < GOOD_LO ? GOOD_LO - x : (two && x > GOOD_HI) ? x - GOOD_HI : 0;
+    if (d > wd) { wd = d; worst = k + (x < GOOD_LO ? 'Low' : 'High'); }
+  }
+  return { g, worst };
+}
+const lifeProg = p => clamp((p.t - CHECK) / (TOTAL - CHECK));
+function seedLife(p, seed) {
+  p.lifeSeed = seed;
+  for (let i = 0; i < NV; i++) p.lifeAng[i] = Math.acos(Math.max(-1, Math.min(1, DX[i] * DX[seed] + DY[i] * DY[seed] + DZ[i] * DZ[seed])));
+  const rand = mulberry(seed + 99); p.fauna = [];
+  for (let k = 0; k < 3000 && p.fauna.length < 45; k++) { const i = Math.floor(rand() * NV); if (p.h[i] > p.sea + 0.02) p.fauna.push({ i, ph: rand() * 6.28 }); }
+  // 街の灯り：命が生まれた場所の近くの陸に集まる
+  const land = []; for (let i = 0; i < NV; i++) if (p.h[i] > p.sea + 0.015 && p.h[i] < p.sea + 0.35) land.push(i);
+  land.sort((a, b) => p.lifeAng[a] + rand() * 0.9 - p.lifeAng[b] - rand() * 0.9);
+  p.cities = land.slice(0, 110).map(i => ({ i, b: 0.5 + rand() * 0.5, ph: rand() * 6.28 }));
+}
+
+// ---------- 時の流れ ----------
+let inbox = [], offlineNew = 0;
+function note(p, title, sub, big) {
+  p.log.push({ t: Math.round(p.t * 10) / 10, s: title });
+  if (p.log.length > 20) p.log.shift();
+  if (big && p.sy && p.sy.home && title !== '時が流れはじめた') {
+    inbox.push({ at: Date.now(), s: p.sy.home.id, n: p.name, title, sub, read: false, off: !live });
+    if (inbox.length > 80) inbox.shift();
+    if (!live) offlineNew++;
+    updateBadge();
+  }
+  if (!live) return;
+  if (cur === p && view === 'planet') { if (big) showMsg(title, sub, 4.5); renderLog(); }
+  else if ((view === 'system' || view === 'galaxy') && big) showMsg(title, `${view === 'galaxy' ? p.sy.home.name + '・' : ''}${p.name}　${sub}`, 4);
+}
+function simulate(p, dh) {
+  while (dh > 1e-6 && p.state === 'running') { const s = Math.min(dh, 0.25); step(p, s); dh -= s; }
+}
+function step(p, s) {
+  p.t += s;
+  p.hist = p.hist || [];   // 創世の記憶：1時間ごとに星の姿を書き留める
+  if (p.t >= p.hist.length) p.hist.push([+p.t.toFixed(2), +p.env.temp.toFixed(3), +p.envT.water.toFixed(3), +p.envT.air.toFixed(3), p.moon ? 1 : 0]);
+  p.powerT += s; while (p.powerT >= REGEN) { p.powerT -= REGEN; if (p.power < 5) { p.power++; if (cur === p && live) updatePanel(); } }
+  if (p.sy && p.sy.S.binary) p.envT.temp = clamp(p.envT.temp + Math.sin(p.t * 0.8) * 0.018 * s);   // 連星：2つの太陽で温度が季節のように揺れる
+  // イベント
+  if (Math.random() < s / 7) triggerEvent(p);
+  for (const e of p.events) {
+    const k = Math.min(s, e.left);
+    for (const key in e.drift) p.envT[key] = clamp(p.envT[key] + e.drift[key] * k);
+    e.left -= s;
+  }
+  if (p.events.some(e => e.left <= 0)) { p.events = p.events.filter(e => e.left > 0); if (cur === p && live) updatePanel(); }
+  if (p.mag < GOOD_LO) p.envT.air = clamp(p.envT.air - 0.006 * s);   // 磁場が弱いと、大気が少しずつはがれる
+  p.cloud = Math.max(0, p.cloud - s * 0.06);
+  if (!p.fate && p.t >= CHECK) decide(p);
+  else if (p.fate && p.fate.life) {
+    const { g, worst } = goodCount(p);
+    if (g <= 2) p.health -= 0.05 * s * (1.2 - 0.4 * p.rock.pot); else if (g >= 4) p.health = Math.min(1, p.health + 0.03 * s);
+    if (p.fate.first) p.health = Math.max(0.15, p.health);
+    if (p.health < 0.4 && !p.warned) { p.warned = true; note(p, '命が弱っている', `${FATES[worst] ? FATES[worst].why.replace(/[、。].*$/, '') : '気配が崩れている'}。気配を整えよう`, true); }
+    if (p.health > 0.6) p.warned = false;
+    if (p.health <= 0) { p.fate = { life: false, kind: 'extinct', hadCiv: !!p.fate.civ, stage: Math.max(0, p.stageShown) }; finish(p); return; }
+    const lp = lifeProg(p);
+    let st = 0; LIFE_ST.forEach((x, i) => { if (lp >= x.at) st = i; });
+    if (p.fate.short && st > 1) st = 1;
+    if (LIFE_ST[st].civ && p.fate.civ === undefined) {   // 文明に届くかどうか：気配が4つ以上揃い、命が元気なこと
+      p.fate.civ = g >= 4 && p.health >= 0.6;
+      if (p.fate.civ) setTimeout(() => checkQuests(p), 10);
+      if (!p.fate.civ) note(p, '知恵は芽生えなかった', '気配がもっと揃っていれば、街をつくる命が育ったかもしれない', true);
+    }
+    if (LIFE_ST[st].civ && !p.fate.civ) st = 3;
+    if (st !== p.stageShown) {
+      p.stageShown = st;
+      if (st > 0) { note(p, LIFE_ST[st].y, LIFE_ST[st].s, true); if (live) chime([659.25 * (1 + st * 0.12)], 0.035, 2.5); }
+      if (st === 3) note(p, 'この先へ', '気配が4つ以上揃っていれば、やがて知恵が芽生える');
+    }
+    if (p.fate.short && lp >= 0.38) { note(p, '恒星の寿命が尽きた', '命は、陸にあがる前に眠りについた', true); finish(p); return; }
+    if (p.t >= TOTAL) finish(p);
+  }
+}
+// ---------- 文明の問いと旅立ち ----------
+const CIV_Q = [
+  { q: '夜空に光る、あの点は何なのでしょう', a: ['遠い太陽だ。いつか行ける', 'おまえたちを見守る灯だ'] },
+  { q: '大地が、足りなくなってきました', a: ['空の向こうに、新しい大地がある', '分け合い、この大地を慈しめ'] },
+  { q: '私たちは、どこへ向かうべきでしょう', a: ['星の海へ', 'この星と共に'] },
+];
+const CIV_QH = 8, SHIP_H = 12;
+// 文明の段階：問いに答えるたびに、一段ずつ育っていく
+const CIV_ST = [
+  { n: '村',     s: '火を囲む、小さな村が生まれた',           lv: 0.35 },
+  { n: '街',     s: '道がつながり、街がにぎわいはじめた',     lv: 0.6 },
+  { n: '都市',   s: '夜の大地を、灯りの網がおおった',         lv: 0.85 },
+  { n: '星の海へ', s: '空を見上げ、星の海へ漕ぎ出した',       lv: 1 },
+  { n: '大地の都', s: '森と街がとけあう、静かな都になった',   lv: 1 },
+];
+function civStage(p) {   // 今の段階の番号（文明がなければ -1）
+  if (!p.fate || !p.fate.civ) return -1;
+  const c = p.cv; if (!c) return 0;
+  if (c.n >= CIV_Q.length) return c.fate === 'earth' ? 4 : 3;
+  return c.n;
+}
+const civLv = p => { const i = civStage(p); return i < 0 ? 0 : CIV_ST[i].lv; };   // 問いが届く間隔、船が別の星系へ着くまで（時間）
+function civTick(p, hours) {
+  const c = p.cv = p.cv || { sky: 0, earth: 0, n: 0, q: -1, qT: 0, ship: null, fate: '' };
+  if (c.ship) {   // 船が銀河を渡っている
+    c.ship.left -= hours;
+    if (c.ship.left <= 0) {
+      const to = galaxy.systems[c.ship.to]; c.ship = null; c.fate = 'arrived';
+      player.boons = player.boons || {}; player.boons[to.id] = p.name; savePlayer();
+      inbox.push({ at: Date.now(), s: to.id, n: to.name, title: `${p.name}の民がたどり着いた`, sub: 'この星系では、命が生まれやすくなった', read: false, off: !live }); updateBadge();
+      if (live) showMsg(`${p.name}の民が、${to.name}にたどり着いた`, 'この星系の星では、命が生まれやすくなった', 5);
+    }
+    return;
+  }
+  if (c.n >= CIV_Q.length || c.q >= 0) return;
+  c.qT += hours;
+  if (c.qT >= CIV_QH) { c.qT = 0; c.q = c.n; note(p, '住人から問いが届いた', `「${CIV_Q[c.n].q}」`, true); }
+}
+function civAnswer(p, k) {
+  const c = p.cv; if (!c || c.q < 0) return;
+  if (k === 0) c.sky++; else c.earth++;
+  c.n++; c.q = -1;
+  chime(k === 0 ? [659.25, 987.77] : [523.25, 659.25], 0.04, 3);
+  (c.ans = c.ans || []).push(k);
+  if (c.n < CIV_Q.length) {
+    const st = CIV_ST[c.n];
+    note(p, `文明が「${st.n}」になった`, st.s, true);
+    showMsg(`文明が「${st.n}」になった`, `${st.s}　${k === 0 ? '空を見上げる者が増えた' : '大地を耕す者が増えた'}`, 4.5);
+    save(); return;
+  }
+  if (c.sky >= 2) {   // 旅立ち：いちばん近い、まだ命のない星系へ
+    const home = p.sy.home, cand = galaxy.systems.filter(e => e !== home && !(player.boons || {})[e.id])
+      .sort((a, b) => Math.hypot(a.x - home.x, a.y - home.y) - Math.hypot(b.x - home.x, b.y - home.y));
+    const to = cand[0];
+    if (to) { c.ship = { to: to.id, left: SHIP_H, total: SHIP_H }; c.fate = 'sky'; note(p, '文明が「星の海へ」になった', CIV_ST[3].s, true); note(p, '船が旅立った', `${p.name}の民は、星の海へ漕ぎ出した。目指すは${to.name}`, true); showMsg('船が旅立った', `${p.name}の民は、${to.name}を目指して星の海へ。銀河の画面で、その旅が見える`, 5.5); }
+  } else { c.fate = 'earth'; note(p, '文明が「大地の都」になった', CIV_ST[4].s, true); note(p, '大地の民', '住人たちは、この星と共に生きると決めた。祈りが深くなった', true); showMsg('大地の民', '住人たちは、この星と共に生きると決めた。祈りが深くなった（星のかけら 1つ3個）', 5); }
+  save();
+}
+// ガスの巨星の衛星：氷の下の海に、まれに命が宿る
+function gasMoonTick(p, hours) {
+  const g = p.gm = p.gm || { t: 0, life: null };
+  if (g.life !== null) return;
+  g.t += hours;
+  if (g.t < CHECK) return;
+  const S = p.sy.S, cold = p.r > S.hz + S.half * 0.5 ? 1 : p.r > S.hz - S.half ? 0.45 : 0.1;
+  g.life = Math.random() < 0.3 * cold * S.p * (0.5 + p.rock.pot) * ((player.boons || {})[p.sy.home.id] ? 1.6 : 1);
+  if (g.life) {
+    records.push({ name: p.name + 'の衛星', star: `${p.sy.home.name}・${S.name}`, life: true, gas: false, type: '氷の衛星の奇跡', why: '', date: new Date().toISOString().slice(0, 10), traits: ['moonlife'],
+      look: { sea: [170, 205, 236], land: [225, 232, 240], green: false, moon: false, civ: false } });
+    store.set('kiseki-records-v4', records);
+    player.traits = player.traits || []; const fresh = !player.traits.includes('moonlife'); if (fresh) player.traits.push('moonlife');
+    player.shards += 8; savePlayer();
+    note(p, '衛星に命が生まれた', `${p.name}を回る氷の衛星。その氷の下の海で、命が生まれた　星のかけら +8`, true);
+    if (live) { showMsg('氷の衛星に、命が生まれた', `${p.name}を回る衛星の、氷の下の海で`, 5); chime([659.25, 987.77, 1318.5], 0.05, 4); }
+    checkRank();
+  } else note(p, '衛星は眠ったまま', `${p.name}の衛星に、命は宿らなかった`);
+  save();
+}
+// ---------- 銀河の出来事：超新星 ----------
+const SN_EVERY = 30, SN_WARN = 6, SN_REACH = 0.5;   // だいたい30時間ごとに、どこかの星が膨らみはじめ、6時間後に爆発する
+function snNear(e) { const sn = player.sn; return sn && Math.hypot(e.x - sn.x, e.y - sn.y) < SN_REACH; }
+function galaxyTick(hours) {
+  if (!galaxy) return;
+  const sn = player.sn = player.sn || { phase: 'idle', next: 12 + Math.random() * SN_EVERY, x: 0, y: 0, left: 0 };
+  if (sn.phase === 'idle') {
+    sn.next -= hours;
+    if (sn.next <= 0) {   // 星系と星系のあいだの、名もない星が膨らみはじめる
+      const a = Math.random() * 6.283, r = 0.3 + Math.random() * 0.6;
+      Object.assign(sn, { phase: 'warn', left: SN_WARN, x: Math.cos(a) * r, y: Math.sin(a) * r * 0.82 });
+      const near = galaxy.systems.filter(e => e.sys && snNear(e)).map(e => e.name);
+      inbox.push({ at: Date.now(), s: -3, n: '銀河', title: '赤く膨らむ星がある', sub: near.length ? `${near.join('・')}の近く。6時間ほどで爆発しそう。磁場の弱い星は、強い光に耐えられない` : '育てている星系からは遠い。6時間ほどで爆発しそう', read: false, off: !live }); updateBadge();
+      if (live) showMsg('赤く膨らむ星がある', near.length ? `${near.join('・')}の近く。磁場を強めて備えよう` : '銀河のどこかで、星が最期を迎えようとしている', 5);
+    }
+  } else if (sn.phase === 'warn') {
+    sn.left -= hours;
+    if (sn.left <= 0) supernova();
+  } else if (sn.phase === 'after') {
+    sn.left -= hours;
+    if (sn.left <= 0) { sn.phase = 'idle'; sn.next = SN_EVERY * (0.7 + Math.random() * 0.6); }
+  }
+}
+function supernova() {
+  const sn = player.sn; sn.phase = 'after'; sn.left = 24; sn.boom = Date.now();
+  player.nebulae = (player.nebulae || []).concat([{ x: sn.x, y: sn.y, s: (Math.random() * 1e6) | 0 }]).slice(-4);
+  const hit = [];
+  for (const e of galaxy.systems) {
+    if (!snNear(e) || !e.sys) continue;
+    hit.push(e.name);
+    for (const p of e.sys.planets) {   // 強い光が降りそそぐ：磁場が弱い星は大気と命が傷つく
+      if (p.gas || p.state !== 'running') continue;
+      if (p.mag >= 0.5) note(p, '超新星の光', '強い光が降りそそいだ。けれど磁場が守った', true);
+      else { p.envT.air = clamp(p.envT.air - 0.15); if (p.fate && p.fate.life) p.health = Math.max(0, p.health - 0.35); note(p, '超新星の光', '強い光が降りそそぎ、大気がはがれた。磁場が弱かった', true); }
+    }
+    for (let k = 0; k < 3; k++) { const sg = makeSignal(); sg.sn = true; e.sys.signals.push(sg); }   // 重い元素の原石が流れつく
+  }
+  inbox.push({ at: Date.now(), s: -3, n: '銀河', title: '超新星が爆発した', sub: hit.length ? `${hit.join('・')}に光が届いた。爆発のあとに「星屑の原石」が流れついている` : '遠くの星が砕け、新しい星雲が生まれた', read: false, off: !live }); updateBadge();
+  if (live) { showMsg('超新星が爆発した', hit.length ? `${hit.join('・')}に「星屑の原石」が流れついた。原石を探してみよう` : '遠くで星が砕け、新しい星雲が生まれた', 5.5); flashT = 1; rumble(); }
+  savePlayer(); save();
+}
+function tickPrayer(p, hours) {
+  if (p.gas) { gasMoonTick(p, hours); return; }
+  if (p.state !== 'done' || !p.fate || !p.fate.civ) return;
+  civTick(p, hours);
+  p.prayT = (p.prayT || 0) + hours;
+  while (p.prayT >= PRAY_H) {
+    p.prayT -= PRAY_H;
+    if ((p.prayers || 0) < 3) { p.prayers = (p.prayers || 0) + 1; note(p, '祈りの印が届いた', '住人たちが、空に向けて光の輪を描いた', true); }
+  }
+}
+function triggerEvent(p) {
+  const total = EVENTS.reduce((a, e) => a + e.w, 0); let u = Math.random() * total, E = EVENTS[0];
+  for (const e of EVENTS) { u -= e.w; if (u <= 0) { E = e; break; } }
+  const hasLife = p.fate && p.fate.life;
+  if (E.drift) { p.events.push({ id: E.id, name: E.name, sub: E.sub, left: E.dur, drift: E.drift }); note(p, E.name, E.sub, true); if (cur === p && live) updatePanel(); return; }
+  if (E.id === 'flare') {
+    if (p.mag >= 0.5) note(p, '恒星フレア', '強い磁場が、星を守った', true);
+    else { p.envT.air = clamp(p.envT.air - 0.15); if (hasLife) p.health -= 0.3; note(p, '恒星フレア', '磁場が弱く、大気がはがされた', true); }
+  } else if (E.id === 'impact') {
+    const sh = neighbors(p).shield;
+    if (p.ring && Math.random() < 0.5) note(p, '隕石が迫った', '星の環が、隕石を受け止めた', true);
+    else if (sh && Math.random() < 0.7) note(p, '隕石が迫った', `外側の${sh.name}が、隕石を引き寄せた`, true);
+    else if (p.moon && Math.random() < 0.5) note(p, '隕石が迫った', '月が隕石を受け止めた', true);
+    else { p.envT.air = clamp(p.envT.air - 0.1); p.envT.water = clamp(p.envT.water + 0.05); if (hasLife) p.health -= 0.25; note(p, '隕石の衝突', '大気が乱れ、命が傷ついた', true); }
+  } else if (E.id === 'wobble') {
+    if (p.moon) note(p, '自転が乱れかけた', '月が揺れを抑えた', true);
+    else { p.tilt = clamp(p.tilt + 0.25); note(p, '自転の乱れ', '地軸が大きく傾いた', true); }
+  }
+  if (cur === p && live) updatePanel();
+}
+function decide(p) {
+  const { g, worst } = goodCount(p);
+  const first = records.filter(r => !r.gas).length === 0 && !allSystems().some(sy => sy.planets.some(q => q !== p && q.fate && q.fate.life));
+  const seeds = neighbors(p).seeds, boon = (player.boons || {})[p.sy.home.id], seedK = (seeds.length ? 2.5 : 1) * (boon ? 2 : 1);
+  const chance = [0.002, 0.005, 0.015, 0.05, 0.15, 0.35][g] * (p.moon ? 1.3 : 1) * p.sy.S.p * (0.35 + 1.65 * p.rock.pot) * seedK;
+  const isLife = first || Math.random() < chance;
+  if (isLife) {
+    p.fate = { life: true, first, short: !!p.sy.S.short, seeded: !!(seeds.length && !first), visited: !!boon };
+    let seed = 0, best = -1;
+    for (let i = 0; i < NV; i++) { const d = p.h[i] - p.sea; if (d > 0 && d < 0.06) { const s = Math.random(); if (s > best) { best = s; seed = i; } } }
+    seedLife(p, seed); p.stageShown = 0;
+    setTimeout(() => checkQuests(p), 10);
+    note(p, '奇跡の惑星が生まれた', seeds.length && !first ? `${seeds[0].name}から届いた命の種が、芽吹いた` : `${LIFE_ST[0].y} — ${LIFE_ST[0].s}`, true);
+    if (live) chime([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.07, 4.5);
+  } else {
+    p.fate = { life: false, kind: worst || 'sleep' };
+    note(p, FATES[p.fate.kind].name + 'になった', FATES[p.fate.kind].why, true);
+    if (live) chime([146.8, 110], 0.07, 5);
+    finish(p);
+  }
+}
+function finish(p) {
+  p.state = 'done'; p.events = [];
+  if (p.fate.kind === 'extinct') note(p, '命が途絶えた', FATES.extinct.why, true);
+  record(p);
+  if (live && cur === p && view === 'planet') setInfo(p);
+  if (live && cur === p && view === 'planet') setTimeout(() => { if (cur === p && view === 'planet') { hideSheets(); showCard(p); } }, 3500);
+  if (live && view === 'system' && sys === p.sy) renderTray();
+  save();
+}
+function record(p) {
+  if (p.recorded) return; p.recorded = true;
+  const F = p.fate.life ? null : FATES[p.fate.kind], lvBefore = sightLv();
+  records.push({ name: p.name, star: `${p.sy.home.name}・${p.sy.S.name}`, life: p.fate.life, gas: !!p.gas,
+    type: p.fate.life ? (p.fate.short ? '短い奇跡の星' : p.fate.civ ? '文明の星' : '奇跡の惑星') : F.name, civ: !!(p.fate.life && p.fate.civ),
+    why: F ? F.why : (p.fate.short ? '恒星の寿命が尽き、命は陸にあがれなかった' : ''), date: new Date().toISOString().slice(0, 10) });
+  if (p.fate.life) {
+    const rec = records[records.length - 1], tr = TRAITS.filter(t => t.test(p)).map(t => t.id);
+    rec.traits = tr; rec.look = { sea: SHALLOW, land: p.rock.landCol.map(v => v | 0), green: !p.fate.short, moon: !!p.moon, civ: !!p.fate.civ };
+    player.traits = player.traits || [];
+    const fresh = tr.filter(id => !player.traits.includes(id));
+    if (fresh.length) { player.traits.push(...fresh); note(p, '図鑑に新しい特徴', fresh.map(id => TRAITS.find(t => t.id === id).name).join('・'), true); }
+  }
+  checkQuests(p); checkRank();
+  if (sightLv() > lvBefore) {
+    const lv = sightLv(), msgs = ['', '命の帯が、うっすら見えてきた', '命の帯の位置が、かなり正確にわかる', '命の帯の縁まで、はっきり見える', '原石ごとの帯まで見極められる（組成がわかった原石を置くとき）'];
+    note(p, `星読みの目が冴えた — Lv${lv}`, msgs[lv], true);
+    if (live) setTimeout(() => showMsg(`星読み Lv${lv}`, msgs[lv], 4.5), 9000);
+  }
+  store.set('kiseki-records-v4', records);
+  const gain = p.gas ? 2 : p.fate.life ? (p.fate.short ? 6 : p.fate.civ ? 16 : 10) : p.fate.kind === 'extinct' ? 4 : 3;
+  player.shards += gain; savePlayer();
+  if (live) setTimeout(() => showMsg(`星のかけら +${gain}`, '装置の入手や強化に使える', 3), 4600);
+}
+
+// ---------- 星の画面 ----------
+function openPlanet(p) {
+  view = 'planet'; cur = p; scale = 0; scaleTarget = 1; layout();
+  hideSheets(); $('btnBack').style.display = 'inline-block'; $('btnBack').textContent = '← 星系へ';
+  showMsg('');
+  setInfo(p);
+  if (p.state === 'done') { showHint(''); showCard(p); return; }
+  $('panel').style.display = 'block'; setTab('env'); updatePanel(); renderLog();
+  showHint(p.state === 'creating' && records.length === 0 ? '御業で星を整えてから、時を流そう<br><span style="font-size:12.5px;opacity:.75">5つの気配が揃うほど、命が生まれやすい</span>' : '');
+}
+function setInfo(p) {
+  const st = p.gas ? 'ガスの巨星' : p.state === 'creating' ? '目覚めたばかりの星' : p.fate ? (p.fate.life ? (p.fate.civ && p.stageShown >= 4 ? '文明の星' : p.state === 'done' ? '命の宿る星' : '命の育つ星') : FATES[p.fate.kind].name) : '時の流れる星';
+  $('info').innerHTML = `<b>${esc(p.name)}</b><br>${st}`;
+}
+$('peek').addEventListener('click', () => setMin(false));
+// どのメニューにも、上のつまみを付ける。タップで閉じて、画面いっぱいに眺められる
+document.querySelectorAll('.sheet').forEach(sh => { if (sh.id === 'welcome') return; const g = document.createElement('button'); g.className = 'grip'; g.setAttribute('aria-label', 'メニューを閉じる'); g.addEventListener('click', () => setMin(true)); sh.prepend(g); });
+setInterval(() => { if (minimized) updatePeek(); }, 1000);
+$('btnBack').addEventListener('click', () => { save(); if (view === 'system') openGalaxy(); else if (view === 'ground') openPlanet(cur); else showSystem(); });
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('tabEnv').style.display = t === 'env' ? 'block' : 'none';
+  $('tabStar').style.display = t === 'star' ? 'block' : 'none';
+  $('tabWorld').style.display = t === 'world' ? 'block' : 'none';
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
+
+function word(kind, v) {
+  const T = { temp: ['凍える', '肌寒い', '穏やか', '暑い', '灼熱'], water: ['からから', '乾きぎみ', 'ほどよい', '多い', '水びたし'], air: ['とても薄い', '薄い', 'ほどよい', '濃い', '息苦しい'],
+    mag: ['ほぼない', '弱い', 'ほどよい', '強い', 'とても強い'], stab: ['荒れ狂う', '不安定', '安定', '安定', 'とても安定'] }[kind];
+  return v < 0.25 ? T[0] : v < GOOD_LO ? T[1] : v <= GOOD_HI ? T[2] : v < 0.8 ? T[3] : T[4];
+}
+const isGood = (k, v) => v >= GOOD_LO && (k === 'mag' || k === 'stab' || v <= GOOD_HI);
+function fmtLeft(hours) {
+  const sec = hours * 3600 / speed;
+  if (sec < 90) return `${Math.max(1, Math.round(sec))}秒`;
+  const m = Math.round(sec / 60);
+  if (m < 90) return `${m}分`;
+  return `${Math.floor(m / 60)}時間${m % 60}分`;
+}
+function updatePanel() {
+  const p = cur; if (!p || view !== 'planet') return;
+  const v = vals(p);
+  document.querySelectorAll('#gauges .g').forEach(g => {
+    const k = g.dataset.k;
+    if (k === 'life') {
+      const has = p.fate && p.fate.life;
+      g.querySelector('i').style.width = (has ? p.health * 100 : 0) + '%';
+      const w = g.querySelector('.w'); w.textContent = has ? (p.health > 0.6 ? '元気' : p.health > 0.3 ? '弱っている' : '危うい') : 'まだない'; w.className = 'w' + (has && p.health > 0.6 ? ' ok' : '');
+      return;
+    }
+    g.querySelector('i').style.width = (Math.max(0.02, v[k]) * 100) + '%';
+    const w = g.querySelector('.w'); w.textContent = word(k, v[k]); w.className = 'w' + (isGood(k, v[k]) ? ' ok' : '');
+  });
+  const pw = `<span>神の力</span><b>${'◆'.repeat(p.power)}${'◇'.repeat(5 - p.power)}</b><span>${p.power < 5 && p.state === 'running' ? '次まで ' + fmtLeft(REGEN - p.powerT) : ''}</span>`;
+  document.querySelectorAll('.powerRow').forEach(el => { el.id = ''; el.innerHTML = pw; el.style.cssText = 'font-size:11px;opacity:.8;letter-spacing:.1em;display:flex;justify-content:space-between;gap:6px;margin-bottom:8px'; });
+  document.querySelectorAll('.powerRow b').forEach(b => { b.style.cssText = 'font-weight:400;letter-spacing:.25em;color:#e8d9a8'; });
+  document.querySelectorAll('[data-act]').forEach(b => { b.disabled = p.power <= 0 || p.state === 'done' || (b.dataset.act === 'moon' && p.moon) || (b.dataset.act === 'ring' && (p.ring || rankLv() < 1)); });
+  $('ringNote').textContent = rankLv() < 1 ? '「星守りの神」で使える' : '隕石を受け止める・1度';
+  $('tiltNow').textContent = `いま ${Math.round(p.tilt * 90)}°`;
+  $('btnStart').style.display = p.state === 'creating' ? 'block' : 'none';
+  $('nbr').innerHTML = nbrHTML(p);
+  const ev = p.events[0];
+  $('event').style.display = ev ? 'block' : 'none';
+  if (ev) $('event').innerHTML = `⚠ ${esc(ev.name)}<br><span style="opacity:.75">${esc(ev.sub)}（あと ${fmtLeft(ev.left)}）</span>`;
+  updateTime();
+}
+function updateTime() {
+  const p = cur; if (!p) return;
+  if (p.state === 'creating') { $('tAge').textContent = 'まだ時は流れていない'; $('tLeft').textContent = `時を流すと、結果まで ${fmtLeft(TOTAL)}`; return; }
+  $('tAge').textContent = `誕生から ${Math.min(46, Math.floor(p.t / TOTAL * 46))}億年`;
+  $('tLeft').textContent = p.state === 'done' ? '' : !p.fate ? `命の判定まで あと ${fmtLeft(CHECK - p.t)}` : `結果まで あと ${fmtLeft(TOTAL - p.t)}`;
+}
+function renderLog() {
+  const p = cur; if (!p) return;
+  $('log').innerHTML = p.log.slice(-2).reverse().map(l => `・${Math.min(46, Math.floor(l.t / TOTAL * 46))}億年　${esc(l.s)}`).join('<br>') || '・まだ出来事はない';
+}
+$('btnStart').addEventListener('click', () => {
+  const p = cur; if (!p || p.state !== 'creating') return;
+  p.state = 'running'; p.t = 0; p.powerT = 0;
+  note(p, '時が流れはじめた', `命の判定まで ${fmtLeft(CHECK)}`, true);
+  showHint(''); updatePanel(); setInfo(p); save();
+});
+
+const ACTS = {
+  orbitIn:  p => { const r0 = p.r; p.r = Math.max(0.14, p.r - 0.04); p.envT.temp = clamp(p.envT.temp + tempAtS(p.sy.S, p.r) - tempAtS(p.sy.S, r0)); },
+  orbitOut: p => { const r0 = p.r; p.r = Math.min(1, p.r + 0.04); p.envT.temp = clamp(p.envT.temp + tempAtS(p.sy.S, p.r) - tempAtS(p.sy.S, r0)); },
+  tilt:     p => { p.tilt = p.tilt >= 0.85 ? 0 : p.tilt + 0.15; },
+  spinUp:   p => { p.spin = clamp(p.spin + 0.15); },
+  spinDown: p => { p.spin = clamp(p.spin - 0.15); },
+  core:     p => { p.mag = clamp(p.mag + 0.25); auroraT = 2.5; chime([330, 495], 0.04, 2.5, 0.2); },
+  moon:     p => { p.moon = true; p.envT.temp += (0.53 - p.envT.temp) * 0.2; chime([392, 587.3], 0.05, 3, 0.3); },
+  comet:    p => { const tx = CX + (Math.random() - 0.5) * R * 0.6, ty = CY - R * (0.15 + Math.random() * 0.4);
+                   comets.push({ x0: W + 40, y0: -40 + Math.random() * H * 0.2, x1: tx, y1: ty, t: 0, d: 0.9, done: () => { p.envT.water = clamp(p.envT.water + 0.13); p.envT.temp = clamp(p.envT.temp - 0.05); spawnSpark(tx, ty, 26, 'rgba(200,230,255,1)'); chime([1046.5, 1568], 0.05, 2, 0.08); if (cur === p) updatePanel(); } });
+                   chime([880], 0.025, 1.2); },
+  volcano:  p => { let n = 0; for (let k = 0; k < 400 && n < 9; k++) { const i = Math.floor(Math.random() * NV); if (p.h[i] > p.sea) { for (let j = 0; j < NV; j++) if (DX[i] * DX[j] + DY[i] * DY[j] + DZ[i] * DZ[j] > 0.995) p.glow[j] = 1.4; n++; } }
+                   p.envT.air = clamp(p.envT.air + 0.15 * SIZES[p.rock.size].airK); p.envT.temp = clamp(p.envT.temp + 0.07); rumble(); },
+  asteroid: p => { const tx = CX + (Math.random() - 0.5) * R * 0.5, ty = CY - R * (Math.random() * 0.3);
+                   comets.push({ x0: -40, y0: -40 + Math.random() * H * 0.2, x1: tx, y1: ty, t: 0, d: 0.8, rock: true, done: () => { p.envT.air = clamp(p.envT.air - 0.18); p.envT.temp = clamp(p.envT.temp + 0.03); if (p.fate && p.fate.life) p.health -= 0.25; flashT = 0.6; spawnSpark(tx, ty, 40, 'rgba(255,200,150,1)'); rumble(); if (cur === p) updatePanel(); } }); },
+  cloud:    p => { p.envT.temp = clamp(p.envT.temp - 0.08); p.envT.water = clamp(p.envT.water + 0.04); p.cloud = 1; chime([523.25], 0.03, 2); },
+  raise:    p => { p.envT.water = clamp(p.envT.water - 0.1); rumble(); },
+  sink:     p => { p.envT.water = clamp(p.envT.water + 0.1); rumble(); },
+  ring:     p => { p.ring = true; p.ringS = 0; spawnSpark(CX, CY, 40, 'rgba(230,220,200,1)'); chime([587.33, 880, 1318.5], 0.045, 3.5, 0.15); note(p, '環がかかった', '小惑星を砕いて、星のまわりに環をかけた'); },
+};
+document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
+  const p = cur; if (!p || p.state === 'done' || p.power <= 0) return;
+  const a = b.dataset.act; if (a === 'moon' && p.moon) return; if (a === 'ring' && (p.ring || rankLv() < 1)) return;
+  p.power--; ACTS[a](p);
+  if (p.state === 'running' && p.power === 4) p.powerT = Math.min(p.powerT, REGEN);
+  if (a === 'volcano' && p.rock.size === 's' && records.length < 3) showHint('小さな星は、大気を引き留めにくい');
+  updatePanel(); save();
+}));
+
+function showCard(p) {
+  const isLife = p.fate.life, F = FATES[p.fate.kind];
+  $('card').querySelector('.name').textContent = p.name;
+  $('card').querySelector('.type').innerHTML = isLife
+    ? (p.fate.short ? '✦ 短い奇跡の星<br><span style="opacity:.75">命は海で生まれた。けれど恒星の寿命が尽き、陸にはあがれなかった</span>' : p.fate.civ ? '✦ 文明の星 — 命は知恵を得て、夜に街の灯りがともった' : '✦ 奇跡の惑星 — 命が宿り、育っていった')
+    : `${F.name}<br><span style="opacity:.75">${F.why}</span>`;
+  const v = vals(p);
+  const comp = p.rock.w.map((x, i) => [COMPS[i].name, x]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, x]) => `${n} ${Math.round(x * 100)}%`).join('・');
+  $('card').querySelector('table').innerHTML =
+    `<tr><td>恒星・軌道の温度</td><td>${esc(p.sy.S.name)}・${word('temp', tempAtS(p.sy.S, p.r))}</td></tr>` +
+    `<tr><td>大きさ</td><td>${SIZES[p.rock.size].name}</td></tr>` +
+    (p.gas ? '' : `<tr><td>温度・水・大気</td><td>${word('temp', v.temp)}・${word('water', v.water)}・${word('air', v.air)}</td></tr><tr><td>磁場・安定・月</td><td>${word('mag', v.mag)}・${word('stab', v.stab)}・${p.moon ? 'あり' : 'なし'}</td></tr>`) +
+    `<tr><td>組成</td><td>${comp}</td></tr>`;
+  const pb = $('btnPray'); pb.style.display = p.prayers > 0 ? 'block' : 'none';
+  pb.textContent = `祈りを受け取る（${p.prayers || 0}）`;
+  const cv = p.cv, qq = cv && cv.q >= 0 ? CIV_Q[cv.q] : null;
+  $('cardQ').style.display = qq && p.fate.civ ? 'block' : 'none';
+  if (qq) { $('cqText').textContent = `「${qq.q}」`; $('cqA0').textContent = qq.a[0]; $('cqA1').textContent = qq.a[1]; }
+  const si = civStage(p);
+  $('cardCiv').style.display = si >= 0 ? 'block' : 'none';
+  if (si >= 0) {
+    const path = [0, 1, 2, si === 4 ? 4 : 3];
+    const track = path.map(i => `<span style="${i === si ? 'color:#ffd68c;font-weight:600' : i < si || (si === 4 && i <= 2) ? 'opacity:.85' : 'opacity:.35'}">${i === si ? '◆' : i < si || (si === 4 && i <= 2) ? '●' : '○'} ${CIV_ST[i].n}</span>`).join('<span style="opacity:.35"> ─ </span>');
+    const qa = (cv && cv.ans || []).map((k, i) => `<div style="margin-top:4px"><span style="opacity:.6">「${CIV_Q[i].q}」</span><br>→ ${CIV_Q[i].a[k]}</div>`).join('');
+    const nextTxt = !cv || cv.n >= CIV_Q.length ? '' : cv.q >= 0 ? '問いが届いている。答えると、文明が一段進む' : `次の問いまで ${fmtLeft(CIV_QH - cv.qT)}。答えると、文明が一段進む`;
+    $('cardCiv').innerHTML = `<div style="font-size:12px;opacity:.7;margin-bottom:6px">文明の歩み</div><div style="font-size:13.5px;line-height:1.8">${track}</div>` +
+      `<div style="font-size:13px;margin-top:6px">${CIV_ST[si].s}</div>` + (qa ? `<div style="font-size:12.5px;line-height:1.6;margin-top:6px">${qa}</div>` : '') +
+      (nextTxt ? `<div style="font-size:12px;opacity:.7;margin-top:6px">${nextTxt}</div>` : '');
+  }
+  const civLine = !cv ? '' : cv.ship ? `<br>✦ 船が${galaxy.systems[cv.ship.to].name}へ向かっている（着くまで ${fmtLeft(cv.ship.left)}）` : cv.fate === 'arrived' ? '<br>✦ この星の民は、星の海を渡った' : cv.fate === 'earth' ? '<br>✦ 大地の民：この星と共に生きている' : '';
+  $('cardPray').innerHTML = !p.fate.civ ? '' : (p.prayers > 0 ? '住人たちが、空の向こうのあなたに祈っている。星を回して、光の輪を探してみよう' : `次の祈りまで ${fmtLeft(PRAY_H - (p.prayT || 0))}`) + civLine;
+  $('btnReplay').style.display = p.gas ? 'none' : '';
+  // 滅んだ星・命の生まれなかった星：名残を持ち帰る／星を原石に還す
+  const dead = !p.gas && !isLife, ext = p.fate.kind === 'extinct';
+  $('cardRelicBtns').style.display = dead ? 'grid' : 'none';
+  $('btnRelic').style.display = ext && !p.relicTaken ? '' : 'none';
+  $('btnReturn').textContent = returnArm ? '本当に還す？' : '星を原石に還す';
+  $('cardRelicBtns').style.gridTemplateColumns = ext && !p.relicTaken ? '1fr 1fr' : '1fr';
+  $('cardRelic').innerHTML = !dead ? '' : (ext ? (p.fate.hadCiv ? '大地に、街の跡と遺跡が残っている。' : '大地に、命の化石が眠っている。') + (p.relicTaken ? '' : '<br>名残を持ち帰ると、素質の高い「名残の石」になる') + '<br>' : '') +
+    '<span style="opacity:.8">星を原石に還すと、星系に空きができる。この星の経験が宿り、もとの原石より素質が少し上がる</span>';
+  $('card').style.display = 'block';
+}
+// ---------- 創世の記憶：46億年を早回しで見返す ----------
+let replay = null;
+const REPLAY_S = 34;
+$('btnReplay').addEventListener('click', () => { if (cur && cur.state === 'done' && !cur.gas) startReplay(cur); });
+function startReplay(p) {
+  let h = p.hist && p.hist.length > 1 ? p.hist.slice() : [[0, p.envT.temp, p.envT.water, p.envT.air, 0], [TOTAL, p.envT.temp, p.envT.water, p.envT.air, p.moon ? 1 : 0]];
+  if (h[h.length - 1][0] < TOTAL) h.push([TOTAL, p.envT.temp, p.envT.water, p.envT.air, p.moon ? 1 : 0]);
+  replay = { p, h, t0: performance.now(), env: { ...p.env }, lastLog: '', starting: true };
+  hideSheets(); replay.starting = false; setMin(true); $('peek').style.display = 'none'; $('replayCap').style.display = 'block'; showMsg('');
+  chime([261.63, 392, 523.25], 0.035, 6, 0.4);
+}
+function tickReplay(p, now) {
+  const R2 = replay, k = clamp((now - R2.t0) / 1000 / REPLAY_S), rt = Math.pow(k, 0.85) * TOTAL;   // 後半（命の時代）を少しゆっくり
+  let i = 0; while (i < R2.h.length - 2 && R2.h[i + 1][0] < rt) i++;
+  const a = R2.h[i], b = R2.h[i + 1], f = clamp((rt - a[0]) / Math.max(0.01, b[0] - a[0]));
+  p.env.temp = a[1] + (b[1] - a[1]) * f; p.env.water = a[2] + (b[2] - a[2]) * f; p.env.air = a[3] + (b[3] - a[3]) * f;
+  p.sea = seaLevel(p); p.rp = rt;
+  p.moonS = (f < 0.5 ? a[4] : b[4]) ? Math.min(1, (p.moonS || 0) + 0.03) : 0;
+  $('rcYear').textContent = k >= 1 ? '現在' : `${(46 * (1 - rt / TOTAL)).toFixed(1)}億年前`;
+  const lg = p.log.filter(l => l.t <= rt && !['時が流れはじめた', 'この先へ'].includes(l.s) && !/神の力|御業/.test(l.s)).pop();
+  const lgTxt = lg ? ((LIFE_ST.find(x => x.y === lg.s) || {}).s || lg.s) : '';   // 命の段階は、年ではなく出来事で見せる
+  const txt = k >= 1 ? (p.fate.life ? (p.fate.civ ? '命は知恵を得て、街の灯りがともった' : '命は今も、この星で育っている') : FATES[p.fate.kind].why) : lgTxt || (rt < 3 ? 'ひとつの原石から、星が生まれた' : '');
+  if (txt !== R2.lastLog) { R2.lastLog = txt; $('rcText').textContent = txt; }
+  if (k >= 1 && !R2.endAt) R2.endAt = now;
+  if (R2.endAt && now - R2.endAt > 3500) endReplay();
+}
+function endReplay() {
+  if (!replay) return;
+  const p = replay.p; p.env = { ...replay.env }; p.sea = seaLevel(p); delete p.rp; p.moonS = p.moon ? 1 : 0;
+  replay = null; $('replayCap').style.display = 'none'; $('peek').style.display = '';
+  if (view === 'planet' && cur === p) showCard(p);
+}
+let returnArm = false;
+$('btnRelic').addEventListener('click', () => {
+  const p = cur; if (!p || p.relicTaken) return;
+  if (vault.length >= vaultCap()) { showMsg('保管庫がいっぱい', '原石を置くか、ラボで砕いて空きをつくろう', 3); return; }
+  const r = makeRock(0, (Math.random() * 1e9) | 0, { label: '名残の石' + (++player.rockN), w: p.rock.w, size: 'm', pot: clamp(0.55 + Math.random() * 0.4), clarity: 0, known: false, relic: p.fate.hadCiv ? 'civ' : 'life' });
+  vault.push(r); p.relicTaken = true; save();
+  chime([440, 659.25, 880], 0.045, 3.5, 0.15);
+  showMsg('名残を持ち帰った', `${r.label}が保管庫に入った。かつての命の記憶が宿っている`, 4);
+  showCard(p);
+});
+$('btnReturn').addEventListener('click', () => {
+  const p = cur; if (!p) return;
+  if (vault.length >= vaultCap()) { showMsg('保管庫がいっぱい', '原石を置くか、ラボで砕いて空きをつくろう', 3); return; }
+  if (!returnArm) { returnArm = true; showCard(p); return; }
+  returnArm = false;
+  const o = p.rock, r = makeRock(0, (Math.random() * 1e9) | 0, { label: '還りの石' + (++player.rockN), w: o.w, size: o.size, pot: clamp(o.pot + 0.12), clarity: Math.max(0.5, o.clarity), known: true, relic: o.relic });
+  vault.push(r); p.sy.planets = p.sy.planets.filter(q => q !== p);
+  rumble(); save();
+  showMsg(`${p.name}を原石に還した`, `${r.label}が保管庫に入った。星系に空きができた`, 4);
+  cur = null; showSystem();
+});
+for (const k of [0, 1]) $('cqA' + k).addEventListener('click', () => { if (cur) { civAnswer(cur, k); showCard(cur); } });
+$('btnPray').addEventListener('click', () => {
+  const p = cur; if (!p || !p.prayers) return;
+  const gain = p.prayers * (p.cv && p.cv.fate === 'earth' ? 3 : 2); player.shards += gain; p.prayers = 0; savePlayer(); save();
+  chime([783.99, 987.77, 1174.66, 1567.98], 0.05, 4);
+  showMsg('祈りを受け取った', `住人たちは、空の向こうに誰かがいると信じている　星のかけら +${gain}`, 4.5);
+  showCard(p);
+});
+$('btnCardBack').addEventListener('click', () => { returnArm = false; showSystem(); });
+
+// ---------- 地上を眺める ----------
+let picking = false, G = null;
+document.querySelectorAll('.btnGround').forEach(b => b.addEventListener('click', () => {
+  if (!cur || cur.gas) return;
+  picking = true; setMin(true); showMsg('眺めたい場所をタップしよう', '指で回して、場所を選べる');
+}));
+function pickVertex(x, y) {
+  const Rs = bodyR(); let best = -1, bd = 1e9;
+  for (let i = 0; i < NV; i++) { if (PZ[i] < 0.1) continue; const d = Math.hypot(CX + PX[i] * Rs - x, CY - PY[i] * Rs - y); if (d < bd) { bd = d; best = i; } }
+  return bd < Rs * 0.25 ? best : -1;
+}
+function openGround(p, i) {
+  view = 'ground'; layout(); hideSheets(); showHint(''); showMsg('');
+  const rand = mulberry(i * 31 + 7), ph = () => [rand() * 6.28, rand() * 6.28, rand() * 6.28];
+  const sun = PX[i] * LV[0] + PY[i] * LV[1] + PZ[i] * LV[2];
+  G = { p, i, a0: Math.acos(Math.max(-1, Math.min(1, sun))), t0: performance.now(), ph: [ph(), ph(), ph()], rand: rand(),
+    trees: Array.from({ length: 60 }, () => ({ x: rand(), s: 0.6 + rand() * 0.8, l: rand() < 0.5 ? 1 : 2 })),
+    animals: Array.from({ length: 5 }, () => ({ x: rand(), v: (rand() - 0.5) * 0.012, s: 0.7 + rand() * 0.6 })),
+    blds: Array.from({ length: 34 }, () => ({ x: rand(), w: 0.012 + rand() * 0.02, h: 0.03 + rand() * 0.09, win: rand() })),
+    lanterns: Array.from({ length: 24 }, () => ({ x: rand(), d: rand(), s: rand() })) };
+  $('btnBack').style.display = 'inline-block'; $('btnBack').textContent = '← 星へ';
+  fillPlanet(p); groundText();
+  $('groundBar').style.display = 'block';
+}
+$('gBack').addEventListener('click', () => openPlanet(cur));
+function groundKind() {
+  const p = G.p, i = G.i, d = p.h[i] - p.sea, c = [col[i * 3], col[i * 3 + 1], col[i * 3 + 2]], L = lifeVis(p);
+  const bright = (c[0] + c[1] + c[2]) / 3, green = c[1] > c[0] + 8 && c[1] > c[2];
+  if (d < 0) return bright > 190 ? 'ice' : 'sea';
+  if (bright > 200) return 'snow';
+  if (L.civ > 0.2 && p.lifeAng[i] < 1.3) return 'city';
+  if (d < 0.025) return 'beach';
+  if ((green || p.lifeAng[i] < L.land * 3.4) && L.land > 0.1 && p.fate && p.fate.life) return d > 0.2 ? 'forest' : 'meadow';
+  if (d > 0.28) return 'mount';
+  return 'waste';
+}
+const GK = { sea: '海の上', ice: '凍った海', snow: '氷原', city: '街', beach: '海辺', forest: '森', meadow: '草原', mount: '山', waste: '荒野' };
+function sunElev() { return Math.cos(G.a0 + (performance.now() - G.t0) / 1000 * 0.035); }   // 3分ほどで一日がめぐる
+function groundText() {
+  const p = G.p, e = sunElev(), L = lifeVis(p);
+  $('info').innerHTML = `<b>${esc(p.name)}</b><br>地上`;
+  $('gName').textContent = `${p.name}の${GK[groundKind()]}`;
+  const tod = e > 0.25 ? '昼' : e > -0.1 ? (Math.sin(G.a0 + (performance.now() - G.t0) / 1000 * 0.035) > 0 ? '夕暮れ' : '夜明け') : '夜';
+  const k = groundKind(), lush = k === 'forest' || k === 'meadow' || k === 'city';
+  const life = p.fate && p.fate.kind === 'extinct' ? (p.fate.hadCiv ? '滅んだ街の跡と、遠い昔の命の骨が眠っている' : '遠い昔の命が、化石になって眠っている') : k === 'city' ? '街のにぎわいが聞こえる' : L.civ > 0.2 ? '遠くのどこかに、街がある' : L.fauna > 0.2 && lush ? '動物たちの気配がする' : L.land > 0.2 && lush ? '緑が風にゆれている' : L.sea > 0.2 && (k === 'sea' || k === 'beach') ? '海の中に、小さな命がいる' : p.fate && p.fate.life ? 'この場所には、まだ命が届いていない' : p.fate && p.state === 'done' ? '命の気配はない' : 'まだ何も生まれていない';
+  $('gSub').innerHTML = `${tod}・温度 ${word('temp', p.env.temp)}・空気 ${word('air', p.env.air)}<br>${life}`;
+}
+const mixc = (a, b, t) => lerp3(a, b, t).map(v => Math.max(0, Math.min(255, v | 0)));
+const rgb = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+function drawGround(time) {
+  const p = G.p, L = lifeVis(p), e = p.env, S = p.sy.S, kind = groundKind();
+  if (frameN % 30 === 0) { fillPlanet(p); groundText(); }
+  const el = sunElev(), day = smooth(-0.15, 0.3, el), dusk = smooth(0.45, 0.05, Math.abs(el)) * smooth(-0.3, 0, el);
+  const HY = H * 0.6;   // 地平線
+  // 空
+  const thin = smooth(0.08, 0.3, e.air), thick = smooth(0.7, 0.95, e.air), hot = smooth(0.7, 0.95, e.temp);
+  let top = mixc([70, 90, 120], [40, 95, 185], L.sky), bot = mixc([185, 175, 160], [160, 205, 240], L.sky);
+  top = mixc(top, [120, 78, 45], thick); bot = mixc(bot, [225, 170, 110], thick);
+  top = mixc(top, [140, 60, 35], hot * 0.6); bot = mixc(bot, [240, 150, 90], hot * 0.5);
+  const nTop = [4, 6, 16], nBot = [18, 24, 46];
+  top = mixc(nTop, top, day * thin); bot = mixc(nBot, bot, day * thin);
+  bot = mixc(bot, [250, 150, 90], dusk * thin * 0.7);
+  const sg = ctx.createLinearGradient(0, 0, 0, HY); sg.addColorStop(0, rgb(top)); sg.addColorStop(1, rgb(bot));
+  ctx.fillStyle = sg; ctx.fillRect(0, 0, W, HY + 2); ctx.fillStyle = rgb(bot); ctx.fillRect(0, HY + 1, W, H - HY);
+  // 星空（夜、または空気が薄いと昼でも見える）
+  const starA = 1 - day * thin;
+  if (starA > 0.05) for (const s of stars) { if (s.y * H > HY) continue; ctx.fillStyle = `rgba(230,234,255,${starA * (0.4 + 0.4 * Math.sin(time * 0.001 * s.s + s.p))})`; ctx.fillRect(s.x * W, s.y * H * 0.62, s.r, s.r); }
+  // オーロラ
+  if (p.mag > 0.5 && day < 0.5) for (let k = 0; k < 3; k++) {
+    ctx.strokeStyle = `rgba(110,255,190,${(1 - day * 2) * smooth(0.5, 1, p.mag) * 0.18})`; ctx.lineWidth = 26 - k * 7; ctx.beginPath();
+    for (let x = 0; x <= W; x += 12) { const y = H * (0.14 + k * 0.05) + Math.sin(x * 0.012 + time * 0.0004 + k) * 22; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+  // 恒星
+  const sunX = W * 0.68, sunY = HY - el * H * 0.48, sunR = Math.max(5, (S.size * 0.9) / Math.max(0.2, p.r) * 0.55);
+  if (el > -0.2) { glowDisk(sunX, sunY, 0, sunR * 8, S.glow, 0.45 * thin + 0.2); glowDisk(sunX, sunY, 0, sunR * 2.2, S.mid, 0.9); ctx.fillStyle = S.core; ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, 6.2832); ctx.fill(); }
+  if (S.binary) { const el2 = el - 0.18, x2 = sunX - W * 0.14, y2 = HY - el2 * H * 0.48; if (el2 > -0.2) { glowDisk(x2, y2, 0, sunR * 5, '255,180,110', 0.35 * thin + 0.15); ctx.fillStyle = '#ffd9a8'; ctx.beginPath(); ctx.arc(x2, y2, sunR * 0.75, 0, 6.2832); ctx.fill(); } }
+  // 月
+  if (p.moon) { const mx = W * 0.24, my = H * 0.17; glowDisk(mx, my, 0, 40, '220,225,240', 0.25 + 0.3 * (1 - day)); ctx.fillStyle = `rgba(225,228,236,${0.55 + 0.4 * (1 - day)})`; ctx.beginPath(); ctx.arc(mx, my, 13, 0, 6.2832); ctx.fill(); }
+  // 雲
+  const cl = Math.min(1, p.cloud * 1.5 + smooth(0.45, 0.9, e.water) * 0.6) * thin;
+  if (cl > 0.05) for (let k = 0; k < 6; k++) { const x = ((G.ph[0][k % 3] * 100 + k * 0.23 + time * 0.000006 * (k + 1)) % 1.3 - 0.15) * W, y = H * (0.12 + (k % 3) * 0.08); ctx.fillStyle = `rgba(${rgb(mixc([60, 66, 90], [245, 245, 250], day)).slice(4, -1)},${cl * 0.5})`; ctx.beginPath(); ctx.ellipse(x, y, 60 + k * 12, 12 + k * 2, 0, 0, 6.2832); ctx.fill(); }
+  // 地面の色
+  const i = G.i, lightK = 0.22 + 0.78 * day;
+  let gc = [col[i * 3], col[i * 3 + 1], col[i * 3 + 2]];
+  const haze = c => mixc(c, bot, 0.55);
+  const dark = c => c.map(v => v * lightK);
+  const hill = (layer, x) => { const q = G.ph[layer]; return Math.sin(x * 0.006 * (1 + layer * 0.6) + q[0]) * 0.5 + Math.sin(x * 0.017 + q[1]) * 0.3 + Math.sin(x * 0.041 + q[2]) * 0.2; };
+  const mountain = kind === 'mount' || kind === 'snow' ? 1.8 : 1;
+  const fill = (layer, base, amp, c) => {
+    ctx.fillStyle = rgb(c); ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W + 8; x += 8) ctx.lineTo(x, base - hill(layer, x) * amp);
+    ctx.lineTo(W, H); ctx.fill();
+  };
+  const water = kind === 'sea' || kind === 'beach';
+  const farC = mixc(MOUNT, p.sorted ? gc : gc, 0.4);
+  fill(0, HY - 14, 26 * mountain, dark(haze(kind === 'snow' ? SNOW : farC)));
+  if (water) {
+    let sc = kind === 'sea' ? gc : mixc(SHALLOW, LIFESEA, L.sea * 0.5);
+    const wg = ctx.createLinearGradient(0, HY, 0, H); wg.addColorStop(0, rgb(dark(haze(sc)))); wg.addColorStop(1, rgb(dark(mixc(sc, DEEP, 0.5))));
+    ctx.fillStyle = wg; ctx.fillRect(0, HY, W, H - HY);
+    if (el > -0.1) for (let k = 0; k < 40; k++) { const y = HY + 4 + k * k * 0.22, w = 6 + k * 1.5, x = sunX + Math.sin(time * 0.002 + k * 1.7) * (4 + k); ctx.fillStyle = `rgba(255,240,210,${0.5 * day * (1 - k / 40)})`; ctx.fillRect(x - w / 2, y, w, 1.5); }
+    ctx.strokeStyle = `rgba(255,255,255,${0.08 + 0.1 * day})`; ctx.lineWidth = 1;
+    for (let k = 0; k < 14; k++) { const y = HY + 10 + k * k * 1.2, o = (time * 0.02 + k * 37) % 60; ctx.beginPath(); for (let x = -o; x < W; x += 60) { ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 15, y - 2, x + 30, y); } ctx.stroke(); }
+    if (L.sea > 0.3 && day < 0.4) for (let k = 0; k < 30; k++) { const x = (G.ph[1][k % 3] * 77 + k * 0.137) % 1 * W, y = HY + 20 + ((k * 53) % 100) / 100 * (H - HY - 20); ctx.fillStyle = `rgba(120,255,220,${0.5 * (0.5 + 0.5 * Math.sin(time * 0.003 + k))})`; ctx.fillRect(x, y, 2, 2); }
+    if (kind === 'beach') fill(2, H * 0.9, 8, dark(BEACH));
+  } else {
+    fill(1, HY + 30, 22 * mountain, dark(haze(mixc(gc, MOUNT, 0.3)).map((v, k) => v * 0.8 + gc[k] * 0.2)));
+    if (kind === 'ice') fill(2, HY + 70, 6, dark(ICECOL));
+    else fill(2, HY + 80, 14, dark(gc));
+  }
+  // 森と草
+  if (L.land > 0.1 && (kind === 'forest' || kind === 'meadow' || kind === 'city')) {
+    for (const t of G.trees) {
+      if (t.x > L.land) continue;
+      const x = t.x / Math.max(0.01, L.land) * W, base = t.l === 1 ? HY + 30 - hill(1, x) * 22 * mountain : HY + 80 - hill(2, x) * 14, s = t.s * (t.l === 1 ? 9 : 16);
+      ctx.fillStyle = rgb(dark(t.l === 1 ? haze(FOREST) : FOREST));
+      ctx.beginPath(); ctx.moveTo(x - s * 0.6, base + 2); ctx.lineTo(x, base - s * 2); ctx.lineTo(x + s * 0.6, base + 2); ctx.fill();
+    }
+  }
+  // 街
+  if (L.civ > 0.1 && (kind === 'city' || kind === 'meadow' || kind === 'forest' || kind === 'beach')) {
+    for (const b of G.blds) {
+      if (b.x > L.civ) continue;
+      const x = W * (0.1 + b.x * 0.8), bw = b.w * W, bh = b.h * H * L.civ, base = HY + 30 - hill(1, x) * 22;
+      ctx.fillStyle = rgb(dark(haze([92, 90, 100]))); ctx.fillRect(x, base - bh, bw, bh + 4);
+      if (day < 0.6) for (let wy = base - bh + 3; wy < base - 2; wy += 5) for (let wx = x + 2; wx < x + bw - 2; wx += 4) if (((wx * 7 + wy * 13) | 0) % 3 === 0) { ctx.fillStyle = `rgba(255,215,140,${(1 - day / 0.6) * 0.9})`; ctx.fillRect(wx, wy, 1.6, 1.6); }
+    }
+    if (p.prayers > 0 && day < 0.5) for (const l of G.lanterns) {   // 祈りの灯りが、空へのぼっていく
+      const k = ((time * 0.00004 + l.d) % 1), x = W * (0.15 + l.x * 0.7) + Math.sin(time * 0.001 + l.s * 9) * 8, y = HY + 20 - k * H * 0.5;
+      glowDisk(x, y, 0, 7, '255,200,120', (1 - k) * 0.8 * (1 - day * 2)); ctx.fillStyle = `rgba(255,230,170,${(1 - k) * (1 - day * 2)})`; ctx.fillRect(x - 1.2, y - 1.6, 2.4, 3.2);
+    }
+  }
+  // 滅んだ星の名残：化石や、街の跡
+  if (p.fate && p.fate.kind === 'extinct' && !water && kind !== 'ice') {
+    const bc = dark([206, 196, 176]), base = HY + 80 - hill(2, W * 0.45) * 14;
+    if (p.fate.hadCiv) {
+      for (const b of G.blds) {
+        const x = W * (0.1 + b.x * 0.8), bw = b.w * W, bh = b.h * H * 0.55, by = HY + 30 - hill(1, x) * 22;
+        ctx.fillStyle = rgb(dark(haze([70, 66, 70]))); ctx.beginPath(); ctx.moveTo(x, by + 4); ctx.lineTo(x, by - bh);
+        ctx.lineTo(x + bw * 0.35, by - bh * (0.6 + b.win * 0.3)); ctx.lineTo(x + bw * 0.6, by - bh * 0.85); ctx.lineTo(x + bw, by - bh * (0.3 + b.win * 0.4)); ctx.lineTo(x + bw, by + 4); ctx.fill();
+      }
+    }
+    // 大きな骨格が、半分埋もれている
+    const sx = W * 0.3, sw = W * 0.4;
+    ctx.strokeStyle = rgb(bc); ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); for (let k = 0; k <= 20; k++) { const t = k / 20, x = sx + t * sw, y = base - Math.sin(t * Math.PI) * 18 - 4; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+    ctx.lineWidth = 2;
+    for (let k = 3; k <= 15; k += 2) { const t = k / 20, x = sx + t * sw, y = base - Math.sin(t * Math.PI) * 18 - 4, l = 10 + Math.sin(t * Math.PI) * 12; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 6, y + l * 0.5, x + 2, y + l); ctx.stroke(); }
+    ctx.beginPath(); ctx.ellipse(sx + sw + 10, base - 6, 11, 7, -0.3, 0, 6.2832); ctx.stroke();
+    ctx.lineCap = 'butt';
+  }
+  // 動物
+  if (L.fauna > 0.2 && (kind === 'forest' || kind === 'meadow' || kind === 'city')) for (const a of G.animals) {
+    a.x = (a.x + a.v * 0.016 + 1) % 1; const x = a.x * W, base = HY + 80 - hill(2, x) * 14, s = a.s * 7;
+    ctx.fillStyle = rgb(dark([60, 48, 40])); ctx.beginPath(); ctx.ellipse(x, base - s, s * 1.3, s * 0.7, 0, 0, 6.2832); ctx.fill();
+    ctx.fillRect(x + (a.v > 0 ? s : -s * 1.6), base - s * 1.8, s * 0.6, s * 0.9);
+    const st = Math.sin(time * 0.01 + a.s * 10) * s * 0.3; ctx.fillRect(x - s * 0.8 + st, base - s * 0.5, 1.6, s * 0.7); ctx.fillRect(x + s * 0.6 - st, base - s * 0.5, 1.6, s * 0.7);
+  }
+}
+
+// ---------- 図鑑の特徴 ----------
+const TRAITS = [
+  { id: 'moon',   name: '月の星',         r: 1, hint: '月を授けた星で',               test: p => p.moon },
+  { id: 'civ',    name: '文明の星',       r: 2, hint: '知恵ある命が育つと',           test: p => p.fate.civ },
+  { id: 'red',    name: '赤い陽の下',     r: 2, hint: '赤い小さな恒星のそばで',       test: p => p.sy.star === 'red' },
+  { id: 'blue',   name: '青い陽の下',     r: 2, hint: '青い恒星のそばで',             test: p => p.sy.star === 'blue' },
+  { id: 'ocean',  name: '海の星',         r: 1, hint: '水がとても多いと',             test: p => p.envT.water > 0.72 },
+  { id: 'land',   name: '大陸の星',       r: 1, hint: '水が少なめでも',               test: p => p.envT.water < 0.42 },
+  { id: 'tilt',   name: '傾いた星',       r: 2, hint: '地軸が大きく傾いていても',     test: p => p.tilt > 0.55 },
+  { id: 'aurora', name: 'オーロラの星',   r: 1, hint: '磁場がとても強いと',           test: p => p.mag > 0.8 },
+  { id: 'small',  name: '小さな奇跡',     r: 2, hint: '小さな星で',                   test: p => p.rock.size === 's' },
+  { id: 'big',    name: '大きな奇跡',     r: 1, hint: '大きな星で',                   test: p => p.rock.size === 'l' },
+  { id: 'seed',   name: '種から生まれた', r: 2, hint: '隣の星から命が届くと',         test: p => p.fate.seeded },
+  { id: 'shield', name: '巨星に守られた', r: 2, hint: '外側にガスの巨星があると',     test: p => !!neighbors(p).shield },
+  { id: 'fused',  name: '混ぜた原石から', r: 2, hint: 'ラボで混ぜた原石で',           test: p => !!p.rock.fused },
+  { id: 'relic',  name: '名残から生まれた', r: 3, hint: '滅んだ星の名残を受け継ぐと',  test: p => !!p.rock.relic },
+  { id: 'visit',  name: '星の民に迎えられた', r: 3, hint: '別の星の民がたどり着いた星系で', test: p => !!p.fate.visited },
+  { id: 'moonlife', name: '氷の衛星の命', r: 3, hint: 'ガスの巨星を、命の帯の外に置くと', test: p => false },
+  { id: 'ring',   name: '環のある星',     r: 2, hint: '星に環をかけると',               test: p => !!p.ring },
+  { id: 'binary', name: '2つの太陽の下',  r: 3, hint: '連星のそばで',                   test: p => !!p.sy.S.binary },
+  { id: 'sn',     name: '星屑から生まれた', r: 3, hint: '超新星のあとに流れつく原石で', test: p => p.rock.relic === 'sn' },
+  { id: 'ice',    name: '氷から生まれた', r: 2, hint: '氷が多い原石で',               test: p => p.rock.main === ICE },
+];
+const rarity = tr => Math.min(3, Math.floor((tr || []).reduce((a, id) => a + (TRAITS.find(t => t.id === id) || { r: 0 }).r, 0) / 3));
+
+// ---------- 上位の神からの依頼 ----------
+const QUESTS = [
+  { id: 'q_red',    t: '赤い小さな恒星で、命を生みなさい',     rw: 8,  ok: p => p.fate.life && p.sy.star === 'red' },
+  { id: 'q_blue',   t: '青い恒星で、命を生みなさい',           rw: 8,  ok: p => p.fate.life && p.sy.star === 'blue' },
+  { id: 'q_nomoon', t: '月を授けずに、命を生みなさい',         rw: 6,  ok: p => p.fate.life && !p.moon && !p.fate.first },
+  { id: 'q_small',  t: '小さな星に、命を宿しなさい',           rw: 8,  ok: p => p.fate.life && p.rock.size === 's' },
+  { id: 'q_big',    t: '大きな星に、命を宿しなさい',           rw: 6,  ok: p => p.fate.life && p.rock.size === 'l' },
+  { id: 'q_ice',    t: '氷の多い原石から、命を生みなさい',     rw: 7,  ok: p => p.fate.life && p.rock.main === ICE },
+  { id: 'q_iron',   t: '鉄の多い原石から、命を生みなさい',     rw: 6,  ok: p => p.fate.life && p.rock.main === IRON },
+  { id: 'q_shield', t: 'ガスの巨星に守られた星で、命を生みなさい', rw: 9, ok: p => p.fate.life && !!neighbors(p).shield },
+  { id: 'q_seed',   t: '命の種を、隣の星へ届けなさい',         rw: 9,  ok: p => p.fate.life && p.fate.seeded },
+  { id: 'q_civ',    t: '文明の星を、ひとつ育てなさい',         rw: 12, ok: p => p.fate.life && p.fate.civ },
+  { id: 'q_twin',   t: 'ひとつの星系に、命の星を2つ',          rw: 12, ok: p => p.fate.life && p.sy.planets.filter(q => q.fate && q.fate.life).length >= 2 },
+  { id: 'q_fused',  t: 'ラボで混ぜた原石から、命を生みなさい', rw: 8,  ok: p => p.fate.life && !!p.rock.fused },
+];
+function questFill() {
+  player.quests = player.quests || []; player.questDone = player.questDone || 0;
+  const unlocked = records.some(r => !r.gas);   // 最初の星の結果が出てから、依頼が届きはじめる
+  if (!unlocked) return;
+  let added = false;
+  while (player.quests.length < 2) {
+    const pool = QUESTS.filter(q => !player.quests.includes(q.id) && q.id !== player.lastQuest);
+    const q = pool[Math.floor(Math.random() * pool.length)]; player.quests.push(q.id); added = true;
+    player.questSeen = false;
+    if (live) inbox.push({ at: Date.now(), s: -1, n: '上位の神', title: '依頼が届いた', sub: q.t, read: false, off: false });
+  }
+  if (added) { updateBadge(); savePlayer(); }
+}
+function checkQuests(p) {
+  if (!p.fate || !player.quests) { questFill(); return; }
+  for (const id of player.quests.slice()) {
+    const q = QUESTS.find(x => x.id === id);
+    if (!q || !q.ok(p)) continue;
+    player.quests = player.quests.filter(x => x !== id); player.lastQuest = id; player.questDone = (player.questDone || 0) + 1;
+    player.shards += q.rw; savePlayer(); setTimeout(checkRank, 50);
+    inbox.push({ at: Date.now(), s: p.sy.home.id, n: p.name, title: '依頼を果たした', sub: `${q.t}　星のかけら +${q.rw}`, read: false, off: !live }); updateBadge();
+    if (live) { setTimeout(() => showMsg('依頼を果たした', `${q.t}　星のかけら +${q.rw}`, 4.5), 5200); setTimeout(() => chime([587.33, 880, 1174.66], 0.05, 3), 5200); }
+  }
+  questFill();
+}
+
+// ---------- 時の速さ ----------
+function setSpeed(s) { speed = s; store.set('kiseki-speed', s); $('btnSpeed').textContent = s === 1 ? '×1' : '×1000'; $('btnSpeed').classList.toggle('on', s !== 1); if (view === 'planet') updatePanel(); }
+$('btnSpeed').addEventListener('click', () => setSpeed(speed === 1 ? 1000 : 1));
+
+// ---------- 恒星選び ----------
+function openStarSelect() {
+  view = 'starSelect'; hideSheets(); showHint(''); showMsg(''); $('info').innerHTML = ''; $('btnBack').style.display = 'none';
+  $('starSel').style.display = 'flex';
+}
+
+
+// ---------- UI 共通 ----------
+function hideSheets() { if (replay && !replay.starting) { const r2 = replay; replay = null; r2.p.env = { ...r2.env }; r2.p.sea = seaLevel(r2.p); delete r2.p.rp; $('replayCap').style.display = 'none'; $('peek').style.display = ''; } setMin(false); for (const id of ['groundBar', 'tray', 'appraise', 'panel', 'card', 'starInfo', 'galInfo', 'devices', 'searchBar', 'lab', 'vaultSheet', 'welcome']) $(id).style.display = 'none'; }
+// ---------- 恒星のスペック ----------
+function starSpecHTML(S, sy) {
+  const rows = [['表面温度', S.K], ['明るさ', S.lum], ['大きさ', S.rad], ['重さ', S.mass], ['寿命', S.life],
+    ['生命の帯', sightLv() >= 3 ? `${S.band}（星系図で ${(S.hz - S.half).toFixed(2)}〜${(S.hz + S.half).toFixed(2)}）` : `${S.band}（今の目では、まだぼんやりとしか見えない）`],
+    ['星読み', `Lv${sightLv()}　${SIGHT_NAME[sightLv()]}${sightNext() ? '　' + sightNext() : ''}`]];
+  if (sy) { const pl = sy.planets.filter(p => !p.gas); rows.push(['この星系', `星 ${sy.planets.length}個・奇跡 ${pl.filter(p => p.fate && p.fate.life).length}`]); }
+  return rows.map(([a, b]) => `<dt style="opacity:.6">${a}</dt><dd style="margin:0;text-align:right">${esc(b)}</dd>`).join('');
+}
+function openStarInfo(S, sy) {
+  $('siName').textContent = S.name; $('siCls').textContent = S.cls; $('siNote').textContent = S.note;
+  $('siSpec').innerHTML = starSpecHTML(S, sy);
+  hideSheets(); $('starInfo').style.display = 'block';
+}
+$('siClose').addEventListener('click', () => { $('starInfo').style.display = 'none'; if (view === 'system') $('tray').style.display = 'block'; });
+function showHint(html) { $('hint').innerHTML = html; $('hint').style.opacity = html ? .85 : 0; }
+let msgTimer = null;
+function showMsg(h, sub, secs) {
+  const m = $('msg'); clearTimeout(msgTimer);
+  m.querySelector('h1').textContent = h || ''; m.querySelector('div').textContent = sub || ''; m.style.opacity = h ? 1 : 0;
+  const hint = $('hint'); hint.style.opacity = h ? 0 : (hint.innerHTML ? .85 : 0);   // 知らせの間はヒントを隠す
+  if (h && secs) msgTimer = setTimeout(() => { m.style.opacity = 0; hint.style.opacity = hint.innerHTML ? .85 : 0; }, secs * 1000);
+}
+
+// ---------- 回転 ----------
+function mul(a, b) { const r = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]; return r; }
+const rotY = b => { const c = Math.cos(b), s = Math.sin(b); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
+const rotX = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; };
+function rotate(dx, dy) { rot = mul(rotY(dx), mul(rotX(dy), rot)); }
+function orthonormalize() {
+  let a = norm([rot[0], rot[3], rot[6]]), b = [rot[1], rot[4], rot[7]];
+  const d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; b = norm([b[0] - d * a[0], b[1] - d * a[1], b[2] - d * a[2]]);
+  const c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  rot = [a[0], b[0], c[0], a[1], b[1], c[1], a[2], b[2], c[2]];
+}
+
+// ---------- 入力 ----------
+const ptrs = new Map();
+let mode = null, rubLevel = 0, downAt = null, downHit = null;
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  lastTouch = performance.now(); downAt = { x: e.clientX, y: e.clientY, t: performance.now() };
+  const labHit = view === 'lab' && ptrs.size === 1 ? labSlots().find(s2 => Math.hypot(e.clientX - s2.x, e.clientY - s2.y) < s2.rad * 1.1) : null;
+  if (view === 'appraise' && ptrs.size === 1 && Math.hypot(e.clientX - CX, e.clientY - CY) < bodyR() * 1.05) mode = 'rub';
+  else if (labHit) { if (curRock !== labHit.r) { curRock = labHit.r; apStroke = 0; renderLab(); } mode = 'rub'; }
+  else if (view === 'system' || view === 'galaxy') mode = 'sys';
+  else mode = 'rotate';
+  if (placing) placing.rr = sysR(e.clientX, e.clientY);
+  if (view === 'system' && !placing) downHit = nearestPlanet(e.clientX, e.clientY);
+});
+cv.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId);
+  if (placing) placing.rr = sysR(e.clientX, e.clientY);
+  if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY; lastTouch = performance.now();
+  if (mode === 'rotate') { const k = ptrs.size > 1 ? 0.5 : 1; rotate(dx * 0.008 * k, dy * 0.008 * k); }
+  else if (mode === 'rub') {
+    const dist = Math.hypot(dx, dy);
+    if (appraiseRub(dist, e.clientX, e.clientY)) { rubLevel = Math.min(1, rubLevel + dist / R * 1.6); if (Math.random() < 0.7) spawnSpark(e.clientX, e.clientY, 1, 'rgba(255,240,200,1)'); }
+    rotate(dx * 0.0015, dy * 0.0015);
+  }
+});
+cv.addEventListener('pointerup', e => {
+  ptrs.delete(e.pointerId); pad = null;
+  const tap = downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 10 && performance.now() - downAt.t < 500;
+  let used = false;   // タップが何かに当たったか。何にも当たらなければメニューを開け閉めする
+  if (replay && tap) { endReplay(); return; }
+  if (view === 'galaxy' && tap) { const e2 = nearestSystem(e.clientX, e.clientY); if (e2) { used = true; openGalInfo(e2); } }
+  if (view === 'system' && tap && searching) { const sg = nearestSignal(e.clientX, e.clientY); if (sg) { used = true; collect(sg); } }
+  else if (view === 'system' && tap) {
+    if (placing) { used = true; const rr = sysR(e.clientX, e.clientY); if (rr >= 0.14 && rr <= 1) place(rr); }
+    else {
+      const hit = downHit || nearestPlanet(e.clientX, e.clientY);
+      if (hit) { used = true; openPlanet(hit); }
+      else if (Math.hypot(e.clientX - CX, e.clientY - CY) < sys.S.size * 2 + 18) { used = true; openStarInfo(sys.S, sys); }
+    }
+  }
+  if ((view === 'appraise' || view === 'lab') && mode === 'rub') used = true;
+  if (view === 'planet' && tap && picking) { used = true; const i = pickVertex(e.clientX, e.clientY); picking = false; showMsg(''); if (i >= 0) openGround(cur, i); else setMin(false); }
+  if (tap && !used && ptrs.size === 0) setMin(!minimized);
+  if (ptrs.size === 0) { mode = null; downHit = null; }
+});
+cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); if (ptrs.size === 0) mode = null; });
+const sysR = (x, y) => Math.hypot(x - CX, y - CY) / RS;
+// 指の近くで一番近い星を選ぶ（星の大きさに関係なく、指先の周り44pxまで）
+function nearestPlanet(x, y) {
+  let best = null, bd = 44;
+  for (const p of sys.planets) { const [px, py] = planetXY(p), d = Math.hypot(px - x, py - y) - SIZES[p.rock.size].px; if (d < bd) { bd = d; best = p; } }
+  return best;
+}
+const planetXY = p => [CX + Math.cos(p.ang) * p.r * RS, CY + Math.sin(p.ang) * p.r * RS];
+function spawnDust(x, y, n) { for (let i = 0; i < n && particles.length < 160; i++) particles.push({ x, y, vx: (Math.random() - 0.5) * 80, vy: -Math.random() * 50, g: 140, life: 0.4 + Math.random() * 0.4, t: 0, c: 'rgb(220,220,228)', s: 0.8 + Math.random() * 1.4 }); }
+function spawnSpark(x, y, n, c) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 30 + Math.random() * 90; particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, life: 0.6 + Math.random() * 0.6, t: 0, c, s: 1.2 + Math.random() * 1.5 }); } }
+
+// ---------- 音 ----------
+let AC = null, master = null, rubGain = null, rubFilter = null, soundOn = true;
+function initAudio() {
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
+    const pad = AC.createGain(); pad.gain.value = 0; pad.connect(master);
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.connect(pad);
+    [110, 164.81, 220.5, 329.6].forEach((f, i) => {
+      const o = AC.createOscillator(); o.type = i % 2 ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = (i - 1.5) * 4;
+      const g = AC.createGain(); g.gain.value = 0.03 / (i + 1); o.connect(g); g.connect(lp); o.start();
+    });
+    const lfo = AC.createOscillator(); lfo.frequency.value = 0.07; const lg = AC.createGain(); lg.gain.value = 0.35;
+    lfo.connect(lg); lg.connect(pad.gain); lfo.start();
+    pad.gain.setTargetAtTime(0.55, AC.currentTime, 3);
+    const len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+    rubFilter = AC.createBiquadFilter(); rubFilter.type = 'bandpass'; rubFilter.frequency.value = 700; rubFilter.Q.value = 0.8;
+    rubGain = AC.createGain(); rubGain.gain.value = 0;
+    src.connect(rubFilter); rubFilter.connect(rubGain); rubGain.connect(master); src.start();
+    AC.noiseBuf = buf;
+  } catch (e) { AC = null; }
+}
+function chime(notes, base = 0.1, dur = 3.5, gap = 0.28) {
+  if (!AC) return;
+  notes.forEach((f, i) => {
+    const t = AC.currentTime + i * gap;
+    const o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+    const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(base, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.1);
+  });
+}
+function rumble() {
+  if (!AC) return;
+  const s = AC.createBufferSource(); s.buffer = AC.noiseBuf;
+  const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 160;
+  const g = AC.createGain(), t = AC.currentTime;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.35, t + 0.15); g.gain.exponentialRampToValueAtTime(0.001, t + 2.2);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + 2.3);
+}
+$('btnSnd').addEventListener('click', () => { soundOn = !soundOn; $('btnSnd').textContent = soundOn ? '♪' : '×'; if (master) master.gain.setTargetAtTime(soundOn ? 0.9 : 0, AC.currentTime, 0.1); });
+
+// ---------- 色と形 ----------
+const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const DEEP = [16, 44, 100], SHALLOW = [44, 118, 178], BEACH = [198, 184, 144], MOUNT = [120, 112, 104], SNOW = [236, 239, 244],
+      GREEN = [70, 134, 64], FOREST = [36, 92, 50], ICECOL = [210, 226, 238], DESERT = [196, 146, 92], LIFESEA = [26, 120, 138];
+const radius = new Float32Array(NV), col = new Float32Array(NV * 3), wetW = new Float32Array(NV);
+const apparentSize = r => 1 + (SIZES[r.size].scale - 1) * (r.known ? 1 : smooth(0.4, 0.6, r.clarity));
+const bodyR = () => R * scale * (view === 'appraise' && curRock ? 0.75 + 0.25 * apparentSize(curRock) : view === 'planet' && cur ? Math.min(1.15, 0.75 + 0.25 * SIZES[cur.rock.size].scale) : 1);
+let auroraT = 0, flashT = 0, lastFill = null;
+
+function fillRock(r) {
+  for (let i = 0; i < NV; i++) {
+    const k = 0.7 + 0.6 * (r.tone[i] + 0.5);
+    const c = lerp3([132 * k, 132 * k, 138 * k], r.rockCol.map(v => v * k), smooth(0.05, 0.7, r.clarity));
+    col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
+    radius[i] = 1 + r.crust[i] * (1 - 0.35 * r.clarity); wetW[i] = 0.15 * r.clarity;
+  }
+}
+function lifeVis(p) {
+  if (!p.fate || !p.fate.life) return { sea: 0, sky: 0, land: 0, fauna: 0, civ: 0 };
+  const lp = p.rp != null ? Math.min(p.fate.short ? 0.38 : 1, clamp((p.rp - CHECK) / (TOTAL - CHECK))) : p.state === 'done' ? (p.fate.short ? 0.38 : 1) : lifeProg(p);
+  const L = { sea: smooth(0, 0.12, lp), sky: smooth(0.2, 0.35, lp), land: smooth(0.45, 0.65, lp), fauna: smooth(0.7, 0.85, lp) };
+  L.civ = p.fate.civ ? smooth(0.88, 0.97, lp) * (p.rp != null ? 0.35 : civLv(p) || 0.35) : 0;
+  if (p.fate.short) { L.land = 0; L.fauna = 0; L.civ = 0; }
+  const hp = 0.4 + 0.6 * clamp(p.health); L.land *= hp; L.fauna *= hp;
+  return L;
+}
+function fillPlanet(p) {
+  const e = p.env, r = p.rock;
+  if (p.gas) {
+    for (let i = 0; i < NV; i++) {
+      const t = p.band[i], c = lerp3(lerp3([214, 186, 146], [168, 118, 86], smooth(-0.3, 0.3, t)), [236, 220, 190], smooth(0.2, 0.5, t));
+      col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; radius[i] = 1; wetW[i] = 0.1;
+    }
+    return;
+  }
+  const cold = smooth(0.42, 0.12, e.temp), hot = smooth(0.62, 0.92, e.temp);
+  const snowLat = 0.93 - cold * 0.55 + hot * 0.1 - Math.max(0, p.tilt - 0.3) * 0.25;
+  const L = lifeVis(p), dead = p.fate && !p.fate.life && p.state === 'done' ? 1 : 0;
+  for (let i = 0; i < NV; i++) {
+    const d = p.h[i] - p.sea, lat = Math.abs(DY[i]);
+    let c;
+    if (d < 0) {
+      c = lerp3(SHALLOW, DEEP, Math.min(1, -d * 3.5));
+      if (L.sea > 0) c = lerp3(c, LIFESEA, L.sea * 0.5);
+      c = lerp3(c, ICECOL, Math.max(cold * 0.9, lat > snowLat ? 0.9 : 0));
+      c = lerp3(c, [60, 120, 150], hot * 0.4);
+      wetW[i] = 1; radius[i] = 1;
+    } else {
+      c = d < 0.025 ? BEACH : lerp3(r.landCol, r.landCol.map(v => v * 0.8), smooth(-0.4, 0.4, p.tone[i]));
+      if (L.land > 0) { const lv = clamp((L.land * 3.4 - p.lifeAng[i]) * 1.5); c = lerp3(c, d > 0.2 ? FOREST : GREEN, lv * (0.45 + 0.45 * smooth(-0.35, 0.3, p.tone[i])) * (d > 0.3 ? 0.3 : 1) * (1 - hot)); if (L.fauna > 0) c = lerp3(c, FOREST, lv * L.fauna * 0.3); }
+      if (d > 0.3) c = lerp3(c, MOUNT, 0.7);
+      c = lerp3(c, DESERT, hot * 0.75);
+      if (d > 0.48 || lat > snowLat) c = lerp3(c, SNOW, 0.85 * (1 - hot));
+      wetW[i] = 0; radius[i] = 1 + d * 0.11;
+    }
+    if (p.cloud > 0.02 && p.tone[i] > 0.32 - p.cloud * 0.22) c = lerp3(c, [245, 247, 250], 0.55 * Math.min(1, p.cloud * 1.5));
+    if (dead) c = lerp3(c, [c[0] * 0.8 + 20, c[1] * 0.8 + 20, c[2] * 0.8 + 20], 0.5);
+    if (p.glow[i] > 0) c = lerp3(c, [255, 120, 40], Math.min(1, p.glow[i]));
+    col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
+  }
+  p.vis = L;
+}
+
+// ---------- 描画 ----------
+const stars = Array.from({ length: 240 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.1 + 0.2, p: Math.random() * 6.28, s: 0.5 + Math.random() * 1.5 }));
+const PX = new Float32Array(NV), PY = new Float32Array(NV), PZ = new Float32Array(NV);
+const vis = new Uint16Array(NF), visZ = new Float32Array(NF), nrm = new Float32Array(NF * 3);
+const LV = norm([-0.55, 0.55, 0.75]), HV = norm([LV[0], LV[1], LV[2] + 1]);
+
+function drawBody(Rs) {
+  const m = rot;
+  for (let i = 0; i < NV; i++) {
+    const r = radius[i], x = DX[i] * r, y = DY[i] * r, z = DZ[i] * r;
+    PX[i] = m[0] * x + m[1] * y + m[2] * z; PY[i] = m[3] * x + m[4] * y + m[5] * z; PZ[i] = m[6] * x + m[7] * y + m[8] * z;
+  }
+  let nv = 0;
+  for (let f = 0; f < NF; f++) {
+    const a = FA[f], b = FB[f], c = FC[f];
+    const ux = PX[b] - PX[a], uy = PY[b] - PY[a], uz = PZ[b] - PZ[a], vx = PX[c] - PX[a], vy = PY[c] - PY[a], vz = PZ[c] - PZ[a];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const cx = PX[a] + PX[b] + PX[c], cy = PY[a] + PY[b] + PY[c], cz = PZ[a] + PZ[b] + PZ[c];
+    if (nx * cx + ny * cy + nz * cz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+    if (nz <= 0) continue;
+    const l = Math.hypot(nx, ny, nz); nrm[f * 3] = nx / l; nrm[f * 3 + 1] = ny / l; nrm[f * 3 + 2] = nz / l;
+    vis[nv] = f; visZ[f] = cz; nv++;
+  }
+  // 同じ色の面をまとめて一度に塗る（面が多くても速く描ける）
+  const buckets = new Map();
+  for (let k = 0; k < nv; k++) {
+    const f = vis[k], a = FA[f], b = FB[f], c = FC[f];
+    const nx = nrm[f * 3], ny = nrm[f * 3 + 1], nz = nrm[f * 3 + 2];
+    const dif = Math.max(0, nx * LV[0] + ny * LV[1] + nz * LV[2]);
+    const wet = (wetW[a] + wetW[b] + wetW[c]) / 3;
+    const shine = wet > 0.01 ? Math.pow(Math.max(0, nx * HV[0] + ny * HV[1] + nz * HV[2]), 40) * wet * 0.7 * 255 : 0;
+    const sh = (0.22 + 0.9 * dif) / 3;
+    const r = Math.min(255, (col[a * 3] + col[b * 3] + col[c * 3]) * sh + shine) >> 2;
+    const g = Math.min(255, (col[a * 3 + 1] + col[b * 3 + 1] + col[c * 3 + 1]) * sh + shine) >> 2;
+    const bl = Math.min(255, (col[a * 3 + 2] + col[b * 3 + 2] + col[c * 3 + 2]) * sh + shine) >> 2;
+    const key = (r << 12) | (g << 6) | bl;
+    let arr = buckets.get(key); if (!arr) { arr = []; buckets.set(key, arr); }
+    arr.push(f);
+  }
+  const groups = [];
+  for (const [key, arr] of buckets) { let z = 0; for (const f of arr) z += visZ[f]; groups.push({ key, arr, z: z / arr.length }); }
+  groups.sort((p, q) => p.z - q.z);
+  // 下地：面と面のすき間が黒く見えないよう、星の平均色の円を先に敷く
+  let ar = 0, ag = 0, ab = 0;
+  for (let i = 0; i < NV; i += 7) { ar += col[i * 3]; ag += col[i * 3 + 1]; ab += col[i * 3 + 2]; }
+  const nS = Math.ceil(NV / 7) / 0.62;
+  ctx.fillStyle = `rgb(${ar / nS | 0},${ag / nS | 0},${ab / nS | 0})`;
+  ctx.beginPath(); ctx.arc(CX, CY, Rs * 0.995, 0, 6.2832); ctx.fill();
+  for (const gp of groups) {
+    const k = gp.key, s = `rgb(${((k >> 12) & 63) * 4 + 2},${((k >> 6) & 63) * 4 + 2},${(k & 63) * 4 + 2})`;
+    ctx.fillStyle = s; ctx.strokeStyle = s;
+    ctx.beginPath();
+    for (const f of gp.arr) {
+      const a = FA[f], b = FB[f], c = FC[f];
+      const ax = CX + PX[a] * Rs, ay = CY - PY[a] * Rs, bx = CX + PX[b] * Rs, by = CY - PY[b] * Rs, cx = CX + PX[c] * Rs, cy = CY - PY[c] * Rs;
+      // ほんの少しだけ面を広げて、となりの面とのすき間を埋める
+      const mx = (ax + bx + cx) / 3, my = (ay + by + cy) / 3, k = 1 + 0.75 / Math.max(1, Math.abs(ax - mx) + Math.abs(ay - my));
+      ctx.moveTo(mx + (ax - mx) * k, my + (ay - my) * k); ctx.lineTo(mx + (bx - mx) * k, my + (by - my) * k); ctx.lineTo(mx + (cx - mx) * k, my + (cy - my) * k); ctx.closePath();
+    }
+    ctx.fill();
+  }
+}
+function glowDisk(x, y, r0, r1, rgb, a) {
+  const g = ctx.createRadialGradient(x, y, r0, x, y, r1);
+  g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r1, 0, 6.2832); ctx.fill();
+}
+function drawGalaxy(time) {
+  const G = galR();
+  glowDisk(CX, CY, 0, G * 0.45, '255,225,190', 0.35);
+  glowDisk(CX, CY, 0, G * 0.15, '255,240,215', 0.6);
+  for (const d of galaxy.dust) { ctx.fillStyle = `rgba(${d.c},${d.a})`; ctx.fillRect(CX + d.x * G, CY + d.y * G, d.s, d.s); }
+  for (const nb of player.nebulae || []) {   // 超新星のあとに残った星雲
+    const x = CX + nb.x * G, y = CY + nb.y * G;
+    glowDisk(x, y, 0, G * 0.12, '255,140,200', 0.22); glowDisk(x + G * 0.03, y - G * 0.02, 0, G * 0.08, '140,180,255', 0.18);
+  }
+  const sn = player.sn;
+  if (sn && sn.phase === 'warn') {   // 赤く膨らむ星
+    const x = CX + sn.x * G, y = CY + sn.y * G, pu = 0.5 + 0.5 * Math.sin(time * 0.004), k = 1 - sn.left / SN_WARN;
+    glowDisk(x, y, 0, 10 + k * 18 + pu * 4, '255,90,60', 0.7);
+    ctx.strokeStyle = `rgba(255,120,90,${0.25 + 0.2 * pu})`; ctx.lineWidth = 1; ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.arc(x, y, SN_REACH * G, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(255,190,170,.9)'; ctx.font = '11px serif'; ctx.textAlign = 'center'; ctx.fillText(`膨らむ星　爆発まで ${fmtLeft(sn.left)}`, x, y - 22);
+  }
+  if (sn && sn.boom && Date.now() - sn.boom < 6000) {   // 衝撃波
+    const k = (Date.now() - sn.boom) / 6000, x = CX + sn.x * G, y = CY + sn.y * G;
+    glowDisk(x, y, 0, 30 * (1 - k) + 6, '255,250,230', 1 - k);
+    ctx.strokeStyle = `rgba(255,200,230,${0.7 * (1 - k)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, SN_REACH * G * k, 0, 6.2832); ctx.stroke();
+  }
+  ctx.textAlign = 'center';
+  // 星の海を渡る船
+  for (const sy of allSystems()) for (const p of sy.planets) {
+    const sh = p.cv && p.cv.ship; if (!sh) continue;
+    const [x1, y1] = galXY(sy.home), [x2, y2] = galXY(galaxy.systems[sh.to]), k = 1 - sh.left / sh.total;
+    ctx.setLineDash([2, 6]); ctx.strokeStyle = 'rgba(240,215,140,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+    const sx = x1 + (x2 - x1) * k, sy2 = y1 + (y2 - y1) * k;
+    glowDisk(sx, sy2, 0, 12, '255,220,150', 0.6 + 0.2 * Math.sin(time * 0.006)); ctx.fillStyle = '#fff3d0'; ctx.beginPath(); ctx.arc(sx, sy2, 2.2, 0, 6.2832); ctx.fill();
+  }
+  for (const e of galaxy.systems) {
+    const [x, y] = galXY(e), S = STARS[e.star], sz = S.size * 0.28 + 2;
+    if ((player.boons || {})[e.id]) { ctx.strokeStyle = `rgba(240,215,140,${0.35 + 0.15 * Math.sin(time * 0.003)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, sz * 3.2, 0, 6.2832); ctx.stroke(); }
+    glowDisk(x, y, 0, sz * 4, S.glow, 0.45 + 0.1 * Math.sin(time * 0.002 + e.id));
+    if (S.binary) { const a = time * 0.0012; for (const k of [0, Math.PI]) { ctx.fillStyle = k ? '#ffd9a8' : S.core; ctx.beginPath(); ctx.arc(x + Math.cos(a + k) * sz * 1.1, y + Math.sin(a + k) * sz * 0.6, sz * (k ? 0.7 : 0.85), 0, 6.2832); ctx.fill(); } if (!e.sys && rankLv() < 2) { ctx.fillStyle = 'rgba(220,226,240,.6)'; ctx.font = '10px serif'; ctx.fillText('封', x, y - sz * 3); } }
+    else { ctx.fillStyle = S.core; ctx.beginPath(); ctx.arc(x, y, sz, 0, 6.2832); ctx.fill(); }
+    const sy = e.sys;
+    if (sy) {
+      const mir = sy.planets.filter(p => p.fate && p.fate.life).length, ev = sy.planets.some(needsCare);
+      if (ev) { const pu = 0.5 + 0.5 * Math.sin(time * 0.006); ctx.strokeStyle = `rgba(255,170,90,${0.4 + 0.5 * pu})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, sz + 12 + pu * 3, 0, 6.2832); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(232,217,168,.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, sz + 7, 0, 6.2832); ctx.stroke();
+      for (let k = 0; k < sy.planets.length; k++) { const a = time * 0.0006 * (1 + k * 0.4) + k * 2.1, pl = sy.planets[k];
+        ctx.fillStyle = pl.fate && pl.fate.life ? 'rgb(140,230,190)' : 'rgb(200,205,225)'; ctx.beginPath(); ctx.arc(x + Math.cos(a) * (sz + 7), y + Math.sin(a) * (sz + 7), 1.8, 0, 6.2832); ctx.fill(); }
+      if (ev) { ctx.fillStyle = 'rgba(255,190,120,.98)'; ctx.font = '13px serif'; ctx.fillText('⚠', x + sz + 14, y - sz - 6); }
+      ctx.fillStyle = 'rgba(240,236,220,.95)'; ctx.font = '12.5px serif'; ctx.fillText((mir ? '✦'.repeat(mir) + ' ' : '') + e.name, x, y + sz + 20);
+    } else { ctx.fillStyle = 'rgba(220,222,235,.55)'; ctx.font = '12px serif'; ctx.fillText(e.name, x, y + sz + 17); }
+    if (selSys === e) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, sz + 13, 0, 6.2832); ctx.stroke(); }
+  }
+}
+// 今、手当てが必要か（出来事が起きている・命が弱っている・判定前に気配が崩れている）
+function needsCare(p) {
+  if (p.state !== 'running') return false;
+  if (p.events.length) return true;
+  if (p.fate && p.fate.life) return p.health < 0.6;
+  return goodCount(p).g <= 2;
+}
+const powerFull = p => p.state === 'running' && p.power >= 5;
+function shortStatus(p) {
+  if (p.gas) return p.gm && p.gm.life ? '✦ 衛星に命' : p.gm && p.gm.life === false ? 'ガスの巨星' : 'ガスの巨星・衛星を見守る';
+  if (p.state === 'creating') return '時を待つ';
+  if (p.state === 'done') return p.cv && p.cv.q >= 0 ? '✧ 問いが届いている' : p.cv && p.cv.ship ? '✦ 船が旅立った' : p.prayers > 0 ? '✧ 祈りが届いている' : p.fate.life ? (p.fate.civ ? `✦ 文明・${CIV_ST[Math.max(0, civStage(p))].n}` : '✦ 奇跡') : FATES[p.fate.kind].name;
+  if (p.events.length) return '⚠ ' + p.events[0].name.replace(/が(始まった|続いている)$/, '');
+  if (p.fate && p.fate.life) return p.health < 0.6 ? '⚠ 命が弱っている' : '✦ 命が育つ';
+  if (goodCount(p).g <= 2) return '⚠ 気配が崩れている';
+  return `${Math.min(46, Math.floor(p.t / TOTAL * 46))}億年`;
+}
+function drawSystem(time) {
+  const S = sys.S, B = sightBand(sys);
+  if (B.lv >= 3) {   // はっきり見える：くっきりした帯と縁
+    ctx.beginPath(); ctx.arc(CX, CY, (B.c + B.hw) * RS, 0, 6.2832); ctx.arc(CX, CY, Math.max(0.01, B.c - B.hw) * RS, 0, 6.2832, true);
+    ctx.fillStyle = 'rgba(120,220,160,.2)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(140,235,180,.45)'; ctx.lineWidth = 1;
+    for (const e2 of [B.c - B.hw, B.c + B.hw]) { ctx.beginPath(); ctx.arc(CX, CY, Math.max(0.01, e2) * RS, 0, 6.2832); ctx.stroke(); }
+  } else {           // まだ目が慣れていない：ぼんやりにじんだ帯
+    const n = 22, peak = [0.13, 0.17, 0.2][B.lv];
+    for (let k = 0; k < n; k++) {
+      const f = (k + 0.5) / n * 2 - 1, r0 = B.c + f * B.hw * 1.25; if (r0 <= 0.01) continue;
+      ctx.strokeStyle = `rgba(120,220,160,${peak * Math.exp(-f * f * 2.2)})`; ctx.lineWidth = B.hw * 2.5 * RS / n + 1;
+      ctx.beginPath(); ctx.arc(CX, CY, r0 * RS, 0, 6.2832); ctx.stroke();
+    }
+  }
+  if (placing && B.lv >= 4 && placing.rock.clarity >= thComp()) {   // 原石ごとの帯：組成がわかっていれば、その原石にとっての帯が金色の点線で見える
+    const sh = rockShift(placing.rock, S);
+    ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(240,215,140,.7)'; ctx.lineWidth = 1.2;
+    for (const e2 of [S.hz + sh - S.half, S.hz + sh + S.half]) if (e2 > 0.02) { ctx.beginPath(); ctx.arc(CX, CY, e2 * RS, 0, 6.2832); ctx.stroke(); }
+    ctx.setLineDash([]);
+  }
+  glowDisk(CX, CY, 0, S.size * 5, S.glow, 0.35);
+  if (S.binary) {   // 2つの太陽が回り合う
+    const a = time * 0.0008, d = Math.max(9, RS * 0.05);
+    for (const [k, sz, c] of [[0, 1, S.core], [Math.PI, 0.78, '#ffd9a8']]) { const x = CX + Math.cos(a + k) * d * (k ? 1.25 : 0.9), y = CY + Math.sin(a + k) * d * 0.55 * (k ? 1.25 : 0.9); glowDisk(x, y, 0, S.size * 1.8 * sz, S.mid, 0.9); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, S.size * 0.8 * sz, 0, 6.2832); ctx.fill(); }
+  } else {
+    glowDisk(CX, CY, 0, S.size * 1.8, S.mid, 0.9);
+    ctx.fillStyle = S.core; ctx.beginPath(); ctx.arc(CX, CY, S.size * 0.8, 0, 6.2832); ctx.fill();
+  }
+  ctx.textAlign = 'center';
+  // 星どうしのつながり：近すぎる軌道はオレンジ、ガスの巨星が守る範囲は金色の輪
+  for (const p of sys.planets) {
+    if (p.gas) { ctx.strokeStyle = 'rgba(216,192,138,.22)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(CX, CY, p.r * RS, 0, 6.2832); ctx.stroke(); }
+    for (const q of sys.planets) if (q !== p && q.r > p.r && q.r - p.r < CLOSE) {
+      const pu = 0.5 + 0.5 * Math.sin(time * 0.005);
+      ctx.strokeStyle = `rgba(255,170,100,${0.25 + 0.25 * pu})`; ctx.lineWidth = (q.r - p.r) * RS;
+      ctx.beginPath(); ctx.arc(CX, CY, (p.r + q.r) / 2 * RS, 0, 6.2832); ctx.stroke();
+    }
+    if (p.fate && p.fate.life && !p.gas) for (const q of sys.planets) if (q !== p && !q.fate && !q.gas) {
+      const [x1, y1] = planetXY(p), [x2, y2] = planetXY(q), k = (time * 0.0004) % 1;
+      ctx.setLineDash([2, 7]); ctx.strokeStyle = 'rgba(150,230,190,.35)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+      glowDisk(x1 + (x2 - x1) * k, y1 + (y2 - y1) * k, 0, 6, '160,240,200', 0.7);
+    }
+  }
+  for (const p of sys.planets) {
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(CX, CY, p.r * RS, 0, 6.2832); ctx.stroke();
+    const [x, y] = planetXY(p), pr = SIZES[p.rock.size].px;
+    let c = p.rock.rockCol.map(v => v | 0).join(',');
+    if (p.gas) c = '214,176,130';
+    else if (p.fate && p.fate.life) c = '90,160,190';
+    else if (p.state !== 'done') c = '150,160,190';
+    if (p.fate && p.fate.life) glowDisk(x, y, pr * 0.5, pr * 3, '140,230,180', 0.5);
+    const g = ctx.createRadialGradient(x - pr * 0.4, y - pr * 0.4, pr * 0.1, x, y, pr);
+    g.addColorStop(0, `rgb(${c.split(',').map(v => Math.min(255, +v + 70)).join(',')})`); g.addColorStop(1, `rgb(${c})`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, pr, 0, 6.2832); ctx.fill();
+    if (p.ring) { ctx.strokeStyle = 'rgba(226,214,190,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, y, pr * 1.9, pr * 0.5, -0.32, 0, 6.2832); ctx.stroke(); }
+    if (p.gas) {   // 氷の衛星
+      const ma = time * 0.0015 + p.r * 10, mx = x + Math.cos(ma) * (pr + 7), my = y + Math.sin(ma) * (pr + 7) * 0.6, life = p.gm && p.gm.life;
+      if (life) glowDisk(mx, my, 0, 8, '140,230,200', 0.6);
+      ctx.fillStyle = life ? '#bff0e0' : '#cfd8e6'; ctx.beginPath(); ctx.arc(mx, my, 2.2, 0, 6.2832); ctx.fill();
+    }
+    if (p.state === 'creating') { ctx.strokeStyle = `rgba(230,215,160,${0.5 + 0.4 * Math.sin(time * 0.004)})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, pr + 5, 0, 6.2832); ctx.stroke(); }
+    if (p.state === 'running') { // 進み具合
+      ctx.strokeStyle = 'rgba(232,217,168,.85)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, pr + 5, -Math.PI / 2, -Math.PI / 2 + 6.2832 * clamp(p.t / TOTAL)); ctx.stroke();
+    }
+    if (downHit === p) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, pr + 10, 0, 6.2832); ctx.stroke(); }
+    if (needsCare(p)) { const pu = 0.5 + 0.5 * Math.sin(time * 0.006); ctx.strokeStyle = `rgba(255,170,90,${0.5 + 0.5 * pu})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, pr + 9 + pu * 3, 0, 6.2832); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(236,234,244,.9)'; ctx.font = '12.5px serif';
+    ctx.fillText(p.name + (powerFull(p) ? ' ◆' : ''), x, y + pr + 18);
+    const st = shortStatus(p);
+    ctx.font = '11.5px serif'; ctx.fillStyle = st.startsWith('⚠') ? 'rgba(255,190,120,.95)' : st.startsWith('✦') ? 'rgba(170,235,200,.9)' : 'rgba(210,212,228,.7)';
+    ctx.fillText(st, x, y + pr + 33);
+  }
+  if (searching) {
+    ctx.font = '11.5px serif';
+    for (const sg of sys.signals) {
+      if (!sigVisible(sg)) continue;
+      const x = CX + Math.cos(sg.ang) * sg.rr * RS, y = CY + Math.sin(sg.ang) * sg.rr * RS, b = rockBasics(sg.seed);
+      const tw = 0.55 + 0.45 * Math.sin(time * 0.004 + sg.ph), gold = dev('reson') >= 3 && b.pot > 0.6;
+      if (sg.sn) glowDisk(x, y, 0, 22, '255,150,210', 0.4 * tw + 0.2);
+      glowDisk(x, y, 0, 14, gold ? '255,215,120' : '180,220,255', 0.35 * tw + 0.15 * (1 - b.faint));
+      ctx.strokeStyle = gold ? `rgba(255,215,120,${0.8 * tw})` : `rgba(190,225,255,${0.6 * tw})`; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, y, 9 + 3 * tw, 0, 6.2832); ctx.stroke();
+      ctx.fillStyle = '#eef6ff'; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 6.2832); ctx.fill();
+      if (dev('spectro') >= 1) { ctx.fillStyle = 'rgba(230,236,250,.8)'; ctx.fillText(`${COMPS[b.main].name}・${SIZES[b.size].name}`, x, y + 22); }
+    }
+  }
+  if (placing && placing.rr != null) {
+    const rr = placing.rr, ok = rr >= 0.14 && rr <= 1;
+    ctx.setLineDash([4, 5]); ctx.strokeStyle = ok ? 'rgba(240,225,170,.75)' : 'rgba(255,120,120,.5)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(CX, CY, Math.min(1.1, rr) * RS, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]);
+    if (ok) {
+      const B2 = sightBand(sys), seen = clamp(0.53 + (B2.c - rr) / sys.S.half * 0.15);   // 今の目で見積もった温度
+      let tw = B2.lv >= 3 ? `ここの温度：${word('temp', tempAt(rr))}` : `ここの温度：${['たぶん', 'たぶん', 'おそらく'][B2.lv]}${word('temp', seen)}`;
+      if (B2.lv >= 4 && placing.rock.clarity >= thComp()) tw = `この原石なら：${word('temp', clamp(tempAt(rr) + rockShift(placing.rock, sys.S) / sys.S.half * 0.15))}`;
+      ctx.fillStyle = 'rgba(240,230,190,.95)'; ctx.font = '13px serif'; ctx.fillText(tw, CX, CY - rr * RS - 10);
+      const near = sys.planets.filter(q => Math.abs(q.r - rr) < CLOSE), gasIn = placing.rock.size === 'g' && sys.planets.some(q => !q.gas && q.r < rr);
+      const sh = placing.rock.size !== 'g' && sys.planets.find(q => q.gas && q.r > rr);
+      const msg = near.length ? `⚠ ${near[0].name}と近すぎて、引っぱり合う` : gasIn ? '◎ 内側の星を、隕石から守れる' : sh ? `◎ ${sh.name}に、隕石から守られる` : '';
+      if (msg) { ctx.font = '12.5px serif'; ctx.fillStyle = near.length ? 'rgba(255,190,130,.95)' : 'rgba(225,205,150,.95)'; ctx.fillText(msg, CX, CY - rr * RS - 28); }
+    }
+  }
+}
+function drawRockAt(r, x, y, Rs) {
+  const ox = CX, oy = CY; CX = x; CY = y;
+  fillRock(r); drawBody(Rs);
+  const fog = 1 - r.clarity;
+  if (fog > 0.01) { const g = ctx.createRadialGradient(x, y, Rs * 0.1, x, y, Rs * 1.2); g.addColorStop(0, `rgba(215,218,230,${0.65 * fog})`); g.addColorStop(1, 'rgba(170,175,190,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, Rs * 1.2, 0, 6.2832); ctx.fill(); }
+  CX = ox; CY = oy;
+}
+function labSlots() {
+  const Rs = R * scale;
+  if (labAnim > 0) return [];
+  if (labSel.length === 2) { const d = Math.min(Rs * 1.3, W * 0.25), rad = Math.min(Rs * 0.8, (W / 2 - d - 14) / 1.25), y = CY - Rs * 0.2; return [{ r: labSel[0], x: CX - d, y, rad }, { r: labSel[1], x: CX + d, y, rad }]; }
+  if (labSel.length === 1) return [{ r: labSel[0], x: CX, y: CY, rad: Rs }];
+  return [];
+}
+function drawLab(time) {
+  const Rs = R * scale;
+  // 実験台の光
+  glowDisk(CX, CY + Rs * 1.3, 0, Rs * 3, '150,200,255', 0.12);
+  ctx.strokeStyle = 'rgba(150,225,255,.25)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(CX, CY + Rs * 1.35, Rs * 2.6, Rs * 0.35, 0, 0, 6.2832); ctx.stroke();
+  if (labAnim > 0) {
+    const t = 1 - labAnim / 1.6, [a, b] = labSel.length === 2 ? labSel : [null, null];
+    if (t < 0.6 && a && b) {
+      const k = t / 0.6, ang = k * 9, d = Rs * 1.5 * (1 - k);
+      drawRockAt(a, CX + Math.cos(ang) * d, CY + Math.sin(ang) * d * 0.4, Rs * 0.8 * (1 - 0.3 * k));
+      drawRockAt(b, CX - Math.cos(ang) * d, CY - Math.sin(ang) * d * 0.4, Rs * 0.8 * (1 - 0.3 * k));
+    } else {
+      const k = (t - 0.6) / 0.4;
+      glowDisk(CX, CY, 0, Rs * 3, '255,245,220', 0.8 * (1 - k));
+      if (labResult) drawRockAt(labResult, CX, CY, Rs * (0.5 + 0.5 * k));
+    }
+    return;
+  }
+  const sl = labSlots();
+  if (sl.length) {
+    for (const s2 of sl) {
+      drawRockAt(s2.r, s2.x, s2.y, s2.rad);
+      const ox = CX, oy = CY, oc = curRock; CX = s2.x; CY = s2.y;
+      if (s2.r === curRock || sl.length === 1) { curRock = s2.r; drawScanner(s2.rad, time, true); }
+      else drawScannerIdle(s2.rad, s2.r);
+      CX = ox; CY = oy; curRock = oc;
+    }
+    if (sl.length === 2) { ctx.fillStyle = 'rgba(232,217,168,.8)'; ctx.font = '18px serif'; ctx.textAlign = 'center'; ctx.fillText('＋', CX, CY + 6); }
+  }
+  else if (labResult && vault.includes(labResult)) drawRockAt(labResult, CX, CY, Rs);
+  else { ctx.fillStyle = 'rgba(220,226,240,.45)'; ctx.font = '12px serif'; ctx.textAlign = 'center'; ctx.fillText('保管庫から原石を選ぶ', CX, CY); }
+}
+function drawScannerIdle(Rs, r) {
+  const ring = Rs * 1.18;
+  ctx.strokeStyle = 'rgba(150,225,255,.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(CX, CY, ring, 0, 6.2832); ctx.stroke();
+  ctx.fillStyle = 'rgba(150,225,255,.7)'; ctx.font = '12px serif'; ctx.textAlign = 'center';
+  ctx.fillText(r.clarity >= 1 ? '鑑定完了' : `透け ${Math.round(r.clarity * 100)}%`, CX, CY + ring + 22);
+}
+function drawScanner(Rs, time, compact) {
+  const ring = Rs * 1.18, cyan = '150,225,255', gold = '240,215,140';
+  // 観測装置の枠：ゆっくり回る目盛り
+  ctx.strokeStyle = `rgba(${cyan},.25)`; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(CX, CY, ring, 0, 6.2832); ctx.stroke();
+  const rotA = time * 0.00015;
+  for (let i = 0; i < 72; i++) {
+    const a = rotA + i * 6.2832 / 72, l = i % 6 === 0 ? 9 : 4;
+    ctx.strokeStyle = `rgba(${cyan},${i % 6 === 0 ? 0.55 : 0.25})`;
+    ctx.beginPath(); ctx.moveTo(CX + Math.cos(a) * ring, CY + Math.sin(a) * ring); ctx.lineTo(CX + Math.cos(a) * (ring + l), CY + Math.sin(a) * (ring + l)); ctx.stroke();
+  }
+  // 研磨ゲージ
+  ctx.strokeStyle = `rgba(${gold},.9)`; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(CX, CY, Math.max(1, ring - 6), -Math.PI / 2, -Math.PI / 2 + 6.2832 * apStroke); ctx.stroke();
+  const stat = apScan > 0 ? 'スキャン中' : curRock.clarity >= 1 ? '鑑定完了' : `研磨 ${Math.round(apStroke * 100)}%`;
+  if (compact) {
+    ctx.font = '12px serif'; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(${cyan},.85)`;
+    ctx.fillText(`透け ${Math.round(curRock.clarity * 100)}%`, CX, CY + ring + 22); ctx.fillStyle = `rgba(${gold},.85)`; ctx.fillText(stat, CX, CY + ring + 38);
+  } else {
+    ctx.fillStyle = `rgba(${cyan},.8)`; ctx.font = '12px serif'; ctx.textAlign = 'left';
+    ctx.fillText(`観測装置　透け具合 ${Math.round(curRock.clarity * 100)}%`, CX - ring, CY + ring + 24);
+    ctx.textAlign = 'right'; ctx.fillStyle = `rgba(${gold},.85)`; ctx.fillText(stat, CX + ring, CY + ring + 24);
+  }
+  ctx.textAlign = 'center';
+  // 撫でた跡のきらめき
+  const now = performance.now();
+  for (let i = 1; i < trail.length; i++) {
+    const a = trail[i - 1], b = trail[i], age = (now - b.t) / 600;
+    if (age > 1) continue;
+    ctx.strokeStyle = `rgba(255,248,225,${0.55 * (1 - age)})`; ctx.lineWidth = 6 * (1 - age) + 1;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  // 研磨パッド
+  if (pad) {
+    const g = ctx.createRadialGradient(pad.x, pad.y, 2, pad.x, pad.y, 24);
+    g.addColorStop(0, 'rgba(255,250,235,.55)'); g.addColorStop(0.7, 'rgba(230,220,200,.25)'); g.addColorStop(1, 'rgba(230,220,200,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(pad.x, pad.y, 24, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,245,220,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(pad.x, pad.y, 18, time * 0.01, time * 0.01 + 4.5); ctx.stroke();
+  }
+  // スキャン光線
+  if (apScan > 0) {
+    const t = 1 - apScan, y = CY - Rs * 1.1 + t * Rs * 2.2;
+    const g = ctx.createLinearGradient(0, y - 18, 0, y + 18);
+    g.addColorStop(0, `rgba(${cyan},0)`); g.addColorStop(0.5, `rgba(${cyan},.55)`); g.addColorStop(1, `rgba(${cyan},0)`);
+    ctx.save(); ctx.beginPath(); ctx.arc(CX, CY, Rs * 1.12, 0, 6.2832); ctx.clip();
+    ctx.fillStyle = g; ctx.fillRect(CX - Rs * 1.2, y - 18, Rs * 2.4, 36);
+    ctx.strokeStyle = `rgba(${cyan},.95)`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(CX - Rs * 1.2, y); ctx.lineTo(CX + Rs * 1.2, y); ctx.stroke();
+    ctx.restore();
+  }
+}
+function drawRing(p, front) {
+  if (!p.ring) return;
+  p.ringS = Math.min(1, (p.ringS || 0) + 0.01);
+  const Rs = bodyR(), k = p.ringS;
+  ctx.save(); ctx.translate(CX, CY); ctx.rotate(-0.32);
+  for (const [r0, a, w] of [[1.45, 0.35, 5], [1.62, 0.5, 9], [1.85, 0.3, 6], [2.0, 0.18, 3]]) {
+    ctx.strokeStyle = `rgba(226,214,190,${a * k * (front ? 1 : 0.7)})`; ctx.lineWidth = w * Rs / 120;
+    ctx.beginPath(); ctx.ellipse(0, 0, Rs * r0 * (0.6 + 0.4 * k), Rs * r0 * 0.24 * (0.6 + 0.4 * k), 0, front ? 0 : Math.PI, front ? Math.PI : 6.2832); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawMoon(p, front) {
+  if (p.moonS < 0.01) return;
+  const a = p.moonA, s = Math.sin(a);
+  if ((s > 0) !== front) return;
+  const Rs = bodyR(), mx = CX + Math.cos(a) * Rs * 1.42, my = CY + s * Rs * 0.32 - Rs * 0.08, mr = Rs * 0.16 * p.moonS * (0.85 + 0.15 * s);
+  const g = ctx.createRadialGradient(mx - mr * 0.4, my - mr * 0.4, mr * 0.1, mx, my, mr);
+  g.addColorStop(0, '#e9e6e0'); g.addColorStop(1, '#6d6a66');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 6.2832); ctx.fill();
+}
+function draw(time) {
+  easeLayout();
+  ctx.fillStyle = '#05060d'; ctx.fillRect(0, 0, W, H);
+  for (const s of stars) { ctx.fillStyle = `rgba(220,226,255,${0.35 + 0.35 * Math.sin(time * 0.001 * s.s + s.p)})`; ctx.fillRect(s.x * W, s.y * H, s.r, s.r); }
+  if (view === 'galaxy' && galaxy) drawGalaxy(time);
+  if (view === 'system' && sys) drawSystem(time);
+  if (view === 'appraise' && curRock) {
+    const Rs = bodyR(), rc = curRock.rockCol.map(v => Math.min(255, v + 40) | 0).join(',');
+    glowDisk(CX, CY, Rs * 0.8, Rs * 1.45, rc, 0.45 * smooth(0.2, 0.9, curRock.clarity));
+    fillRock(curRock); drawBody(Rs);
+    const fog = 1 - curRock.clarity;
+    if (fog > 0.01) {
+      const g = ctx.createRadialGradient(CX - Rs * 0.3, CY - Rs * 0.3, Rs * 0.1, CX, CY, Rs * 1.25);
+      g.addColorStop(0, `rgba(225,228,238,${0.78 * fog})`); g.addColorStop(0.8, `rgba(170,175,190,${0.7 * fog})`); g.addColorStop(1, 'rgba(170,175,190,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(CX, CY, Rs * 1.25, 0, 6.2832); ctx.fill();
+    }
+    drawScanner(Rs, time);
+  }
+  if (view === 'lab') drawLab(time);
+  if (view === 'ground' && G) drawGround(time);
+  if (view === 'planet' && cur) {
+    const p = cur, Rs = bodyR(), e = p.env;
+    if (lastFill !== p || frameN % 3 === 0 || p.glow.some(v => v > 0)) { fillPlanet(p); lastFill = p; }
+    const L = p.vis || { sky: 0 };
+    const thick = p.gas ? 0 : smooth(0.7, 0.95, e.air);
+    const c = p.gas ? '230,200,160' : thick > 0 ? '200,165,115' : e.temp > 0.75 ? '230,160,120' : L.sky > 0 ? '120,185,255' : '150,175,230';
+    glowDisk(CX, CY, Rs * 0.95, Rs * 1.24, c, Math.min(0.6, 0.32 * (p.gas ? 0.6 : 0.25 + e.air * 1.1 + L.sky * 0.3)));
+    drawMoon(p, false); drawRing(p, false);
+    drawBody(Rs);
+    if (thick > 0.01) {
+      const g = ctx.createRadialGradient(CX - Rs * 0.3, CY - Rs * 0.3, Rs * 0.1, CX, CY, Rs * 1.05);
+      g.addColorStop(0, `rgba(210,180,130,${0.6 * thick})`); g.addColorStop(1, `rgba(120,95,65,${0.8 * thick})`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(CX, CY, Rs * 1.04, 0, 6.2832); ctx.fill();
+    }
+    // オーロラ（磁場）
+    const au = (p.gas ? 0 : smooth(0.45, 1, p.mag) * 0.25) + auroraT * 0.15;
+    if (au > 0.01) { glowDisk(CX, CY - Rs * 0.98, 0, Rs * 0.35, '120,255,200', au); glowDisk(CX, CY + Rs * 0.98, 0, Rs * 0.3, '120,255,200', au * 0.7); }
+    if (L.fauna > 0) for (const v of p.fauna) {
+      if (PZ[v.i] < 0.25) continue;
+      ctx.fillStyle = `rgba(255,250,215,${L.fauna * (0.5 + 0.5 * Math.sin(time * 0.004 + v.ph))})`;
+      ctx.fillRect(CX + PX[v.i] * Rs - 1, CY - PY[v.i] * Rs - 1, 2, 2);
+    }
+    if (L.civ > 0 && p.cities) {   // 夜側に、街の灯りがともる
+      const nShow = Math.ceil(p.cities.length * Math.min(1, L.civ * 1.05));   // 段階が上がるほど、灯りの数も増える
+      for (let ci = 0; ci < nShow; ci++) { const c = p.cities[ci];
+        const i = c.i; if (PZ[i] < 0.12) continue;
+        const night = smooth(0.5, 0.05, PX[i] * LV[0] + PY[i] * LV[1] + PZ[i] * LV[2]);   // 0=昼 1=夜
+        const x = CX + PX[i] * Rs, y = CY - PY[i] * Rs, fl = 0.85 + 0.15 * Math.sin(time * 0.003 + c.ph);
+        // 昼は街並みがうっすら、夜は灯りが強く光る
+        const day = L.civ * c.b * 0.55 * (1 - night), lit = L.civ * c.b * night * fl;
+        if (day > 0.03) { ctx.fillStyle = `rgba(235,225,200,${day})`; ctx.fillRect(x - 0.9, y - 0.9, 1.8, 1.8); }
+        if (lit > 0.03) {
+          if (c.b > 0.7) glowDisk(x, y, 0, 8, '255,200,110', lit * 0.55);
+          ctx.fillStyle = `rgba(255,222,150,${lit})`; ctx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4);
+        }
+      }
+    }
+    if (p.prayers > 0 && p.lifeSeed >= 0 && PZ[p.lifeSeed] > 0.15) {   // 祈りの印：命が生まれた場所に、光の輪が描かれる
+      const sx = CX + PX[p.lifeSeed] * Rs, sy2 = CY - PY[p.lifeSeed] * Rs, rr = Rs * 0.11 * (0.6 + 0.4 * PZ[p.lifeSeed]), pu = 0.6 + 0.4 * Math.sin(time * 0.004);
+      glowDisk(sx, sy2, 0, rr * 2.2, '255,225,150', 0.35 * pu);
+      for (let k = 0; k < 12; k++) { const a = k / 12 * 6.2832 + time * 0.0003; ctx.fillStyle = `rgba(255,236,180,${0.9 * pu})`; ctx.beginPath(); ctx.arc(sx + Math.cos(a) * rr, sy2 + Math.sin(a) * rr * PZ[p.lifeSeed], 1.6, 0, 6.2832); ctx.fill(); }
+    }
+    drawRing(p, true); drawMoon(p, true);
+    if (flashT > 0) glowDisk(CX, CY, 0, Rs * 1.8, '255,220,180', flashT * 0.6);
+  }
+  for (const c of comets) {
+    const t = Math.min(1, c.t / c.d), x = c.x0 + (c.x1 - c.x0) * t, y = c.y0 + (c.y1 - c.y0) * t, tx = x - (c.x1 - c.x0) * 0.18, ty = y - (c.y1 - c.y0) * 0.18;
+    const g = ctx.createLinearGradient(tx, ty, x, y);
+    g.addColorStop(0, c.rock ? 'rgba(255,170,110,0)' : 'rgba(180,220,255,0)'); g.addColorStop(1, c.rock ? 'rgba(255,210,170,.95)' : 'rgba(225,242,255,.95)');
+    ctx.strokeStyle = g; ctx.lineWidth = c.rock ? 4 : 2.5; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
+    ctx.fillStyle = c.rock ? '#c9a58a' : '#f2f8ff'; ctx.beginPath(); ctx.arc(x, y, c.rock ? 4 : 2.6, 0, 6.2832); ctx.fill();
+  }
+  for (const p of particles) { ctx.globalAlpha = Math.max(0, 1 - p.t / p.life); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s); }
+  ctx.globalAlpha = 1;
+}
+
+// ---------- ループ ----------
+let prev = performance.now(), frameN = 0, saveT = 0, uiT = 0;
+function loop(now) {
+  const dt = Math.min(0.1, (now - prev) / 1000); prev = now; frameN++;
+  scale += (scaleTarget - scale) * Math.min(1, dt * 2.4);
+  auroraT = Math.max(0, auroraT - dt); flashT = Math.max(0, flashT - dt); if (labAnim > 0) labAnim = Math.max(0, labAnim - dt); apScan = Math.max(0, apScan - dt / 0.8);
+  for (const sy of allSystems()) tickSystem(sy, dt / 3600 * speed);
+  player.apPower = Math.min(1, player.apPower + dt / 3600 * speed * apRegen());
+  galaxyTick(dt / 3600 * speed);
+  if (searching && view === 'system' && frameN % 30 === 0) updateSearchText();
+  for (const sy of allSystems()) for (const p of sy.planets) {
+    if (!(view === 'system' && ptrs.size > 0)) p.ang += dt * 0.12 / Math.pow(Math.max(0.15, p.r), 1.5);
+    if (p.state === 'running') simulate(p, dt / 3600 * speed); else tickPrayer(p, dt / 3600 * speed);
+    if (replay && replay.p === p) tickReplay(p, now);
+    else for (const k of ['temp', 'water', 'air']) { const b = p.env[k]; p.env[k] += (p.envT[k] - p.env[k]) * Math.min(1, dt * 1.5); if (k === 'water' && Math.abs(b - p.env[k]) > 1e-4) p.sea = seaLevel(p); }
+    for (let i = 0; i < NV; i++) if (p.glow[i] > 0) p.glow[i] = Math.max(0, p.glow[i] - dt * 0.5);
+    if (replay && replay.p === p) p.moonA += dt * 0.45;
+    else if (p.moon) { p.moonS = Math.min(1, p.moonS + dt * 0.8); p.moonA += dt * 0.45; }
+  }
+  if (view === 'appraise' || view === 'planet' || view === 'lab') {
+    if (now - lastTouch > 1500) rotate(dt * (view === 'planet' && cur && cur.state === 'running' ? 0.12 + Math.min(1.2, speed / 900) : 0.12), 0);
+    if (frameN % 60 === 0) orthonormalize();
+  }
+  uiT += dt; if (uiT > 0.5) { uiT = 0; if (view === 'planet' && cur && cur.state !== 'done') { updatePanel(); setInfo(cur); } if (view === 'system') renderTrayLite(); if (view === 'galaxy' && selSys) $('giStatus').innerHTML = sysStatus(selSys.sys); if (view === 'lab') { $('labAp').querySelector('i').style.width = (player.apPower * 100) + '%'; $('labApPct').textContent = Math.round(player.apPower * 100) + '%'; } }
+  saveT += dt; if (saveT > 3) { saveT = 0; save(); }
+  for (let i = comets.length - 1; i >= 0; i--) { const c = comets[i]; c.t += dt; if (c.t >= c.d) { c.done(); comets.splice(i, 1); } }
+  for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t > p.life) particles.splice(i, 1); }
+  rubLevel = Math.max(0, rubLevel - dt * 3);
+  if (rubGain && AC) { rubGain.gain.setTargetAtTime(mode === 'rub' ? rubLevel * 0.04 : 0, AC.currentTime, 0.08); rubFilter.frequency.setTargetAtTime(500 + rubLevel * 600, AC.currentTime, 0.1); }
+  try { draw(now); } catch (err) { console.error(err); }   // 描画で何かあっても、時の流れは止めない
+  requestAnimationFrame(loop);
+}
+function renderTrayLite() {
+  const done = sys.planets.length >= 3 && sys.planets.every(p => p.state === 'done');
+  $('btnNewSys').style.display = done ? 'block' : 'none';
+}
+
+// ---------- 記録 ----------
+let recTab = 'log';
+$('recTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; recTab = b.dataset.rt; renderRecords(); });
+function ballCSS(look) {
+  const land = look.green ? lerp3(look.land, GREEN, 0.55).map(v => v | 0) : look.land, sea = look.sea;
+  return `background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 40%),radial-gradient(circle at 62% 58%,rgb(${land.join(',')}) 0 22%,transparent 24%),radial-gradient(circle at 30% 65%,rgb(${land.join(',')}) 0 15%,transparent 17%),radial-gradient(circle at 50% 50%,rgb(${sea.join(',')}),rgb(${sea.map(v => v * 0.45 | 0).join(',')}));box-shadow:0 0 12px rgba(120,190,255,.35)${look.civ ? ',inset -6px -4px 10px rgba(255,200,110,.35)' : ''}`;
+}
+function renderRecords() {
+  document.querySelectorAll('#recTabs button').forEach(b => b.classList.toggle('on', b.dataset.rt === recTab));
+  const ul = $('records').querySelector('ul'), zk = $('zukan'), sum = $('records').querySelector('.sum');
+  ul.style.display = recTab === 'log' ? '' : 'none'; zk.style.display = recTab === 'log' ? 'none' : '';
+  if (recTab === 'zukan') {
+    const got = player.traits || [], mir = records.filter(r => r.life);
+    sum.textContent = `見つけた特徴 ${got.length}/${TRAITS.length}　奇跡の星 ${mir.length}`;
+    zk.innerHTML = `<div class="trg">${TRAITS.map(t => got.includes(t.id) ? `<div class="tr got">${'★'.repeat(t.r)} ${t.name}<small>${t.hint}</small></div>` : `<div class="tr" style="opacity:.55">？？？<small>${t.hint}……</small></div>`).join('')}</div>` +
+      (mir.length ? mir.slice().reverse().map(r => { const rr = rarity(r.traits); return `<div class="zp"><div class="ball" style="${r.look ? ballCSS(r.look) : 'background:radial-gradient(circle at 35% 35%,#8fc6e8,#1c4a7a)'}">${r.look && r.look.moon ? '<i></i>' : ''}</div><div><div>${rr ? '<span style="color:#e8d9a8">' + '★'.repeat(rr) + '</span> ' : ''}${esc(r.name)}<span style="opacity:.65;font-size:12.5px">　${esc(r.type)}</span></div><div style="opacity:.6;font-size:12px">${esc(r.star)}</div><div class="chips">${(r.traits || []).map(id => { const t = TRAITS.find(x => x.id === id); return t ? `<span>${t.name}</span>` : ''; }).join('')}</div></div></div>`; }).join('')
+        : '<div style="text-align:center;opacity:.6;font-size:13px">まだ奇跡の星はない</div>');
+    return;
+  }
+  if (recTab === 'quest') {
+    questFill();
+    const qs = (player.quests || []).map(id => QUESTS.find(q => q.id === id)).filter(Boolean);
+    sum.textContent = `果たした依頼 ${player.questDone || 0}`;
+    zk.innerHTML = records.some(r => !r.gas)
+      ? qs.map(q => `<div class="qc">${q.t}<small>報酬：星のかけら ${q.rw}</small></div>`).join('') + '<div style="text-align:center;opacity:.55;font-size:12px;margin-top:10px;line-height:1.8">依頼を果たすと、次の依頼が届く</div>'
+      : '<div style="text-align:center;opacity:.6;font-size:13px;line-height:1.8">最初の星の行く末が決まると、<br>上位の神から依頼が届くようになる</div>';
+    return;
+  }
+  const miracles = records.filter(r => r.life).length, rl = rankLv(), nx = RANKS[rl + 1];
+  $('records').querySelector('.sum').innerHTML = `<div style="font-size:16px;letter-spacing:.2em;color:#e8d9a8;margin-bottom:4px">${RANKS[rl].name}</div>` +
+    `<div style="font-size:12px;opacity:.75;margin-bottom:10px">${nx ? `次の位「${nx.name}」まで、あと${nx.at - rankXP()}の経験（星を育てる・依頼を果たす）` : 'これ以上の位はない'}</div>` +
+    `${records.length}個の星　うち奇跡 ${miracles}`;
+  $('records').querySelector('ul').innerHTML = records.length
+    ? records.slice().reverse().map(r => `<li class="${r.life ? 'miracle' : ''}"><div class="row"><span class="n">${r.life ? '✦ ' : ''}${esc(r.name)}</span><span class="t">${esc(r.type)}</span></div><div class="r">${esc(r.star)}${r.why ? '　' + esc(r.why) : ''}</div></li>`).join('')
+    : '<li style="text-align:center;opacity:.6">まだ記録はない</li>';
+}
+$('btnRec').addEventListener('click', () => { renderRecords(); $('records').style.display = 'block'; });
+$('btnRecClose').addEventListener('click', () => { $('records').style.display = 'none'; navSync(); });
+
+// ---------- はじまり ----------
+setSpeed(speed);
+const resumed = load(); checkRank();
+if (player.tut === undefined) player.tut = resumed || records.length ? -1 : 0;   // はじめて遊ぶ人にだけ、案内を出す
+setTimeout(() => { $('l1').style.opacity = 1; }, 400);
+setTimeout(() => { $('l2').style.opacity = 1; }, resumed ? 1400 : 2600);
+setTimeout(() => { $('tap').style.opacity = .6; }, resumed ? 2400 : 4600);
+let started = false;
+$('intro').addEventListener('click', () => {
+  if (started) return; started = true;
+  initAudio();
+  $('intro').style.opacity = 0;
+  setTimeout(() => { $('intro').style.display = 'none'; }, 1400);
+  openGalaxy();
+  setTimeout(showWelcome, 900);
+});
+updateBadge();
+if (location.hash === "#debug") window.__kiseki = { sn: h => galaxyTick(h), snAt: i => { const e = galaxy.systems[i]; player.sn = { phase: 'warn', left: 6, x: e.x + 0.12, y: e.y }; }, snSet: n => { player.sn = { phase: 'idle', next: n, x: 0, y: 0, left: 0 }; }, gset: a => { G.a0 = a; G.t0 = performance.now(); }, fx: src => (new Function('p', 'tickPrayer', 'showCard', 'G', 'openGround', src))(cur, tickPrayer, showCard, G, openGround), mk: (size, w, cl) => { const r = makeRock(vault.length, (Math.random() * 1e9) | 0, { size, w }); r.clarity = cl === undefined ? 1 : cl; vault.push(r); if (view === 'system') renderTray(); }, live: () => sys.planets.map(p => [p.name, p.r, p.gas, p.fate && p.fate.life, stabOf(p)]), away: h => { live = false; for (const sy of allSystems()) for (const p of sy.planets) { simulate(p, h); tickPrayer(p, h); } live = true; awayHours = h; showWelcome(); }, ap: () => [apStroke, apScan, curRock && curRock.clarity, player.apPower, CX, CY, R, view], vault: () => vault.length, shards: () => player.shards, sigs: () => sys.signals.filter(sigVisible).map(sg => [CX + Math.cos(sg.ang) * sg.rr * RS, CY + Math.sin(sg.ang) * sg.rr * RS]), give: n => { player.shards += n; savePlayer(); }, rocks: () => sys.rocks.map(r => ({ l: r.label, pot: r.pot, known: r.known })), gpos: i => galXY(galaxy.systems[i]), nsys: () => allSystems().length, state: () => ({ view, n: records.length, speed, planets: sys ? sys.planets.map(p => ({ n: p.name, r: p.r, state: p.state, t: p.t, env: vals(p), fate: p.fate, health: p.health, ev: p.events.map(e => e.id), log: p.log.map(l => l.s) })) : null }), skip: h => { if (cur) simulate(cur, h); }, pos: i => planetXY(sys.planets[i]) };
+requestAnimationFrame(loop);
+})();
+</script>
+<script>
+// オフラインでも開けるように（ホーム画面のアプリとして動かすため）
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
