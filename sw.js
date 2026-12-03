@@ -1,6 +1,7 @@
 // 奇跡の惑星：オフラインでも開けるようにするための仕組み（サービスワーカー）
-// 中身を更新したら、VERSION の数字を上げる。そうしないと古い版が残り続ける。
-const VERSION = 'kiseki-v2';
+// 版の番号は index.html の CHANGELOG で決める（登録するときに sw.js?v=番号 で渡される）。
+// 番号が変わると、このファイルが新しいものとして入れ替わり、古い控えが消える。
+const VERSION = 'kiseki-v' + (new URL(location).searchParams.get('v') || '0');
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

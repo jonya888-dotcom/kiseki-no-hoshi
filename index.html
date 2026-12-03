@@ -196,6 +196,8 @@
   .mpHelp p{margin:6px 0 2px;font-size:13px;opacity:.85}
   .mpHelp details{border-top:1px solid rgba(255,255,255,.07);padding:8px 0}.mpHelp details:first-child{border-top:0}
   .mpHelp summary{cursor:pointer;font-size:14px}
+  .mpVerNo{font-size:17px;letter-spacing:.12em;color:#f4e6bc}
+  #mpVerLog p{display:grid;grid-template-columns:auto 1fr;gap:10px}#mpVerLog b{font-weight:400;color:#f4e6bc;opacity:.8}
   #mpImportTxt{width:100%;box-sizing:border-box;background:rgba(0,0,0,.3);color:inherit;border:1px solid rgba(255,255,255,.15);border-radius:10px;font-size:16px;padding:8px}
   #records{position:fixed;inset:0;z-index:8;background:rgba(5,6,13,.95);display:none;overflow:auto;
     padding:calc(48px + env(safe-area-inset-top)) 20px 32px;box-sizing:border-box}
@@ -436,6 +438,14 @@
     <div id="mpImportBox" style="display:none;margin-top:10px"><textarea id="mpImportTxt" rows="4" placeholder="コピーしたデータを貼りつける"></textarea><button id="mpImport" class="sm" style="width:100%;margin-top:6px">取り込む（今のデータは上書きされる）</button></div>
     <div id="mpDataMsg" style="font-size:12px;opacity:.8;margin-top:6px"></div>
   </div>
+  <h4>この星の版</h4>
+  <div class="mpCard mpHelp" id="mpVer">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="mpVerNo" id="mpVerNo"></span><span style="opacity:.6;font-size:12px" id="mpVerDate"></span></div>
+    <div style="font-size:12px;opacity:.65;margin-top:2px" id="mpVerHow"></div>
+    <details style="margin-top:8px"><summary>更新のあゆみ</summary><div id="mpVerLog"></div></details>
+    <button id="mpVerCheck" class="sm" style="width:100%;margin-top:10px">新しい版をさがす</button>
+    <div id="mpVerMsg" style="font-size:12px;opacity:.8;margin-top:6px"></div>
+  </div>
 </div>
 
 <div id="intro" class="overlay">
@@ -444,6 +454,17 @@
   <div class="tap" id="tap">タップしてはじめる</div>
 </div>
 
+<script>
+// ---------- 版と更新のあゆみ ----------
+// 更新して公開するときは、いちばん上に1行足すだけでいい。
+// v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
+const CHANGELOG = [
+  { v: 3, d: '2026-12-04', s: 'マイページで、いま開いている版と更新のあゆみが見られるようになった' },
+  { v: 2, d: '2026-12-04', s: '下のメニューの下のすき間を詰めた（iPhone）' },
+  { v: 1, d: '2026-12-04', s: 'ホーム画面に置けるアプリとして公開した' },
+];
+const APP_VERSION = CHANGELOG[0].v;
+</script>
 <script>
 (() => {
 'use strict';
@@ -921,6 +942,7 @@ function renderMyPage() {
   const sl = sightLv();
   $('mpSight').innerHTML = `<div style="display:flex;justify-content:space-between"><span>星読み Lv${sl}</span><span style="opacity:.7">${SIGHT_NAME[sl]}</span></div><div style="font-size:12.5px;opacity:.7">${sightNext() || '命の帯を、原石ごとに見極められる'}</div>` +
     `<div style="display:flex;justify-content:space-between;margin-top:8px"><span>鑑定の力</span><span style="opacity:.7">${Math.round(player.apPower * 100)}%　（1時間に${Math.round(apRegen() * 100)}%戻る）</span></div>`;
+  renderVersion(); $('mpVerMsg').textContent = '';
   $('mpDevSum').textContent = `望遠鏡Lv${dev('scope')}・保管庫Lv${dev('storage')}・研磨Lv${dev('grinder')}`;
   document.querySelectorAll('[data-sp]').forEach(b => b.classList.toggle('on', +b.dataset.sp === speed));
   document.querySelectorAll('[data-snd]').forEach(b => b.classList.toggle('on', (b.dataset.snd === '1') === soundOn));
@@ -929,6 +951,30 @@ function renderMyPage() {
     ? '<p style="margin-top:0">Safariでこのゲームのページを開き、下の共有ボタン（□に↑）→「ホーム画面に追加」を選ぶと、ホーム画面のアイコンからすぐ開ける。</p><p style="opacity:.6">Claudeアプリの中で開いている場合は、右上のメニューから「Safariで開く」を選んでから追加しよう。</p>'
     : '<p style="margin-top:0">Chromeでこのゲームのページを開き、右上の「︙」→「ホーム画面に追加」を選ぶと、ホーム画面のアイコンからすぐ開ける。</p><p style="opacity:.6">Claudeアプリの中で開いている場合は、メニューから「ブラウザで開く」を選んでから追加しよう。</p>';
 }
+function renderVersion() {
+  const fmtD = d => { const [y, m, dd] = d.split('-'); return `${y}年${+m}月${+dd}日`; };
+  $('mpVerNo').textContent = `第${APP_VERSION}版`;
+  $('mpVerDate').textContent = fmtD(CHANGELOG[0].d);
+  const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  $('mpVerHow').textContent = home ? 'ホーム画面のアイコンから開いている' : 'ブラウザで開いている';
+  $('mpVerLog').innerHTML = CHANGELOG.map(c => `<p><b>第${c.v}版</b><span>${esc(c.s)}<br><span style="opacity:.55;font-size:11.5px">${fmtD(c.d)}</span></span></p>`).join('');
+}
+$('mpVerCheck').addEventListener('click', async () => {
+  const msg = $('mpVerMsg'); msg.textContent = 'さがしている…';
+  try {
+    // 手元に残った控えを通さず、公開している最新のページを取りにいく
+    const html = await (await fetch('./', { cache: 'reload' })).text();
+    const m = html.match(/const CHANGELOG = \[\s*\{ v: (\d+)/), v = m ? +m[1] : 0;
+    if (v > APP_VERSION) {
+      msg.innerHTML = `第${v}版が届いている。<button id="mpVerGo" class="sm" style="width:100%;margin-top:6px">読み込み直して、第${v}版にする</button>`;
+      $('mpVerGo').addEventListener('click', async () => {
+        const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+        if (reg) await reg.update().catch(() => {});
+        location.reload();
+      });
+    } else msg.textContent = v ? 'いま開いているのが、いちばん新しい版。' : '新しい版を確かめられなかった。少しして、もう一度ためそう。';
+  } catch (e) { msg.textContent = 'つながっていないので、確かめられなかった。'; }
+});
 $('mpDev').addEventListener('click', () => { closeOverlays(); renderDevices(); hideSheets(); $('devices').style.display = 'block'; navSync('me'); });
 document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { setSpeed(+b.dataset.sp); renderMyPage(); }));
 document.querySelectorAll('[data-snd]').forEach(b => b.addEventListener('click', () => { const on = b.dataset.snd === '1'; if (on !== soundOn) $('btnSnd').click(); renderMyPage(); }));
@@ -2823,7 +2869,7 @@ requestAnimationFrame(loop);
 <script>
 // オフラインでも開けるように（ホーム画面のアプリとして動かすため）
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=' + APP_VERSION).catch(() => {}));
 }
 </script>
 </body>
