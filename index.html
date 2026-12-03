@@ -17,7 +17,7 @@
   html,body{margin:0;height:100%;background:#05060d;overflow:hidden;color:#e8e6f0;
     font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
     -webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
-  canvas{display:block;width:100vw;height:100vh;touch-action:none}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none}   /* 実際の大きさは resize() で、使える範囲（innerWidth×innerHeight）にぴったり合わせる */
   #hud{position:fixed;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 14px 0;
     display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;font-size:13px;letter-spacing:.08em}
   #info{opacity:.88;line-height:1.7;flex:1;min-width:0}
@@ -101,8 +101,10 @@
   #peek{letter-spacing:.08em!important;font-size:13px!important;padding:8px 20px!important;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
   #peek.act{border-color:rgba(232,217,168,.75);color:#f3e6bd;animation:peekPulse 2.4s ease-in-out infinite}
   @keyframes peekPulse{0%,100%{box-shadow:0 0 0 rgba(232,217,168,0)}50%{box-shadow:0 0 16px rgba(232,217,168,.45)}}
-  .grip{display:block;width:100%;height:18px;margin:-8px 0 4px;background:none;border:none;padding:0;min-height:0;cursor:pointer}
-  .grip::before{content:'';display:block;width:42px;height:4px;border-radius:2px;background:rgba(255,255,255,.28);margin:7px auto 0}
+  /* パネルの上のつまみ：タップか、下へスワイプで閉じる。指でつかみやすいよう、当たる範囲は広め */
+  .grip{display:block;width:100%;height:30px;margin:-14px 0 0;background:none;border:none;padding:0;min-height:0;cursor:grab;touch-action:none}
+  .grip::before{content:'';display:block;width:42px;height:4px;border-radius:2px;background:rgba(255,255,255,.28);margin:13px auto 0}
+  .sheet.dragging{transition:none!important}
   #planetsRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   #planetsRow button{flex:1 1 0;min-width:0;padding:7px 4px;font-size:12.5px;border-radius:10px;letter-spacing:.03em;line-height:1.4}
   .rock{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 6px;text-align:center;font-size:12.5px;line-height:1.55}
@@ -460,7 +462,7 @@
   <button class="mpRow" id="mpDev"><span>装置</span><small id="mpDevSum"></small><b>›</b></button>
   <h4>設定</h4>
   <div class="mpCard">
-    <div class="mpSet"><span>時の速さ</span><div class="seg"><button data-sp="1">×1</button><button data-sp="1000">×1000</button></div></div>
+    <div class="mpSet"><span>時の速さ</span><div class="seg"><button data-sp="1">×1</button><button data-sp="10">×10</button><button data-sp="100">×100</button><button data-sp="1000">×1000</button></div></div>
     <div class="mpSet"><span>音</span><div class="seg"><button data-snd="1">あり</button><button data-snd="0">なし</button></div></div>
     <div class="mpSet"><span>全画面で遊ぶ</span><button id="mpFull" class="sm">全画面にする</button></div>
   </div>
@@ -503,6 +505,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 12, d: '2026-12-04', s: 'iPhone で絵が縦にのびて位置がずれていたのを直した（鑑定の文字がパネルに重なっていた）。パネルの上のつまみを下へスワイプして閉じられるようにした。時の速さを ×1・×10・×100・×1000 から選べるようにした。鑑定の力が早く戻るようにした（1時間に30%）' },
   { v: 11, d: '2026-12-04', s: '上のステータスバーを透かさないようにして、iPhone の下のすき間をなくした。鑑定の原石とパネルを小さくして、進み具合が見えるようにした。ほかの画面の文字の折り返しや重なりも整えた' },
   { v: 10, d: '2026-12-04', s: 'マイページの「版と更新」で、更新をチェックして最新にできるようにした。新しい版があれば、マイページのいちばん上にも出る' },
   { v: 9, d: '2026-12-04', s: '新しい版を公開したら、アプリに戻ったときに自動で新しくなるようにした' },
@@ -521,19 +524,28 @@ const APP_VERSION = CHANGELOG[0].v;
 // iOS 26〜27 のホーム画面アプリでは、画面の下の60ポイントほどをページに使わせてくれないことがある
 // （WebKit の不具合 https://bugs.webkit.org/show_bug.cgi?id=301994 ）。
 // そのときはホームの横線がもうページの外にあるので、横線ぶんの余白をとらずにメニューを下に寄せる。
-// 調べてわかったこと：削られる高さは、上のステータスバーの高さと同じ（iPhone 16 Pro なら 62）。
-// ステータスバーを透かしているとき（上の余白 safe-area-inset-top が 0 より大きい）にだけ起きる。
+// 調べてわかったこと（2026-12-04、iPhone 16 Pro の実機）：
+// ホーム画面アプリでも、iOS は下に「Safari のツールバーがある」つもりで高さを残す。
+// 100vh（ツールバーがないときの高さ）より、実際に使える高さ innerHeight が 60 ほど小さくなる。
 function safeTop() {
   let pr = document.getElementById('safeProbe');
   if (!pr) { pr = document.createElement('div'); pr.id = 'safeProbe'; pr.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; document.documentElement.appendChild(pr); }
   return pr.getBoundingClientRect().height;
 }
+function fullVH() {
+  let pr = document.getElementById('vhProbe');
+  if (!pr) { pr = document.createElement('div'); pr.id = 'vhProbe'; pr.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:100vh;visibility:hidden;pointer-events:none'; document.documentElement.appendChild(pr); }
+  return pr.getBoundingClientRect().height;
+}
 function viewportCut() {
   const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const full = matchMedia('(orientation: portrait)').matches ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  return home ? Math.max(0, Math.round(full - innerHeight)) : 0;
+  if (!home) return 0;
+  // 100vh との差（ツールバーのつもりの分）と、画面の高さとの差（ステータスバーを透かしているとき）の、大きいほう
+  const byVH = fullVH() - innerHeight, byScreen = safeTop() > 0 ? full - innerHeight : 0;
+  return Math.max(0, Math.round(Math.max(byVH, byScreen)));
 }
-function viewportCutIsBug() { const c = viewportCut(), st = safeTop(); return c > 20 && st > 0 && c >= st - 4; }
+function viewportCutIsBug() { return viewportCut() > 20; }
 function applyViewportCut() {
   const bug = viewportCutIsBug();
   document.documentElement.classList.toggle('vpcut', bug);
@@ -557,6 +569,8 @@ function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = innerWidth; H = innerHeight;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  // 100vh のままだと、iPhone のホーム画面アプリでは使える高さより大きくなり、絵が縦にのびて位置がずれる
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   layout();
 }
@@ -911,7 +925,9 @@ let view = 'intro';
 let skipSave = false;
 let galaxy = null, sys = null, cur = null, selSys = null, curRock = null, placing = null, tab = 'env';
 let rot = [1, 0, 0, 0, 1, 0, 0, 0, 1], scale = 0, scaleTarget = 1, lastTouch = -9999;
+const SPEEDS = [1, 10, 100, 1000];   // 時の速さ
 let speed = store.get('kiseki-speed', 1), live = true;
+if (!SPEEDS.includes(speed)) speed = 1;
 const particles = [], comets = [];
 addEventListener('resize', resize); resize();
 
@@ -1110,7 +1126,7 @@ function renderVersion() {
   const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   $('mpVerHow').textContent = home ? 'ホーム画面のアイコンから開いている' : 'ブラウザで開いている';
   const cut = viewportCut(), st = Math.round(safeTop());
-  $('mpVerScr').textContent = `画面の高さ ${Math.max(screen.width, screen.height)}／使える高さ ${innerHeight}／上の余白 ${st}` + (viewportCutIsBug() ? `（下の${cut}が端末に隠されている）` : '');
+  $('mpVerScr').textContent = `画面の高さ ${Math.max(screen.width, screen.height)}／100vh ${Math.round(fullVH())}／使える高さ ${innerHeight}／上の余白 ${st}` + (viewportCutIsBug() ? `（下の${cut}が端末に隠されている）` : '');
   $('mpVerLog').innerHTML = CHANGELOG.map(c => `<p><b>第${c.v}版</b><span>${esc(c.s)}<br><span style="opacity:.55;font-size:11.5px">${fmtD(c.d)}</span></span></p>`).join('');
 }
 // ---------- 新しい版をすぐ届ける ----------
@@ -1194,7 +1210,7 @@ const TUT = [
   { t: '緑にぼんやり光る帯が、命の生まれやすい距離。<br>帯の中をタップして、星を置こう<small>恒星に近いほど熱く、遠いほど冷たい</small>', done: () => sys && sys.planets.length > 0 },
   { t: '星が生まれた。<br>星をタップして、近くで見てみよう', done: () => view === 'planet' },
   { t: '「星を動かす」「環境を変える」の御業で、星を整えられる。<br>準備ができたら「時を流す」', el: () => $('btnStart'), done: () => cur && cur.state !== 'creating' },
-  { t: '時が流れはじめた。<br>ふつうは2〜3日かけて、ゆっくり育つ<small>気配が崩れたら、御業で手当てしよう。急ぐときは右上の「×1」で早送り。下のタブから、どこへでも行ける</small>', ok: true, done: () => false },
+  { t: '時が流れはじめた。<br>ふつうは2〜3日かけて、ゆっくり育つ<small>気配が崩れたら、御業で手当てしよう。急ぐときは右上の「×1」を押すたびに早くなる（×10・×100・×1000）。下のタブから、どこへでも行ける</small>', ok: true, done: () => false },
 ];
 let tutEl = null;
 function tutTick() {
@@ -1370,7 +1386,7 @@ const RANKS = [
 const rankXP = () => sightXP() + (player.questDone || 0);
 const rankLv = () => { const x = rankXP(); let l = 0; RANKS.forEach((r, i) => { if (x >= r.at) l = i; }); return l; };
 const rankName = () => RANKS[rankLv()].name;
-const apRegen = () => 0.06 * (rankLv() >= 3 ? 1.5 : 1);
+const apRegen = () => 0.3 * (rankLv() >= 3 ? 1.5 : 1);   // 鑑定の力は1時間に30%戻る（3時間20分で満タン）。前は6%だった
 let rankShown = -1;
 function checkRank() {
   const lv = rankLv();
@@ -1886,7 +1902,28 @@ function setInfo(p) {
 }
 $('peek').addEventListener('click', () => setMin(false));
 // どのメニューにも、上のつまみを付ける。タップで閉じて、画面いっぱいに眺められる
-document.querySelectorAll('.sheet').forEach(sh => { if (sh.id === 'welcome') return; const g = document.createElement('button'); g.className = 'grip'; g.setAttribute('aria-label', 'メニューを閉じる'); g.addEventListener('click', () => setMin(true)); sh.prepend(g); });
+document.querySelectorAll('.sheet').forEach(sh => {
+  if (sh.id === 'welcome') return;
+  const g = document.createElement('button'); g.className = 'grip'; g.setAttribute('aria-label', 'メニューを閉じる');
+  // つまみを下へスワイプすると、指についてきて、離すと閉じる（少しだけなら元に戻る）
+  let drag = null, moved = false;
+  g.addEventListener('pointerdown', e => { drag = { y: e.clientY, t: performance.now(), dy: 0 }; moved = false; g.setPointerCapture(e.pointerId); sh.classList.add('dragging'); });
+  g.addEventListener('pointermove', e => {
+    if (!drag) return;
+    drag.dy = Math.max(0, e.clientY - drag.y); if (drag.dy > 6) moved = true;
+    sh.style.transform = `translateX(-50%) translateY(${drag.dy}px)`;
+  });
+  const end = e => {
+    if (!drag) return;
+    const d = drag; drag = null; sh.classList.remove('dragging');
+    const v = d.dy / Math.max(1, performance.now() - d.t);   // 指の速さ（px/ms）
+    if (moved && (d.dy > 70 || (d.dy > 24 && v > 0.45))) { sh.style.transform = ''; setMin(true); }
+    else sh.style.transform = '';
+  };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  g.addEventListener('click', () => { if (!moved) setMin(true); moved = false; });
+  sh.prepend(g);
+});
 setInterval(() => { if (minimized) updatePeek(); }, 1000);
 $('btnBack').addEventListener('click', () => { save(); if (view === 'system') openGalaxy(); else if (view === 'ground') openPlanet(cur); else showSystem(); });
 function setTab(t) {
@@ -2317,8 +2354,9 @@ function checkQuests(p) {
 }
 
 // ---------- 時の速さ ----------
-function setSpeed(s) { speed = s; store.set('kiseki-speed', s); $('btnSpeed').textContent = s === 1 ? '×1' : '×1000'; $('btnSpeed').classList.toggle('on', s !== 1); if (view === 'planet') updatePanel(); }
-$('btnSpeed').addEventListener('click', () => setSpeed(speed === 1 ? 1000 : 1));
+function setSpeed(s) { speed = s; store.set('kiseki-speed', s); $('btnSpeed').textContent = '×' + s; $('btnSpeed').classList.toggle('on', s !== 1); if (view === 'planet') updatePanel(); }
+// 右上のボタンは、押すたびに ×1 → ×10 → ×100 → ×1000 → ×1 と変わる
+$('btnSpeed').addEventListener('click', () => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]));
 
 // ---------- 恒星選び ----------
 function openStarSelect() {
