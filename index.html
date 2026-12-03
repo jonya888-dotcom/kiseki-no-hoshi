@@ -215,6 +215,7 @@
   .mpHelp p{margin:6px 0 2px;font-size:13px;opacity:.85}
   .mpHelp details{border-top:1px solid rgba(255,255,255,.07);padding:8px 0}.mpHelp details:first-child{border-top:0}
   .mpHelp summary{cursor:pointer;font-size:14px}
+  #mpUpdTop{width:100%;margin:0 auto 14px;border-radius:14px;padding:10px 14px;font-size:13.5px;background:#221f17;border:1px solid rgba(244,214,140,.6);color:#f4e6bc;box-shadow:0 0 18px rgba(244,214,140,.2)}
   .mpVerNo{font-size:17px;letter-spacing:.12em;color:#f4e6bc}
   #mpVerLog p{display:grid;grid-template-columns:auto 1fr;gap:10px}#mpVerLog b{font-weight:400;color:#f4e6bc;opacity:.8}
   #mpImportTxt{width:100%;box-sizing:border-box;background:rgba(0,0,0,.3);color:inherit;border:1px solid rgba(255,255,255,.15);border-radius:10px;font-size:16px;padding:8px}
@@ -433,6 +434,7 @@
 </div>
 
 <div id="mypage">
+  <button id="mpUpdTop" style="display:none"></button>
   <div class="mpHead">
     <div class="mpCrest"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" class="o"/><circle cx="32" cy="32" r="21" class="i"/><path d="M32 12v8M32 44v8M12 32h8M44 32h8" class="r"/><circle cx="32" cy="32" r="6" class="c"/></svg></div>
     <div><div class="mpRank" id="mpRank"></div><div class="mpSub" id="mpRankSub"></div></div>
@@ -465,13 +467,13 @@
     <div id="mpImportBox" style="display:none;margin-top:10px"><textarea id="mpImportTxt" rows="4" placeholder="コピーしたデータを貼りつける"></textarea><button id="mpImport" class="sm" style="width:100%;margin-top:6px">取り込む（今のデータは上書きされる）</button></div>
     <div id="mpDataMsg" style="font-size:12px;opacity:.8;margin-top:6px"></div>
   </div>
-  <h4>この星の版</h4>
+  <h4 id="mpVerHead">版と更新</h4>
   <div class="mpCard mpHelp" id="mpVer">
     <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="mpVerNo" id="mpVerNo"></span><span style="opacity:.6;font-size:12px" id="mpVerDate"></span></div>
     <div style="font-size:12px;opacity:.65;margin-top:2px" id="mpVerHow"></div>
     <div style="font-size:11.5px;opacity:.5;margin-top:2px" id="mpVerScr"></div>
     <details style="margin-top:8px"><summary>更新のあゆみ</summary><div id="mpVerLog"></div></details>
-    <button id="mpVerCheck" class="sm" style="width:100%;margin-top:10px">新しい版をさがす</button>
+    <button id="mpVerCheck" class="sm" style="width:100%;margin-top:10px">更新をチェックする</button>
     <div id="mpVerMsg" style="font-size:12px;opacity:.8;margin-top:6px"></div>
   </div>
 </div>
@@ -487,6 +489,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 10, d: '2026-12-04', s: 'マイページの「版と更新」で、更新をチェックして最新にできるようにした。新しい版があれば、マイページのいちばん上にも出る' },
   { v: 9, d: '2026-12-04', s: '新しい版を公開したら、アプリに戻ったときに自動で新しくなるようにした' },
   { v: 8, d: '2026-12-04', s: '銀河と星系に、好きな名前をつけられるようになった。鑑定・星・地上の画面では下のメニューを隠し、パネルが出ても星や原石が隠れないようにした' },
   { v: 7, d: '2026-12-04', s: '下のメニューを、画面のいちばん下にくっつけた' },
@@ -1062,7 +1065,7 @@ function renderMyPage() {
   const sl = sightLv();
   $('mpSight').innerHTML = `<div style="display:flex;justify-content:space-between"><span>星読み Lv${sl}</span><span style="opacity:.7">${SIGHT_NAME[sl]}</span></div><div style="font-size:12.5px;opacity:.7">${sightNext() || '命の帯を、原石ごとに見極められる'}</div>` +
     `<div style="display:flex;justify-content:space-between;margin-top:8px"><span>鑑定の力</span><span style="opacity:.7">${Math.round(player.apPower * 100)}%　（1時間に${Math.round(apRegen() * 100)}%戻る）</span></div>`;
-  renderVersion(); $('mpVerMsg').textContent = '';
+  renderVersion(); $('mpVerMsg').textContent = ''; $('mpUpdTop').style.display = 'none'; verCheck(true);   // 開いたら、そっと更新を確かめる
   $('mpDevSum').textContent = `望遠鏡Lv${dev('scope')}・保管庫Lv${dev('storage')}・研磨Lv${dev('grinder')}`;
   document.querySelectorAll('[data-sp]').forEach(b => b.classList.toggle('on', +b.dataset.sp === speed));
   document.querySelectorAll('[data-snd]').forEach(b => b.classList.toggle('on', (b.dataset.snd === '1') === soundOn));
@@ -1109,16 +1112,21 @@ async function checkUpdate(auto) {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(true); });
 setInterval(() => { if (!document.hidden) checkUpdate(false); }, 60000);
 $('updBar').addEventListener('click', applyUpdate);
-$('mpVerCheck').addEventListener('click', async () => {
-  const msg = $('mpVerMsg'); msg.textContent = 'さがしている…';
+// マイページの「版と更新」：更新をチェックする・最新にする
+async function verCheck(silent) {
+  const msg = $('mpVerMsg'); if (!silent) msg.textContent = '確かめている…';
   try {
     const v = await remoteVersion();
     if (v > APP_VERSION) {
-      msg.innerHTML = `第${v}版が届いている。<button id="mpVerGo" class="sm" style="width:100%;margin-top:6px">読み込み直して、第${v}版にする</button>`;
+      msg.innerHTML = `<span style="color:#f4e6bc">✦ 第${v}版が届いている</span><button id="mpVerGo" class="sm primary" style="width:100%;margin-top:6px">最新にする（第${v}版）</button>`;
       $('mpVerGo').addEventListener('click', applyUpdate);
-    } else msg.textContent = v ? 'いま開いているのが、いちばん新しい版。' : '新しい版を確かめられなかった。少しして、もう一度ためそう。';
-  } catch (e) { msg.textContent = 'つながっていないので、確かめられなかった。'; }
-});
+      $('mpUpdTop').textContent = `✦ 第${v}版が届いている　タップで最新にする`; $('mpUpdTop').style.display = 'block';
+    } else if (v) { if (!silent) msg.textContent = 'いま開いているのが、いちばん新しい版。（たった今 確かめた）'; }
+    else if (!silent) msg.textContent = '新しい版を確かめられなかった。少しして、もう一度ためそう。';
+  } catch (e) { if (!silent) msg.textContent = 'つながっていないので、確かめられなかった。'; }
+}
+$('mpVerCheck').addEventListener('click', () => verCheck(false));
+$('mpUpdTop').addEventListener('click', applyUpdate);
 $('mpDev').addEventListener('click', () => { closeOverlays(); renderDevices(); hideSheets(); $('devices').style.display = 'block'; navSync('me'); });
 document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { setSpeed(+b.dataset.sp); renderMyPage(); }));
 document.querySelectorAll('[data-snd]').forEach(b => b.addEventListener('click', () => { const on = b.dataset.snd === '1'; if (on !== soundOn) $('btnSnd').click(); renderMyPage(); }));
