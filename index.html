@@ -23,7 +23,7 @@
   #info{opacity:.88;line-height:1.7;flex:1;min-width:0}
   #info b{font-weight:400;font-size:16px;letter-spacing:.15em}
   /* 銀河・星系の名前はタップで変えられる */
-  #info .rn{pointer-events:auto;cursor:pointer}
+  #info .rn,#info [data-tip]{pointer-events:auto;cursor:pointer}
   #info .nw{white-space:nowrap}
   .rnIco{font-size:12px;opacity:.45;margin-left:6px;letter-spacing:0}
   #giRename{border:0;background:none;min-height:0;padding:0 4px;font-size:13px;opacity:.5;color:inherit}
@@ -195,6 +195,22 @@
   #msg{pointer-events:none;z-index:5;opacity:0;transition:opacity 1s;justify-content:flex-start;padding-top:calc(110px + env(safe-area-inset-top))}
   #msg h1{font-weight:400;font-size:22px;letter-spacing:.25em;margin:0 0 8px;text-wrap:balance;padding:0 14px;text-shadow:0 0 18px rgba(160,200,255,.5)}
   #msg div{font-size:14.5px;opacity:.85;letter-spacing:.1em;line-height:1.8}
+  /* タップ（またはマウスを重ねる）と出る、くわしい説明の吹き出し */
+  #tip{position:fixed;z-index:30;max-width:min(80vw,300px);background:rgba(16,18,38,.97);border:1px solid rgba(232,217,168,.45);border-radius:12px;
+    padding:8px 12px;font-size:12.5px;line-height:1.7;letter-spacing:.03em;display:none;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5);text-align:left}
+  [data-tip]{cursor:help}
+  .tp{border-bottom:1px dotted rgba(255,255,255,.35)}
+  .ii{display:inline-block;width:15px;height:15px;line-height:15px;border-radius:50%;border:1px solid rgba(255,255,255,.35);font-size:10px;text-align:center;opacity:.65;margin-left:6px;font-style:normal;vertical-align:1px;letter-spacing:0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:inline-block;font-size:12px;padding:3px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);letter-spacing:.03em;white-space:nowrap}
+  .chip.warn{border-color:rgba(255,170,110,.6);color:#ffcfa6}
+  .chip.good{border-color:rgba(170,230,185,.5);color:#c8f0d2}
+  .chip.gold{border-color:rgba(240,215,140,.6);color:#f2dfa8}
+  details.more{margin-top:6px}
+  details.more>summary{font-size:12px;opacity:.6;cursor:pointer;list-style:none;letter-spacing:.1em}
+  details.more>summary::-webkit-details-marker{display:none}
+  details.more>summary::before{content:'＋ '}
+  details.more[open]>summary::before{content:'－ '}
   #msg.toast{inset:auto;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:86vw;padding:9px 18px 8px;
     background:rgba(18,20,42,.95);border:1px solid rgba(232,217,168,.45);border-radius:14px;z-index:22;box-shadow:0 8px 24px rgba(0,0,0,.45)}
   #msg.toast h1{font-size:15px;letter-spacing:.12em;margin:0 0 1px;padding:0;text-shadow:none}
@@ -368,8 +384,8 @@
 </div>
 
 <div id="lab" class="sheet">
-  <h3><span>ラボ</span><span id="labShards"></span></h3>
-  <div id="labNote" style="font-size:12.5px;opacity:.8;line-height:1.7;margin-bottom:8px"></div>
+  <h3><span>ラボ<i class="ii" data-tip="台の上の原石は、撫でると鑑定できる。<br>2つ選ぶと混ぜられ、1つ選ぶと砕いて星のかけらにできる">?</i></span><span id="labShards"></span></h3>
+  <div id="labNote" style="display:none"></div>
   <div id="labRocks" class="labgrid"></div>
   <div id="labAp"><span>鑑定の力</span><span class="b"><i></i></span><span id="labApPct"></span></div>
   <div id="labInfo"></div>
@@ -378,8 +394,7 @@
 </div>
 
 <div id="devices" class="sheet">
-  <h3><span>装置</span><span id="shards"></span></h3>
-  <div style="font-size:12.5px;opacity:.75;line-height:1.7;margin-bottom:8px">星のかけらは、星の結果が出たとき・ラボで原石を砕いたとき・原石を回収したとき（たまに）に手に入る</div>
+  <h3><span>装置<i class="ii" data-tip="星のかけらは、星の結果が出たとき・ラボで原石を砕いたとき・原石を回収したとき（たまに）に手に入る">?</i></span><span id="shards"></span></h3>
   <div id="devList"></div>
   <button id="devClose" style="width:100%;margin-top:10px">閉じる</button>
 </div>
@@ -392,22 +407,21 @@
 
 <div id="placeBar" class="sheet">
   <h3><span id="plTitle"></span><span id="plSize"></span></h3>
-  <div id="plText" style="font-size:13.5px;line-height:1.75;margin-bottom:10px;min-height:48px"></div>
+  <div id="plText" style="font-size:13.5px;line-height:1.75;margin-bottom:10px;min-height:30px"></div>
   <div class="row2"><button id="plCancel">やめる</button><button id="plOk" class="primary" disabled>ここに置く</button></div>
 </div>
 
 <div id="galInfo" class="sheet">
   <h3><span id="giName"></span><button id="giRename" aria-label="名前を変える">✎</button><span id="giCls"></span></h3>
-  <div id="giStatus" style="font-size:14px;line-height:1.7;margin-bottom:8px"></div>
-  <dl id="giSpec" style="display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13px;margin:0 0 12px;opacity:.9"></dl>
+  <div id="giStatus" style="margin:2px 0 10px"></div>
+  <div id="giSpec" style="margin:0 0 12px"></div>
   <div class="row2"><button id="giClose">閉じる</button><button id="giGo" class="primary">この星系へ</button></div>
-  <div style="font-size:11px;opacity:.45;text-align:center;margin-top:7px;letter-spacing:.05em">星系をもう一度タップしても入れる</div>
 </div>
 
 <div id="starInfo" class="sheet">
   <h3><span id="siName"></span><span id="siCls"></span></h3>
-  <div id="siNote" style="font-size:13.5px;opacity:.8;line-height:1.7;margin-bottom:10px"></div>
-  <dl id="siSpec" style="display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:14px;margin:0 0 12px"></dl>
+  <div id="siNote" style="font-size:13.5px;opacity:.8;line-height:1.7;margin-bottom:8px"></div>
+  <div id="siSpec" style="margin:0 0 12px"></div>
   <button id="siClose" style="width:100%">閉じる</button>
 </div>
 
@@ -440,6 +454,7 @@
   <button id="rnReset">もとの名前にもどす</button>
 </div></div>
 <button id="updBar"></button>
+<div id="tip" role="tooltip"></div>
 <div id="msg" class="overlay"><h1></h1><div></div></div>
 
 <div id="card" class="sheet">
@@ -508,7 +523,7 @@
     <div class="mpSet"><span>全画面で遊ぶ</span><button id="mpFull" class="sm">全画面にする</button></div>
   </div>
   <h4>ホーム画面に置く</h4>
-  <div class="mpCard mpHelp" id="mpHome"></div>
+  <div class="mpCard mpHelp"><details><summary>アイコンから開けるようにする方法</summary><div id="mpHome"></div></details></div>
   <h4>遊び方</h4>
   <div class="mpCard mpHelp">
     <details><summary>星をつくる流れ</summary><p>銀河で星系を選ぶ → 「原石を探す」で回収 → 原石をなでて鑑定 → 命の帯（緑の帯）の中に置く → 御業で整えて「時を流す」 → 2〜3日で行く末が決まる</p></details>
@@ -517,9 +532,8 @@
     <details><summary>神の位と星読み</summary><p>星を育て、依頼を果たすと経験がたまる。位が上がると環や連星が使えるようになり、星読みが冴えると命の帯がはっきり見えてくる</p></details>
     <button id="mpTut" class="sm" style="margin-top:10px">はじめの案内をもう一度見る</button>
   </div>
-  <h4>データ</h4>
+  <h4>データ<i class="ii" data-tip="データはこの端末のブラウザにだけ保存されている。別の端末に移すときや、念のための控えに使える">?</i></h4>
   <div class="mpCard mpHelp">
-    <p style="margin-top:0">データはこの端末のブラウザにだけ保存されている。別の端末に移すときや、念のための控えに使える。</p>
     <div class="row2"><button id="mpExport" class="sm">データをコピー</button><button id="mpImportOpen" class="sm">データを取り込む</button></div>
     <div id="mpImportBox" style="display:none;margin-top:10px"><textarea id="mpImportTxt" rows="4" placeholder="コピーしたデータを貼りつける"></textarea><button id="mpImport" class="sm" style="width:100%;margin-top:6px">取り込む（今のデータは上書きされる）</button></div>
     <div id="mpDataMsg" style="font-size:12px;opacity:.8;margin-top:6px"></div>
@@ -527,9 +541,8 @@
   <h4 id="mpVerHead">版と更新</h4>
   <div class="mpCard mpHelp" id="mpVer">
     <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="mpVerNo" id="mpVerNo"></span><span style="opacity:.6;font-size:12px" id="mpVerDate"></span></div>
-    <div style="font-size:12px;opacity:.65;margin-top:2px" id="mpVerHow"></div>
-    <div style="font-size:11.5px;opacity:.5;margin-top:2px" id="mpVerScr"></div>
     <details style="margin-top:8px"><summary>更新のあゆみ</summary><div id="mpVerLog"></div></details>
+    <details style="margin-top:4px"><summary>この端末のこと</summary><div style="font-size:12px;opacity:.65;margin-top:2px" id="mpVerHow"></div><div style="font-size:11.5px;opacity:.5;margin-top:2px" id="mpVerScr"></div></details>
     <button id="mpVerCheck" class="sm" style="width:100%;margin-top:10px">更新をチェックする</button>
     <div id="mpVerMsg" style="font-size:12px;opacity:.8;margin-top:6px"></div>
   </div>
@@ -546,6 +559,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 16, d: '2026-12-05', s: '画面の文字を減らした。くわしい説明は、小さな札や「?」をタップ（パソコンではマウスを重ねる）すると出るようにした。銀河では、育てている星系だけ名前を出し、ほかは選んだときに出るようにした。星系の説明や装置、マイページのくわしいことは「くわしく」を開くと読めるようにした' },
   { v: 15, d: '2026-12-05', s: '育てた星に名前をつけられるようにした（星の画面の名前の ✎）。記録に、星の小さな姿が並ぶようにした。星系の画面から、待っている星の時をまとめて流せるようにした。銀河から、さっきの星系へひと押しで戻れるようにした。祈りや問いが届いた星が、金色に光るようにした。超新星の予告を読みやすくした。神の位や星読みが上がった知らせを、見のがさないようにした。ラボが空っぽになる・知らせの文字がパネルに重なる、などを直した' },
   { v: 14, d: '2026-12-05', s: 'アプリを裏に回して戻ったときも、離れていた時間ぶん星の時が進むようにした。おかえりなさいと受信箱を、星ごとにまとめた。星の結果が出た瞬間を、もっとはっきり見せるようにした。はじめの案内で拾う原石が巨大にならないようにし、巨大な原石を置く前に知らせるようにした。案内のカードが名前や信号を隠さないようにした。銀河で、育てている星系と手当てが必要な星系がわかるようにし、もう一度タップで入れるようにした。命のある星に小惑星をぶつけるときは確かめるようにした。早送りが速いときは、ボタンが光るようにした' },
   { v: 13, d: '2026-12-05', s: '原石を置く前に、場所を選んで見込みを確かめられるようにした（「やめる」で保管庫に戻せる）。御業のボタンに、気配がどう動くかの予告が出るようにした。気配のゲージに、ほどよい範囲の印をつけた。右上のボタンに名前をつけ、細かな見た目を整えた' },
@@ -855,7 +869,7 @@ function renderDevices() {
   $('devList').innerHTML = DEVICES.map(d => {
     const lv = dev(d.id), next = lv < d.max ? d.cost[lv + 1] : null;
     const btn = next == null ? '<button disabled>最大</button>' : `<button data-dev="${d.id}" ${player.shards < next ? 'disabled' : ''}>${lv === 0 ? '手に入れる' : '強化'}<br>かけら ${next}</button>`;
-    return `<div class="dev"><div><b>${d.name}</b><span class="lv">${lv ? 'Lv' + lv : '未入手'}</span></div>${btn}<div class="d">${d.desc[lv]}${next != null ? `<br><span style="opacity:.75">次：${d.desc[lv + 1]}</span>` : ''}</div></div>`;
+    return `<div class="dev"><div><b class="${next != null ? 'tp' : ''}" ${next != null ? tipAttr('強化すると：' + d.desc[lv + 1]) : ''}>${d.name}</b><span class="lv">${lv ? 'Lv' + lv : '未入手'}</span></div>${btn}<div class="d">${d.desc[lv]}</div></div>`;
   }).join('');
 }
 $('btnDev').addEventListener('click', () => { renderDevices(); hideSheets(); $('devices').style.display = 'block'; });
@@ -889,7 +903,7 @@ function openLab() {
   hideSheets(); setNav(false); $('lab').style.display = 'block'; showHint(''); showMsg('');
   $('btnBack').style.display = 'none';
   $('info').innerHTML = '<b>ラボ</b><br>原石を混ぜる・砕く';
-  $('labNote').innerHTML = '台の上の原石は、撫でると鑑定できる。中身を見ながら、混ぜるか砕こう';
+
   renderLab();
 }
 function renderLab() {
@@ -1419,7 +1433,7 @@ function openGalaxy() {
 }
 function renderGalaxyInfo() {
   const act = allSystems(), mir = act.reduce((a, sy) => a + sy.planets.filter(p => p.fate && p.fate.life).length, 0);
-  $('info').innerHTML = `<b class="rn" data-rn="gal">${esc(galaxy.name)}<span class="rnIco">✎</span></b><br><span class="nw">${rankName()}</span>・<span class="nw">育てている星系 ${act.length}</span>・<span class="nw">奇跡 ${mir}</span>`;
+  $('info').innerHTML = `<b class="rn" data-rn="gal">${esc(galaxy.name)}<span class="rnIco">✎</span></b><br><span class="tp" ${tipAttr(`${rankName()}<br>育てている星系 ${act.length}・奇跡の星 ${mir}`)}>${rankName()}${mir ? `　✦${mir}` : ''}</span>`;
 }
 function renderSystemInfo() {
   $('info').innerHTML = `<b class="rn" data-rn="sys">${esc(sys.home.name)}<span class="rnIco">✎</span></b><br>${esc(sys.S.name)}・星 ${sys.planets.length}/3`;
@@ -1436,16 +1450,24 @@ $('rnReset').addEventListener('click', () => setName(''));
 $('rnCancel').addEventListener('click', closeRename);
 $('rnInput').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing) setName($('rnInput').value); });
 $('rename').addEventListener('click', ev => { if (ev.target === $('rename')) closeRename(); });
+// 中身が変わったときだけ書きかえる（吹き出しを出している最中に消えないように）
+function setHTML(el, html) { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } }
+function giStatusHTML(e) {
+  const b = (player.boons || {})[e.id];
+  return sysStatus(e.sys) + (b ? `<div class="chips" style="margin-top:6px"><span class="chip gold" ${tipAttr(esc(b) + 'の民がたどり着いた星系。命が生まれやすい')}>✦ ${esc(b)}の民</span></div>` : '');
+}
 function sysStatus(sy) {
-  if (!sy) return '<span style="opacity:.7">まだ誰も手をつけていない星系</span>';
+  if (!sy) return '<span style="opacity:.7;font-size:13.5px">まだ誰も手をつけていない星系</span>';
   const pl = sy.planets, run = pl.filter(p => p.state === 'running').length, mir = pl.filter(p => p.fate && p.fate.life).length;
-  const care = pl.filter(needsCare);
-  return `置いた星 ${pl.length}/3・時の流れている星 ${run}・奇跡 ${mir}${care.length ? `<br><span style="color:#ffc890">⚠ 手当てが必要：${care.map(p => esc(p.name) + '（' + shortStatus(p).replace('⚠ ', '') + '）').join('、')}</span>` : ''}`;
+  const care = pl.filter(needsCare), aw = pl.filter(awaits);
+  return `<div class="chips"><span class="chip" ${tipAttr(`置いた星 ${pl.length}/3<br>時の流れている星 ${run}`)}>星 ${pl.length}/3</span>${mir ? `<span class="chip good">✦ 奇跡 ${mir}</span>` : ''}`
+    + (care.length ? `<span class="chip warn" ${tipAttr(care.map(p => esc(p.name) + '：' + esc(shortStatus(p).replace('⚠ ', ''))).join('<br>'))}>⚠ 手当て ${care.length}</span>` : '')
+    + (aw.length ? `<span class="chip gold" ${tipAttr(aw.map(p => esc(p.name) + '：' + esc(shortStatus(p).replace('✧ ', ''))).join('<br>'))}>✧ ${aw.length}</span>` : '') + '</div>';
 }
 function openGalInfo(e) {
   selSys = e; const S = STARS[e.star];
   $('giName').textContent = e.name; $('giCls').textContent = `${S.name}・${S.cls}`;
-  $('giStatus').innerHTML = sysStatus(e.sys) + ((player.boons || {})[e.id] ? `<br><span style="color:#e8d9a8">✦ ${esc(player.boons[e.id])}の民がたどり着いた星系。命が生まれやすい</span>` : '');
+  setHTML($('giStatus'), giStatusHTML(e));
   $('giSpec').innerHTML = starSpecHTML(S, null);
   const locked = e.star === 'binary' && !e.sys && rankLv() < 2;
   $('giGo').disabled = locked;
@@ -1520,7 +1542,10 @@ function rockDot(r) {
   const c = r.rockCol.map(v => v | 0), d = c.map(v => v * 0.55 | 0);
   return `background:radial-gradient(circle at 35% 35%,rgb(${c.map(v => Math.min(255, v + 60)).join(',')}),rgb(${c.join(',')}) 55%,rgb(${d.join(',')}))`;
 }
-function rockQ(r) { return `${r.clarity >= thMain(r) ? COMPS[r.main].name + 'が多い' : '中身は？'}<br>${r.clarity >= thSize(r) ? SIZES[r.size].name : '大きさは？'}${dev('reson') && r.clarity >= 0.5 ? '<br>' + potStars(r) : ''}`; }
+function rockQ(r) {   // わかっていることだけを、短く1〜2行で（わからないことは書かない）
+  const a = [r.clarity >= thMain(r) ? COMPS[r.main].name : '', r.clarity >= thSize(r) ? SIZES[r.size].name : ''].filter(Boolean).join('・');
+  return a + (dev('reson') && r.clarity >= 0.5 ? '<br>' + potStars(r) : '');
+}
 function renderTray() {
   $('apLeft').textContent = `鑑定の力 ${Math.round(player.apPower * 100)}%`;
   $('vaultHead').textContent = `保管庫 ${vault.length}/${vaultCap()}`;
@@ -1557,7 +1582,7 @@ function startSearch() {
 }
 function updateSearchText() {
   const vis = sys.signals.filter(sigVisible).length, hidden = sys.signals.length - vis;
-  $('sbText').innerHTML = `保管庫 ${vault.length}/${vaultCap()}　とらえた信号 ${vis}個${hidden ? `<br><span style="opacity:.75">望遠鏡を強化すれば、まだ見えない信号が見つかるかもしれない</span>` : ''}${sys.respawn.length ? `<br><span style="opacity:.75">新しい原石が流れてくるまで ${fmtLeft(Math.min(...sys.respawn))}</span>` : ''}`;
+  $('sbText').innerHTML = `<div class="chips"><span class="chip">保管庫 ${vault.length}/${vaultCap()}</span><span class="chip" ${hidden ? tipAttr('望遠鏡を強化すれば、まだ見えない信号が見つかるかもしれない') : ''}>信号 ${vis}${hidden ? '　＋？' : ''}</span>${sys.respawn.length ? `<span class="chip" ${tipAttr('新しい原石が流れてくるまでの時間')}>次の原石 ${fmtLeft(Math.min(...sys.respawn))}</span>` : ''}</div>`;
 }
 function endSearch() { searching = false; showHint(''); showSystem(); }
 $('btnSearch').addEventListener('click', startSearch);
@@ -1606,21 +1631,22 @@ function placeInfo(rr) {
 }
 function renderPlaceBar() {
   if (!placing) return;
-  const r = placing.rock;
+  const r = placing.rock, sizeKnown = r.clarity >= thSize(r), giant = sizeKnown && r.size === 'g';
   $('plTitle').textContent = `${r.label}を置く`;
-  $('plSize').textContent = r.clarity >= thSize(r) ? SIZES[r.size].name : '大きさ ……';
+  $('plSize').textContent = '';
+  // 見込みは短い札で。くわしい理由は札をタップすると出る
+  const C = [];
+  C.push(sizeKnown ? `<span class="chip ${giant ? 'warn' : ''}" ${giant ? tipAttr('巨大な原石は、ガスの巨星になる。命は宿らないが、内側の星を隕石から守る') : ''}>${giant ? '⚠ ' : ''}${SIZES[r.size].name}</span>`
+    : `<span class="chip" ${tipAttr('大きさはまだわからない。鑑定すると見える')}>大きさ ？</span>`);
   if (placing.sel == null) {
-    $('plText').innerHTML = '<span style="opacity:.8">置きたい距離をタップすると、そこに置いたときの見込みが出る。何度でも選び直せる</span>' +
-      (r.size === 'g' && r.clarity >= thSize(r) ? '<div style="font-size:12.5px;margin-top:2px;color:#ffc890">巨大な原石は、ガスの巨星になる。命は宿らないが、内側の星を隕石から守る</div>' : '');
+    $('plText').innerHTML = `<div class="chips">${C.join('')}</div><div style="opacity:.7;font-size:12.5px;margin-top:8px">置きたい距離をタップ。何度でも選び直せる</div>`;
     $('plOk').disabled = true; return;
   }
   const f = placeInfo(placing.sel);
-  const sizeKnown = r.clarity >= thSize(r);
-  const sizeNote = !sizeKnown ? '大きさはまだわからない（鑑定すると見える）'
-    : r.size === 'g' ? '巨大な原石は、ガスの巨星になる。命は宿らないが、内側の星を隕石から守る' : '';
-  $('plText').innerHTML = `${esc(f.tw)}${f.msg ? `<br><span style="color:${f.warn ? '#ffc890' : '#e2cf98'}">${esc(f.msg)}</span>` : ''}` +
-    `<br><span style="opacity:.7;font-size:12.5px">${r.size === 'g' && sizeKnown ? '' : f.inBand ? '緑の帯の中。命が生まれやすい距離' : '緑の帯の外。命には少しきびしい'}</span>` +
-    (sizeNote ? `<div style="font-size:12.5px;margin-top:2px;color:${r.size === 'g' && sizeKnown ? '#ffc890' : 'inherit'};opacity:${r.size === 'g' && sizeKnown ? 1 : .7}">${sizeNote}</div>` : '');
+  C.unshift(`<span class="chip">${esc(f.tw.replace('ここの温度：', '温度 ').replace('この原石なら：', 'この原石なら '))}</span>`);
+  if (!giant) C.splice(1, 0, f.inBand ? `<span class="chip good" ${tipAttr('緑の帯の中。命が生まれやすい距離')}>✓ 命の帯</span>` : `<span class="chip warn" ${tipAttr('緑の帯の外。命には少しきびしい')}>帯の外</span>`);
+  if (f.msg) C.push(`<span class="chip ${f.warn ? 'warn' : 'gold'}" ${tipAttr(esc(f.msg))}>${f.warn ? '⚠ 近すぎる' : '◎ 守り'}</span>`);
+  $('plText').innerHTML = `<div class="chips">${C.join('')}</div>`;
   $('plOk').disabled = false;
 }
 $('plOk').addEventListener('click', () => { if (placing && placing.sel != null) place(placing.sel); });
@@ -1733,13 +1759,14 @@ function neighbors(p) {
 const closePull = p => neighbors(p).close.reduce((a, q) => a + (q.gas ? 0.28 : 0.18), 0);
 function nbrHTML(p) {
   const n = neighbors(p), L = [];
-  if (n.shield) L.push(`<span style="color:#d8c08a">◎ 外側の${esc(n.shield.name)}（ガスの巨星）が、隕石を引き寄せて守っている</span>`);
-  if (n.seeds.length && !p.fate) L.push(`<span style="color:#9fe0bf">✦ ${n.seeds.map(q => esc(q.name)).join('・')}から、命の種が届いている</span>`);
-  if (n.close.length) L.push(`<span style="color:#ffb98a">⚠ ${n.close.map(q => esc(q.name)).join('・')}と軌道が近く、引っぱり合って揺れている</span>`);
+  const chip = (cls, label, tip) => `<span class="chip ${cls}" ${tipAttr(tip)}>${label}</span>`;
+  if (n.shield) L.push(chip('gold', `◎ ${esc(n.shield.name)}が守る`, `外側の${esc(n.shield.name)}（ガスの巨星）が、隕石を引き寄せて守っている`));
+  if (n.seeds.length && !p.fate) L.push(chip('good', '✦ 命の種', `${n.seeds.map(q => esc(q.name)).join('・')}から、命の種が届いている。命が生まれやすい`));
+  if (n.close.length) L.push(chip('warn', `⚠ ${n.close.map(q => esc(q.name)).join('・')}と近い`, `軌道が近く、引っぱり合って揺れている。「軌道を内へ／外へ」で離せる`));
   const sn = player.sn;
   if (sn && sn.phase === 'warn' && p.sy && p.sy.home && snNear(p.sy.home) && !p.gas)
-    L.push(`<span style="color:#ff9d80">⚠ 近くの星が、あと ${fmtLeft(sn.left)}で爆発しそう。${p.mag >= 0.5 ? '磁場が強いので、光に耐えられる' : '磁場が弱いと大気がはがれる。「核を揺らす」で備えよう'}</span>`);
-  return L.join('<br>');
+    L.push(chip('warn', `⚠ 超新星まで ${fmtLeft(sn.left)}`, `近くの星が爆発しそう。${p.mag >= 0.5 ? '磁場が強いので、光に耐えられる' : '磁場が弱いと大気がはがれる。「核を揺らす」で備えよう'}`));
+  return L.length ? `<div class="chips">${L.join('')}</div>` : '';
 }
 function stabOf(p) { return clamp(1 - Math.abs(p.tilt - 0.28) * 1.5 - Math.abs(p.spin - 0.6) * 1.1 + (p.moon ? 0.25 : 0) - closePull(p) - (p.sy && p.sy.S.binary ? 0.15 : 0) + (p.ring ? 0.05 : 0)); }
 function vals(p) { return { temp: p.envT.temp, water: p.envT.water, air: p.envT.air, mag: p.mag, stab: stabOf(p) }; }
@@ -2098,6 +2125,15 @@ function fmtLeft(hours) {
   if (m < 90) return `${m}分`;
   return `${Math.floor(m / 60)}時間${m % 60}分`;
 }
+const GTIP = {
+  temp: '温度。恒星からの距離と、原石の組成で決まる。緑の印の範囲（ほどよい）が命に向く',
+  water: '水。氷の多い原石や彗星で増える。多すぎると陸が生まれず、少なすぎると命が育たない',
+  air: '大気。命を守る毛布。小さな星は引き留めにくい。火山で増え、小惑星で減る',
+  mag: '磁場。強いほど、恒星の風や超新星の光から大気を守る。「核を揺らす」で強まる',
+  stab: '安定。地軸の傾き・自転・月・近くの星で決まる。高いほど気候が落ち着く',
+  life: '命の元気さ。気配が崩れると弱っていく',
+};
+document.querySelectorAll('#gauges .g').forEach(g => { const l = g.querySelector('.l'); l.classList.add('tp'); l.dataset.tip = GTIP[g.dataset.k]; });
 function updatePanel() {
   const p = cur; if (!p || view !== 'planet') return;
   const v = vals(p);
@@ -2126,7 +2162,7 @@ function updatePanel() {
     sm.innerHTML = pv ? `<span class="pv">${pv}</span>${ACT_NOTE[a] ? `<span class="nt">${ACT_NOTE[a]}</span>` : a === 'tilt' ? `<span class="nt">いま ${Math.round(p.tilt * 90)}°</span>` : ''}` : (a === 'tilt' ? `いま ${Math.round(p.tilt * 90)}°` : b.dataset.desc);
   });
   $('btnStart').style.display = p.state === 'creating' ? 'block' : 'none';
-  $('nbr').innerHTML = nbrHTML(p);
+  setHTML($('nbr'), nbrHTML(p));
   const ev = p.events[0];
   $('event').style.display = ev ? 'block' : 'none';
   if (ev) $('event').innerHTML = `⚠ ${esc(ev.name)}<br><span style="opacity:.75">${esc(ev.sub)}（あと ${fmtLeft(ev.left)}）</span>`;
@@ -2140,7 +2176,7 @@ function updateTime() {
 }
 function renderLog() {
   const p = cur; if (!p) return;
-  $('log').innerHTML = p.log.slice(-2).reverse().map(l => `・${Math.min(46, Math.floor(l.t / TOTAL * 46))}億年　${esc(l.s)}`).join('<br>') || '・まだ出来事はない';
+  $('log').innerHTML = p.log.slice(-1).reverse().map(l => `・${Math.min(46, Math.floor(l.t / TOTAL * 46))}億年　${esc(l.s)}`).join('<br>') || '・まだ出来事はない';
 }
 function startTime(p) { p.state = 'running'; p.t = 0; p.powerT = 0; note(p, '時が流れはじめた', `命の判定まで ${fmtLeft(CHECK)}`, true); }
 $('btnStart').addEventListener('click', () => {
@@ -2584,7 +2620,11 @@ function starSpecHTML(S, sy) {
     ['生命の帯', S.band, sightLv() >= 3 ? `星系図で ${(S.hz - S.half).toFixed(2)}〜${(S.hz + S.half).toFixed(2)}` : '今の目では、まだぼんやりとしか見えない'],
     ['星読み', `Lv${sightLv()}　${SIGHT_NAME[sightLv()]}${sightNext() ? '　' + sightNext() : ''}`]];
   if (sy) { const pl = sy.planets.filter(p => !p.gas); rows.push(['この星系', `星 ${sy.planets.length}個・奇跡 ${pl.filter(p => p.fate && p.fate.life).length}`]); }
-  return rows.map(([a, b, n]) => `<dt style="opacity:.6">${a}</dt><dd style="margin:0;text-align:right">${esc(b)}${n ? `<small style="display:block;font-size:11.5px;opacity:.6;line-height:1.5">${esc(n)}</small>` : ''}</dd>`).join('');
+  // 画面には、置く場所を決めるのにいちばん効く「命の帯」と「寿命」だけ。ほかは「くわしく」に
+  const band = rows.find(r => r[0] === '生命の帯'), life = rows.find(r => r[0] === '寿命');
+  const dl = rows.map(([a, b, n]) => `<dt style="opacity:.6">${a}</dt><dd style="margin:0;text-align:right">${esc(b)}${n ? `<small style="display:block;font-size:11.5px;opacity:.6;line-height:1.5">${esc(n)}</small>` : ''}</dd>`).join('');
+  return `<div class="chips"><span class="chip" ${tipAttr('命の生まれやすい距離の広さ。' + esc(band[2]))}>命の帯　${esc(band[1])}</span><span class="chip" ${tipAttr('恒星の寿命。短いと、命が陸にあがる前に尽きることがある')}>寿命　${esc(life[1])}</span></div>`
+    + `<details class="more"><summary>くわしく</summary><dl style="display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13px;margin:8px 0 0;opacity:.9">${dl}</dl></details>`;
 }
 function openStarInfo(S, sy) {
   $('siName').textContent = S.name; $('siCls').textContent = S.cls; $('siNote').textContent = S.note;
@@ -2606,6 +2646,28 @@ function showMsg(h, sub, secs, force) {
   const hint = $('hint'); hint.style.opacity = h ? 0 : (hint.innerHTML ? .85 : 0);   // 知らせの間はヒントを隠す
   if (h && secs) msgTimer = setTimeout(() => { m.style.opacity = 0; hint.style.opacity = hint.innerHTML ? .85 : 0; }, secs * 1000);
 }
+
+// ---------- くわしい説明の吹き出し ----------
+// data-tip を持つものをタップ（パソコンではマウスを重ねる）と、くわしい説明が出る。画面には要点だけを置く
+function showTip(el) {
+  const t = $('tip'); t.innerHTML = el.dataset.tip; t.style.display = 'block';
+  const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+  const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+  const y = r.top - h - 8 > 8 ? r.top - h - 8 : Math.min(innerHeight - h - 8, r.bottom + 8);
+  t.style.left = x + 'px'; t.style.top = y + 'px'; tipEl = el;
+}
+let tipEl = null;
+function hideTip() { $('tip').style.display = 'none'; tipEl = null; }
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-tip]');
+  if (el && el !== tipEl) showTip(el); else hideTip();
+}, true);
+if (matchMedia('(hover: hover)').matches) {
+  document.addEventListener('mouseover', e => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); });
+  document.addEventListener('mouseout', e => { if (e.target.closest('[data-tip]') && !e.relatedTarget?.closest?.('[data-tip]')) hideTip(); });
+}
+addEventListener('scroll', hideTip, true);
+const tipAttr = s => `data-tip="${String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`;
 
 // 節目の知らせ：神の位や星読みが上がったときなど。おかえりなさいや創世の記憶を見ている間は待って、ひとつずつ出す
 const momentQ = []; let momentT = 0;
@@ -2920,14 +2982,13 @@ function drawGalaxy(time) {
       ctx.strokeStyle = 'rgba(232,217,168,.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, sz + 7, 0, 6.2832); ctx.stroke();
       for (let k = 0; k < sy.planets.length; k++) { const a = time * 0.0006 * (1 + k * 0.4) + k * 2.1, pl = sy.planets[k];
         ctx.fillStyle = pl.fate && pl.fate.life ? 'rgb(140,230,190)' : 'rgb(200,205,225)'; ctx.beginPath(); ctx.arc(x + Math.cos(a) * (sz + 7), y + Math.sin(a) * (sz + 7), 1.8, 0, 6.2832); ctx.fill(); }
-      if (ev) { ctx.fillStyle = 'rgba(255,190,120,.98)'; ctx.font = '13px serif'; ctx.fillText('⚠', x + sz + 14, y - sz - 6); }
-      ctx.fillStyle = 'rgba(240,236,220,.95)'; ctx.font = '12.5px serif'; ctx.fillText((mir ? '✦'.repeat(mir) + ' ' : '') + e.name, x, y + sz + 20);
-      // 名前の下に、育てていること・手当てが必要なことを小さく
+      // 名前は、育てている星系だけ。手当て（⚠）・祈りや問い（✧）・奇跡の数（✦）は印で
       const aw = sy.planets.find(awaits);
-      ctx.font = '10px serif'; ctx.fillStyle = ev ? 'rgba(255,185,120,.95)' : aw ? 'rgba(250,222,150,.98)' : 'rgba(225,215,180,.6)';
-      ctx.fillText(ev ? '手当てが必要' : aw ? (aw.cv && aw.cv.q >= 0 ? '✧ 問いが届いている' : '✧ 祈りが届いている') : `育てている・星${sy.planets.length}`, x, y + sz + 33);
+      const mark = ev ? '⚠ ' : aw ? '✧ ' : mir ? '✦'.repeat(Math.min(3, mir)) + ' ' : '';
+      ctx.font = '12.5px serif'; ctx.fillStyle = ev ? 'rgba(255,195,135,.98)' : aw ? 'rgba(250,225,155,.98)' : 'rgba(240,236,220,.95)';
+      ctx.fillText(mark + e.name, x, y + sz + 20);
       if (!ev && aw) { const pu = 0.5 + 0.5 * Math.sin(time * 0.004); ctx.strokeStyle = `rgba(250,220,140,${0.35 + 0.4 * pu})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, sz + 12 + pu * 3, 0, 6.2832); ctx.stroke(); }
-    } else { ctx.fillStyle = 'rgba(220,222,235,.55)'; ctx.font = '12px serif'; ctx.fillText(e.name, x, y + sz + 17); }
+    } else if (selSys === e) { ctx.fillStyle = 'rgba(235,236,245,.9)'; ctx.font = '12px serif'; ctx.fillText(e.name, x, y + sz + 22); }   // まだ育てていない星系は、選んだときだけ名前を出す
     if (selSys === e) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, sz + 13, 0, 6.2832); ctx.stroke(); }
   }
 }
@@ -3056,7 +3117,7 @@ function drawSystem(time) {
       const ok = rr >= 0.14 && rr <= 1;
       if (rr !== sel) { ctx.setLineDash([4, 5]); ctx.strokeStyle = ok ? 'rgba(240,225,170,.6)' : 'rgba(255,120,120,.5)'; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.arc(CX, CY, Math.min(1.1, rr) * RS, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]); }
-      if (ok) {
+      if (ok && (drag || sel == null)) { // 選び終えたら、下の札に任せて文字は出さない
         const f = placeInfo(rr);
         ctx.fillStyle = 'rgba(240,230,190,.95)'; ctx.font = '13px serif'; ctx.fillText(f.tw, CX, CY - rr * RS - 10);
         if (f.msg) { ctx.font = '12.5px serif'; ctx.fillStyle = f.warn ? 'rgba(255,190,130,.95)' : 'rgba(225,205,150,.95)'; ctx.fillText(f.msg, CX, CY - rr * RS - 28); }
@@ -3289,7 +3350,7 @@ function loop(now) {
     if (now - lastTouch > 1500) rotate(dt * (view === 'planet' && cur && cur.state === 'running' ? 0.12 + Math.min(1.2, speed / 900) : 0.12), 0);
     if (frameN % 60 === 0) orthonormalize();
   }
-  uiT += dt; if (uiT > 0.5) { uiT = 0; if (view === 'planet' && cur && cur.state !== 'done') { updatePanel(); setInfo(cur); } if (view === 'system') renderTrayLite(); if (view === 'galaxy' && selSys) $('giStatus').innerHTML = sysStatus(selSys.sys); if (view === 'lab') { $('labAp').querySelector('i').style.width = (player.apPower * 100) + '%'; $('labApPct').textContent = Math.round(player.apPower * 100) + '%'; } }
+  uiT += dt; if (uiT > 0.5) { uiT = 0; if (view === 'planet' && cur && cur.state !== 'done') { updatePanel(); setInfo(cur); } if (view === 'system') renderTrayLite(); if (view === 'galaxy' && selSys) setHTML($('giStatus'), giStatusHTML(selSys)); if (view === 'lab') { $('labAp').querySelector('i').style.width = (player.apPower * 100) + '%'; $('labApPct').textContent = Math.round(player.apPower * 100) + '%'; } }
   saveT += dt; if (saveT > 3) { saveT = 0; save(); }
   for (let i = comets.length - 1; i >= 0; i--) { const c = comets[i]; c.t += dt; if (c.t >= c.d) { c.done(); comets.splice(i, 1); } }
   for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t > p.life) particles.splice(i, 1); }
