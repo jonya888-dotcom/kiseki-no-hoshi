@@ -150,6 +150,7 @@
   #apInfo .w{grid-column:1/-1}
   #apCost{font-size:11px;opacity:.5;margin:-4px 0 8px}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #labBtns button{padding:8px 4px;letter-spacing:.03em;white-space:nowrap}
   .row2 button{padding:8px 8px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* 星の画面 */
   #ptime{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;font-size:13px;margin-bottom:8px}
@@ -417,7 +418,7 @@
   <div id="labAp"><span>鑑定の力</span><span class="b"><i></i></span><span id="labApPct"></span></div>
   <div id="labInfo"></div>
   <div id="labPred" style="font-size:13.5px;line-height:1.7;margin:8px 0;min-height:20px"></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><button id="labBack">戻る</button><button id="labBreak">砕く</button><button id="labFuse" class="primary">混ぜる</button></div>
+  <div id="labBtns" style="display:grid;grid-template-columns:.8fr .8fr 1.2fr;gap:6px"><button id="labBack">戻る</button><button id="labBreak">砕く</button><button id="labFuse" class="primary">混ぜる</button></div>
 </div>
 
 <div id="devices" class="sheet">
@@ -588,6 +589,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 22, d: '2026-12-05', s: 'ラボで、原石の「透け・研磨」の数字がパネルに隠れていたのを直した（1つのときは原石の上、2つのときは下に出す）。ラボの下のボタンを低くした' },
   { v: 21, d: '2026-12-05', s: '星系の画面で、時が流れている星の調子がひと目でわかるようにした。名前の横の小さな光（緑は順調、黄は気がかり、橙は危うい）と、その下の一言で知らせる' },
   { v: 20, d: '2026-12-05', s: '星ごとの歩みのちがいを大きくした。星の画面に「ようす」を足した。命の見込み、いまどこまで育ったか、次に起きること、気がかりとその整え方、いま起きている出来事、これまでの記録が、ひと目でわかる' },
   { v: 19, d: '2026-12-05', s: '星ごとに、命の歩みが少しずつちがうようにした。命の判定が早い星も遅い星もあり、命が生まれてから文明に届くまでの速さも星によってちがう' },
@@ -967,7 +969,7 @@ function renderLab() {
   else pred = '<span style="opacity:.6">原石を選ぼう</span>';
   $('labPred').innerHTML = pred;
   $('labFuse').disabled = labSel.length !== 2 || player.shards < 1 || labAnim > 0;
-  $('labFuse').innerHTML = '混ぜる<small style="display:block;font-size:11px;opacity:.7">かけら1</small>';
+  $('labFuse').innerHTML = '混ぜる<small style="font-size:11px;opacity:.7;margin-left:4px">かけら1</small>';
   $('labBreak').disabled = labSel.length !== 1 || labAnim > 0;
   $('labBreak').textContent = breakArm ? '本当に砕く？' : '砕く';
 }
@@ -3392,7 +3394,7 @@ function drawScannerIdle(Rs, r) {
   const ring = Rs * 1.18;
   ctx.strokeStyle = 'rgba(150,225,255,.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(CX, CY, ring, 0, 6.2832); ctx.stroke();
   ctx.fillStyle = 'rgba(150,225,255,.7)'; ctx.font = '12px serif'; ctx.textAlign = 'center';
-  ctx.fillText(r.clarity >= 1 ? '鑑定完了' : `透け ${Math.round(r.clarity * 100)}%`, CX, CY + ring + 22);
+  ctx.fillText(r.clarity >= 1 ? '鑑定完了' : `透け ${Math.round(r.clarity * 100)}%`, CX, CY + ring + 22);   // 2つ並べたときだけ使う（原石が上に寄るので、下に余白がある）
 }
 function drawScanner(Rs, time, compact) {
   const ring = Rs * 1.18, cyan = '150,225,255', gold = '240,215,140';
@@ -3410,8 +3412,10 @@ function drawScanner(Rs, time, compact) {
   ctx.beginPath(); ctx.arc(CX, CY, Math.max(1, ring - 6), -Math.PI / 2, -Math.PI / 2 + 6.2832 * apStroke); ctx.stroke();
   const stat = apScan > 0 ? 'スキャン中' : curRock.clarity >= 1 ? '鑑定完了' : `研磨 ${Math.round(apStroke * 100)}%`;
   if (compact) {
-    ctx.font = '12px serif'; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(${cyan},.85)`;
-    ctx.fillText(`透け ${Math.round(curRock.clarity * 100)}%`, CX, CY + ring + 22); ctx.fillStyle = `rgba(${gold},.85)`; ctx.fillText(stat, CX, CY + ring + 38);
+    // ラボ：原石の上に1行で（下はパネルや台に重なりやすい）
+    ctx.font = '12px serif'; ctx.textAlign = 'left';
+    const a1 = curRock.clarity >= 1 ? '' : `透け ${Math.round(curRock.clarity * 100)}%　`, w1 = ctx.measureText(a1).width, w2 = ctx.measureText(stat).width, x0 = CX - (w1 + w2) / 2, ty = labSel.length === 2 ? CY + ring + 22 : CY - ring - 16;   // 1つのときは上、2つのときは下
+    ctx.fillStyle = `rgba(${cyan},.85)`; ctx.fillText(a1, x0, ty); ctx.fillStyle = `rgba(${gold},.9)`; ctx.fillText(stat, x0 + w1, ty);
   } else {
     ctx.fillStyle = `rgba(${cyan},.8)`; ctx.font = '12px serif'; ctx.textAlign = 'left';
     ctx.fillText(`観測装置　透け具合 ${Math.round(curRock.clarity * 100)}%`, CX - ring, CY + ring + 24);
