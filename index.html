@@ -31,7 +31,14 @@
     border-radius:999px;padding:8px 16px;font-size:13px;min-height:0;white-space:nowrap;background:#221f17;border:1px solid rgba(244,214,140,.6);color:#f4e6bc;box-shadow:0 0 18px rgba(244,214,140,.25)}
   #updBar b{font-weight:400;text-decoration:underline;text-underline-offset:3px}
   #rename{z-index:20;background:rgba(5,6,13,.82);display:none}
-  #rename .rnCard{width:100%;max-width:360px;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;background:rgba(16,18,36,.96);text-align:left}
+  #rename .rnCard,#tutBook .rnCard{width:100%;max-width:360px;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;background:rgba(16,18,36,.96);text-align:left}
+  #tutBook{z-index:20;background:rgba(5,6,13,.82);display:none}
+  #tutBook .rnCard{min-height:210px;display:flex;flex-direction:column}
+  #tbText{flex:1;font-size:14.5px;line-height:1.7;margin:6px 0 14px}
+  #tbText small{display:block;font-size:12.5px;opacity:.7;margin-top:4px}
+  #tbDots{display:flex;gap:5px;justify-content:center;margin:0 0 12px}
+  #tbDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.22)}
+  #tbDots i.on{background:#f4d68c}
   #rename h3{font-weight:400;font-size:15px;letter-spacing:.15em;margin:0 0 12px}
   #rnInput{width:100%;box-sizing:border-box;background:rgba(0,0,0,.35);color:inherit;border:1px solid rgba(255,255,255,.2);border-radius:12px;font-size:16px;padding:10px 12px;font-family:inherit}
   #rnNote{font-size:12px;opacity:.6;margin:6px 0 14px}
@@ -216,6 +223,7 @@
   .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .acts button{padding:8px 2px;font-size:13.5px;min-height:52px;letter-spacing:.03em;border-radius:10px;line-height:1.35}
   .acts button small{display:block;font-size:11px;opacity:.7;letter-spacing:0}
+  .acts button{word-break:keep-all}
   .acts button.arm{border-color:rgba(255,170,110,.9);background:rgba(255,150,90,.16)}
   .acts small .pv{display:flex;flex-wrap:wrap;justify-content:center;gap:0 5px;opacity:1}
   .acts small .pv i{font-style:normal;white-space:nowrap}
@@ -376,6 +384,7 @@
   <div id="planetsRow"></div>
   <button id="btnStartAll" class="primary" style="width:100%;margin-top:8px;display:none"></button>
   <div class="row2" style="margin-top:10px"><button id="btnSearch">原石を探す</button><button id="btnLab">ラボ</button></div>
+  <div id="vfNote" style="display:none;font-size:12px;opacity:.75;text-align:center;margin-top:6px">ラボで原石を砕くと、保管庫に空きができる</div>
   <button id="btnNewSys" class="primary">銀河に戻って、別の星系を育てる</button>
 </div>
 
@@ -496,6 +505,11 @@
   <button id="gBack" style="width:100%">星へ戻る</button>
 </div>
 <div id="replayCap"><div id="rcYear"></div><div id="rcText"></div><div style="font-size:11.5px;opacity:.5;margin-top:6px">タップで終わる</div></div>
+<div id="tutBook" class="overlay"><div class="rnCard">
+  <div class="chHead"><span id="tbStep"></span><button id="tbClose" style="border:0;background:none;min-height:36px;padding:8px;margin:-8px -8px -8px 0;font-size:12px;opacity:.7">とじる</button></div>
+  <div id="tbText"></div><div id="tbDots"></div>
+  <div class="row2"><button id="tbPrev">もどる</button><button id="tbNext" class="primary">つぎへ</button></div>
+</div></div>
 <div id="rename" class="overlay"><div class="rnCard">
   <h3 id="rnTitle">名前をつける</h3>
   <input id="rnInput" type="text" maxlength="14" autocomplete="off" enterkeyhint="done">
@@ -621,6 +635,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 25, d: '2026-12-05', s: '「はじめの案内をもう一度見る」を、遊びを止めずにめくれる紙芝居にした。保管庫がいっぱいのときはラボへ案内するようにした。知らせと画面の文字が重ならないように、ボタンの文字が切れないように整えた' },
   { v: 24, d: '2026-12-05', s: '星の上に出る知らせを、明るい星の上でも読めるようにした。知らせの数字は、手当てが要ることと節目だけ数えるようにした（目の前で見た知らせや、害のない出来事は数えない）。命が生まれなかった星のカードに、次へのヒントを出すようにした。問いが届いた星は、開くとすぐ答えられるようにした。創世の記憶を見終えたら、結果のカードに戻るようにした。はじめの案内のあとに「待つ間に」できることを出すようにした。背の低い画面では、星系のパネルを「保管庫」と「星」に分けた' },
   { v: 23, d: '2026-12-05', s: '画面のすみずみを点検して、重なりや押しにくいところを直した。鑑定の数字の重なり、星系で星の名前どうしがぶつかる、置く場所を選ぶと説明に輪が重なる、背の低い画面で星がパネルに隠れる、文字の変な折り返し、小さすぎるボタン（案内をとばす・名前の✎）など' },
   { v: 22, d: '2026-12-05', s: 'ラボで、原石の「透け・研磨」の数字がパネルに隠れていたのを直した（1つのときは原石の上、2つのときは下に出す）。ラボの下のボタンを低くした' },
@@ -1419,7 +1434,20 @@ function closeWait() { $('waitSheet').style.display = 'none'; }
 $('wsGal').addEventListener('click', () => { closeWait(); save(); openGalaxy(); });
 $('wsSearch').addEventListener('click', () => { closeWait(); save(); if (cur && cur.sy) { sys = cur.sy; showSystem(); startSearch(); } });
 $('wsStay').addEventListener('click', () => { closeWait(); if (view === 'planet' && cur) { $('panel').style.display = 'block'; updatePanel(); } showMsg('案内はここまで', 'マイページの「遊び方」から、いつでも見返せる', 4); });
-$('mpTut').addEventListener('click', () => { player.tut = 0; savePlayer(); closeOverlays(); openGalaxy(); $('chText').dataset.k = ''; tutTick(); });
+// もう一度見るときは、めくるだけの紙芝居（いまの遊びは止めない。第25版）
+let tbI = 0;
+function renderTutBook() {
+  $('tbStep').textContent = `はじめの案内　${tbI + 1}/${TUT.length}`;
+  $('tbText').innerHTML = TUT[tbI].t;
+  $('tbDots').innerHTML = TUT.map((_, i) => `<i class="${i === tbI ? 'on' : ''}"></i>`).join('');
+  $('tbPrev').disabled = tbI === 0; $('tbNext').textContent = tbI === TUT.length - 1 ? 'おわり' : 'つぎへ';
+}
+function closeTutBook() { $('tutBook').style.display = 'none'; }
+$('mpTut').addEventListener('click', () => { tbI = 0; renderTutBook(); $('tutBook').style.display = 'flex'; });
+$('tbPrev').addEventListener('click', () => { if (tbI > 0) { tbI--; renderTutBook(); } });
+$('tbNext').addEventListener('click', () => { if (tbI < TUT.length - 1) { tbI++; renderTutBook(); } else closeTutBook(); });
+$('tbClose').addEventListener('click', closeTutBook);
+$('tutBook').addEventListener('click', e => { if (e.target.id === 'tutBook') closeTutBook(); });
 function closeOverlays() { $('records').style.display = 'none'; $('mypage').style.display = 'none'; }
 function openVault() {
   hideSheets(); setNav(true, 'vault'); selSys = null;
@@ -1565,7 +1593,7 @@ function openGalInfo(e) {
   $('giSpec').innerHTML = starSpecHTML(S, null);
   const locked = e.star === 'binary' && !e.sys && rankLv() < 2;
   $('giGo').disabled = locked;
-  $('giGo').textContent = locked ? '「星々の神」になると育てられる' : e.sys ? 'この星系へ' : 'この星系を育てる';
+  $('giGo').textContent = locked ? '星々の神になると開く' : e.sys ? 'この星系へ' : 'この星系を育てる';
   hideSheets(); setNav(true, 'galaxy'); $('galInfo').style.display = 'block';
 }
 $('giClose').addEventListener('click', () => { $('galInfo').style.display = 'none'; selSys = null; });
@@ -1624,7 +1652,7 @@ function showSystem() {
   hideSheets(); $('tray').style.display = 'block'; $('btnBack').style.display = 'inline-block'; $('btnBack').textContent = '← 銀河へ';
   renderSystemInfo();
   searching = false;
-  showHint(records.length === 0 && sys.planets.length === 0 ? (vault.length ? '原石を鑑定して、どこに置くかを決めよう<br><span style="font-size:12.5px;opacity:.75">ぼんやり光る帯が、命の生まれやすい距離。経験を積むほど、はっきり見える</span>' : '「原石を探す」で見つけよう') : '');
+  showHint(records.length === 0 && sys.planets.length === 0 ? (vault.length ? '原石を鑑定して、置く場所を決めよう' : '「原石を探す」で見つけよう') : '');
   showMsg('');
   renderTray();
 }
@@ -1646,6 +1674,7 @@ function renderTray() {
   const full = sys.planets.length >= 3, vfull = vault.length >= vaultCap();
   $('btnSearch').disabled = vfull;
   $('btnSearch').textContent = vfull ? '保管庫がいっぱい' : '原石を探す';
+  $('vfNote').style.display = vfull ? 'block' : 'none'; $('btnLab').classList.toggle('primary', vfull);   // いっぱいのときは、次の一手（ラボ）を示す
   $('rocks').innerHTML = vault.length
     ? vault.map((r, i) => `<div class="rock">${ringWrap(r, `<div class="dot" style="${rockDot(r)}"></div>`)}<div class="nm">${esc(r.label)}${r.fused ? ' ⚗' : ''}</div>${clrTxt(r)}<div class="q">${rockQ(r)}</div><div class="rb"><button data-ap="${i}">鑑定</button><button data-pl="${i}" ${full ? 'disabled' : ''}>置く</button></div></div>`).join('')
     : '<div style="grid-column:1/-1;font-size:12px;opacity:.75;line-height:1.8;text-align:center;padding:6px 0">保管庫は空っぽ。<br>「原石を探す」で、星系の中に漂う原石を見つけよう</div>';
@@ -2452,7 +2481,7 @@ document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click',
   const a = b.dataset.act; if (a === 'moon' && p.moon) return; if (a === 'ring' && (p.ring || rankLv() < 1)) return;
   // 命のある星に小惑星をぶつけるときは、もう一度押してもらう（取り返しがつかないので）
   if (a === 'asteroid' && p.fate && p.fate.life && astArm !== p) {
-    astArm = p; b.classList.add('arm'); b.querySelector('small').innerHTML = '<span style="color:#ffc890">命が傷つく。<br>もう一度押すと、ぶつける</span>';
+    astArm = p; b.classList.add('arm'); b.querySelector('small').innerHTML = '<span style="color:#ffc890">もう一度で、ぶつける</span>'; showMsg('命が傷つく', 'もう一度押すと、小惑星をぶつける', 4);
     clearTimeout(astT); astT = setTimeout(() => { astArm = null; b.classList.remove('arm'); if (cur) updatePanel(); }, 4000);
     return;
   }
@@ -2887,7 +2916,7 @@ const momentQ = []; let momentT = 0;
 function showMoment(h, sub, secs = 5.5, notes) { momentQ.push([h, sub, secs, notes]); pumpMoments(); }
 function pumpMoments() {
   if (momentT || !momentQ.length) return;
-  if (replay || view === 'intro' || $('welcome').style.display === 'block') { momentT = setTimeout(() => { momentT = 0; pumpMoments(); }, 1200); return; }
+  if (replay || view === 'intro' || ['welcome', 'inbox', 'records', 'rename', 'tutBook'].some(id => { const d = $(id).style.display; return d && d !== 'none'; })) { momentT = setTimeout(() => { momentT = 0; pumpMoments(); }, 1200); return; }
   const [h, sub, secs, notes] = momentQ.shift();
   showMsg(h, sub, secs, true); if (notes) chime(notes, 0.05, 5, 0.12);
   momentT = setTimeout(() => { momentT = 0; pumpMoments(); }, secs * 1000 + 500);
@@ -3460,7 +3489,7 @@ function drawLab(time) {
     if (sl.length === 2) { ctx.fillStyle = 'rgba(232,217,168,.8)'; ctx.font = '18px serif'; ctx.textAlign = 'center'; ctx.fillText('＋', CX, CY + 6); }
   }
   else if (labResult && vault.includes(labResult)) drawRockAt(labResult, CX, CY, Rs);
-  else { ctx.fillStyle = 'rgba(220,226,240,.45)'; ctx.font = '12px serif'; ctx.textAlign = 'center'; ctx.fillText('保管庫から原石を選ぶ', CX, CY); }
+  else { ctx.fillStyle = 'rgba(220,226,240,.45)'; ctx.font = '12px serif'; ctx.textAlign = 'center'; if ($('msg').style.opacity !== '1') ctx.fillText('保管庫から原石を選ぶ', CX, CY); }   // 知らせが出ている間は重ねない
 }
 function drawScannerIdle(Rs, r) {
   const ring = Rs * 1.18;
