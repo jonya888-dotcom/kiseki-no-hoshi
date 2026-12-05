@@ -221,6 +221,9 @@
   .powerRow{font-size:12px;opacity:.92;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}
   .powerRow b{font-weight:400;color:#e8d9a8}
   .powerRow>span,.powerRow>b{white-space:nowrap}
+  .pwS{color:#e8d9a8;opacity:.85;white-space:nowrap}
+  .pwMini{font-size:12px;letter-spacing:.06em;white-space:nowrap;opacity:.95}
+  .pwMini .pwD{color:#e8d9a8}
   .powerRow .pwD{letter-spacing:.06em;font-size:12px}
   .powerRow .ii{margin-left:2px}
   .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -638,6 +641,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 27, d: '2026-12-06', s: '神の力が、星の画面のどのタブでも・メニューを閉じていても、星の名前の下に見えるようにした。星系の画面の星のボタンにも出るようにした' },
   { v: 26, d: '2026-12-06', s: '神の力が、15分に1つ戻るようになった。ためておける数も8つに増えた。残りと、次に戻るまでの時間が、ひと目でわかるようにした' },
   { v: 25, d: '2026-12-05', s: '「はじめの案内をもう一度見る」を、遊びを止めずにめくれる紙芝居にした。保管庫がいっぱいのときはラボへ案内するようにした。知らせと画面の文字が重ならないように、ボタンの文字が切れないように整えた' },
   { v: 24, d: '2026-12-05', s: '星の上に出る知らせを、明るい星の上でも読めるようにした。知らせの数字は、手当てが要ることと節目だけ数えるようにした（目の前で見た知らせや、害のない出来事は数えない）。命が生まれなかった星のカードに、次へのヒントを出すようにした。問いが届いた星は、開くとすぐ答えられるようにした。創世の記憶を見終えたら、結果のカードに戻るようにした。はじめの案内のあとに「待つ間に」できることを出すようにした。背の低い画面では、星系のパネルを「保管庫」と「星」に分けた' },
@@ -1684,7 +1688,7 @@ function renderTray() {
   $('rocks').innerHTML = vault.length
     ? vault.map((r, i) => `<div class="rock">${ringWrap(r, `<div class="dot" style="${rockDot(r)}"></div>`)}<div class="nm">${esc(r.label)}${r.fused ? ' ⚗' : ''}</div>${clrTxt(r)}<div class="q">${rockQ(r)}</div><div class="rb"><button data-ap="${i}">鑑定</button><button data-pl="${i}" ${full ? 'disabled' : ''}>置く</button></div></div>`).join('')
     : '<div style="grid-column:1/-1;font-size:12px;opacity:.75;line-height:1.8;text-align:center;padding:6px 0">保管庫は空っぽ。<br>「原石を探す」で、星系の中に漂う原石を見つけよう</div>';
-  $('planetsRow').innerHTML = sys.planets.map((p, i) => `<button data-open="${i}">${esc(p.name)}<br><span style="opacity:.7">${planetStatus(p)}</span></button>`).join('');
+  $('planetsRow').innerHTML = sys.planets.map((p, i) => `<button data-open="${i}">${esc(p.name)}<br><span style="opacity:.7">${planetStatus(p)}</span>${!p.gas && p.state !== 'done' ? `<span class="pwS"> ◆${p.power}/${POWER_MAX}</span>` : ''}</button>`).join('');   // 神の力も添える（第27版）
   renderTrayLite();
 }
 $('rocks').addEventListener('click', e => {
@@ -1959,7 +1963,7 @@ function step(p, s) {
   p.t += s;
   p.hist = p.hist || [];   // 創世の記憶：1時間ごとに星の姿を書き留める
   if (p.t >= p.hist.length) p.hist.push([+p.t.toFixed(2), +p.env.temp.toFixed(3), +p.envT.water.toFixed(3), +p.envT.air.toFixed(3), p.moon ? 1 : 0]);
-  p.powerT += s; while (p.powerT >= REGEN) { p.powerT -= REGEN; if (p.power < POWER_MAX) { p.power++; if (cur === p && live) updatePanel(); } }
+  p.powerT += s; while (p.powerT >= REGEN) { p.powerT -= REGEN; if (p.power < POWER_MAX) { p.power++; if (cur === p && live && view === 'planet') updatePanel(); else if (live && view === 'system' && sys === p.sy && !placing && !searching) renderTray(); } }
   if (p.sy && p.sy.S.binary) p.envT.temp = clamp(p.envT.temp + Math.sin(p.t * 0.8) * 0.018 * s);   // 連星：2つの太陽で温度が季節のように揺れる
   // イベント
   if (Math.random() < s / 7) triggerEvent(p);
@@ -2231,7 +2235,10 @@ function openPlanet(p) {
 }
 function setInfo(p) {
   const st = p.gas ? 'ガスの巨星' : p.state === 'creating' ? '目覚めたばかりの星' : p.fate ? (p.fate.life ? (p.fate.civ && p.stageShown >= 4 ? '文明の星' : p.state === 'done' ? '命の宿る星' : '命の育つ星') : FATES[p.fate.kind].name) : '時の流れる星';
-  $('info').innerHTML = view === 'planet' ? `<b class="rn" data-rn="planet">${esc(p.name)}<span class="rnIco">✎</span></b><br>${st}` : `<b>${esc(p.name)}</b><br>${st}`;
+  // 星の画面では、どのタブを見ていても・メニューを閉じていても、神の力がわかるように名前の下に出す（第27版）
+  const pwm = view === 'planet' && !p.gas && p.state !== 'done' ? '<br><span class="pwMini"></span>' : '';
+  $('info').innerHTML = view === 'planet' ? `<b class="rn" data-rn="planet">${esc(p.name)}<span class="rnIco">✎</span></b><br>${st}${pwm}` : `<b>${esc(p.name)}</b><br>${st}`;
+  if (pwm) renderPower(p);
 }
 $('peek').addEventListener('click', () => setMin(false));
 // どのメニューにも、上のつまみを付ける。タップで閉じて、画面いっぱいに眺められる
@@ -2286,6 +2293,8 @@ function renderPower(p) {
   const tip = `御業を1回使うと、1つ減る。時を流している間、${Math.round(REGEN * 60)}分ごとに1つ戻る（最大${POWER_MAX}つ）。満ちている間は戻らないので、気軽に使っていい`;
   const html = `<span>神の力 <b class="pwN">${n}/${POWER_MAX}</b><i class="ii" ${tipAttr(tip)}>?</i></span><b class="pwD">${'◆'.repeat(n)}${'◇'.repeat(Math.max(0, POWER_MAX - n))}</b><span>${right}</span>`;
   document.querySelectorAll('.powerRow').forEach(el => { if (el.innerHTML !== html) el.innerHTML = html; });
+  const mini = `<span class="pwD">◆</span> 神の力 ${n}/${POWER_MAX}` + (run ? (n >= POWER_MAX ? '　満ちている' : `　<span${n === 0 ? ' style="color:#ffc890"' : ''}>あと${fmtLeft(REGEN - p.powerT)}</span>`) : '');
+  document.querySelectorAll('.pwMini').forEach(el => { if (el.innerHTML !== mini) el.innerHTML = mini; el.dataset.tip = tip; });
 }
 function fmtLeft(hours) {
   const sec = hours * 3600 / speed;
