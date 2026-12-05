@@ -156,8 +156,28 @@
   #ptime b{font-weight:400;font-size:15.5px;letter-spacing:.1em}
   #ptime span{opacity:.75;font-size:12.5px;text-align:right}
   #event{display:none;font-size:13.5px;line-height:1.6;background:rgba(255,170,90,.12);border:1px solid rgba(255,190,120,.35);border-radius:10px;padding:6px 10px;margin-bottom:8px}
-  #tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:8px}
-  #tabs button{padding:7px 0;font-size:13.5px;min-height:38px;border-radius:8px;letter-spacing:.06em}
+  #tabs{display:grid;grid-template-columns:.8fr .9fr 1.15fr 1.25fr;gap:4px;margin-bottom:8px}
+  #tabs button{padding:7px 0;font-size:13px;min-height:38px;border-radius:8px;letter-spacing:.02em;white-space:nowrap}
+  /* ようす */
+  #tabStatus{font-size:13px;line-height:1.7}
+  .stHead{font-size:15px;letter-spacing:.06em;margin:2px 0 2px}
+  .stHead.good{color:#cfe8b8}.stHead.warn{color:#ffc79a}.stHead.gold{color:#f0dfa8}
+  .stSub{font-size:12px;opacity:.7;margin-bottom:8px}
+  .stLine{display:flex;align-items:center;margin:4px 0 2px}
+  .stLine i{flex:1;height:1px;background:rgba(255,255,255,.18);margin:0 3px}
+  .stLine i.on{background:rgba(232,217,168,.6)}
+  .stLine span{font-size:11px;opacity:.45;white-space:nowrap;font-style:normal}
+  .stLine span.on{opacity:1;color:#e8d9a8}.stLine span.now{opacity:1;color:#fff;text-shadow:0 0 8px rgba(255,240,190,.8)}
+  .stLine span.no{opacity:.25;text-decoration:line-through}
+  .stNext{font-size:12px;opacity:.75;margin-bottom:6px}
+  #tabStatus h5{font-size:11.5px;font-weight:normal;opacity:.55;letter-spacing:.12em;margin:10px 0 4px}
+  #tabStatus ul{list-style:none;margin:0;padding:0}
+  #tabStatus li{font-size:12.5px;line-height:1.65;padding:1px 0}
+  #tabStatus li b{font-weight:normal;color:#ffc79a}
+  #tabStatus li.ok b{color:#cfe8b8}
+  #tabStatus li em{font-style:normal;opacity:.6;font-size:11.5px}
+  .stLog li{opacity:.75}
+  #log{cursor:pointer}
   #gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}
   .g .l{font-size:12px;opacity:.7;letter-spacing:.12em}
   .g .b{display:block;height:4px;background:rgba(255,255,255,.12);border-radius:2px;margin:4px 0 6px;position:relative}
@@ -347,7 +367,7 @@
 <div id="panel" class="sheet">
   <div id="ptime"><b id="tAge"></b><span id="tLeft"></span></div>
   <div id="event"></div>
-  <div id="tabs"><button data-tab="env" class="on">気配</button><button data-tab="star">星を動かす</button><button data-tab="world">環境を変える</button></div>
+  <div id="tabs"><button data-tab="env" class="on">気配</button><button data-tab="status">ようす</button><button data-tab="star">星を動かす</button><button data-tab="world">環境を変える</button></div>
   <div id="tabEnv">
     <div id="gauges">
       <div class="g" data-k="temp"><div class="l">温度</div><span class="b"><i></i></span><div class="w"></div></div>
@@ -361,6 +381,7 @@
     <div id="log"></div>
     <button class="btnGround" style="width:100%;margin-top:8px;padding:8px;font-size:13px;min-height:36px">地上を眺める</button>
   </div>
+  <div id="tabStatus" style="display:none"></div>
   <div id="tabStar" style="display:none">
     <div class="powerRow"></div>
     <div class="acts">
@@ -566,6 +587,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 20, d: '2026-12-05', s: '星ごとの歩みのちがいを大きくした。星の画面に「ようす」を足した。命の見込み、いまどこまで育ったか、次に起きること、気がかりとその整え方、いま起きている出来事、これまでの記録が、ひと目でわかる' },
   { v: 19, d: '2026-12-05', s: '星ごとに、命の歩みが少しずつちがうようにした。命の判定が早い星も遅い星もあり、命が生まれてから文明に届くまでの速さも星によってちがう' },
   { v: 18, d: '2026-12-05', s: 'マイページで、音楽と効果音の大きさを、それぞれ好きに変えられるようにした' },
   { v: 17, d: '2026-12-05', s: '音楽を作りなおした。プラネタリウムのように、ゆっくり移ろう和音と、ときどき瞬く星の音。聴いているうちに大きくなることはない。ボタンをひとまわり小さくし、文字が折り返さないようにした' },
@@ -1813,7 +1835,9 @@ function rollPace(p) {
   // はじめの1個目の星は、案内のためにふつうの歩みにする
   const first = records.filter(r => !r.gas).length === 0 && !allSystems().some(sy => sy.planets.some(q => q !== p && q.fate && q.fate.life));
   if (first) return { c: 1, g: 1 };
-  const r = Math.random, c = 0.75 + 0.45 * (r() + r()) / 2, g = 0.92 + 0.36 * (r() + r()) / 2;   // 真ん中寄りに散らす
+  // 判定は 8〜22時間目くらい、育つ速さは 0.92〜1.7倍。遅い星でも、文明（0.88）に 58時間目までには届くようにする
+  const r = Math.random, c = 0.55 + 0.9 * r(), ck = CHECK * c;
+  const gMin = 0.88 * (TOTAL - ck) / (TOTAL - 2 - ck), g = Math.max(gMin, 0.92 + 0.78 * r());
   return { c: +c.toFixed(3), g: +g.toFixed(3) };
 }
 function seedLife(p, seed) {
@@ -2036,11 +2060,16 @@ function triggerEvent(p) {
   }
   if (cur === p && live) updatePanel();
 }
+function lifeChance(p, g) {   // 命の判定で、命が生まれる見込み
+  if (g === undefined) g = goodCount(p).g;
+  const seedK = (neighbors(p).seeds.length ? 2.5 : 1) * ((player.boons || {})[p.sy.home.id] ? 2 : 1);
+  return [0.002, 0.005, 0.015, 0.05, 0.15, 0.35][g] * (p.moon ? 1.3 : 1) * p.sy.S.p * (0.35 + 1.65 * p.rock.pot) * seedK;
+}
 function decide(p) {
   const { g, worst } = goodCount(p);
   const first = records.filter(r => !r.gas).length === 0 && !allSystems().some(sy => sy.planets.some(q => q !== p && q.fate && q.fate.life));
-  const seeds = neighbors(p).seeds, boon = (player.boons || {})[p.sy.home.id], seedK = (seeds.length ? 2.5 : 1) * (boon ? 2 : 1);
-  const chance = [0.002, 0.005, 0.015, 0.05, 0.15, 0.35][g] * (p.moon ? 1.3 : 1) * p.sy.S.p * (0.35 + 1.65 * p.rock.pot) * seedK;
+  const seeds = neighbors(p).seeds, boon = (player.boons || {})[p.sy.home.id];
+  const chance = lifeChance(p, g);
   const isLife = first || Math.random() < chance;
   if (isLife) {
     p.fate = { life: true, first, short: !!p.sy.S.short, seeded: !!(seeds.length && !first), visited: !!boon };
@@ -2146,7 +2175,10 @@ function setTab(t) {
   $('tabEnv').style.display = t === 'env' ? 'block' : 'none';
   $('tabStar').style.display = t === 'star' ? 'block' : 'none';
   $('tabWorld').style.display = t === 'world' ? 'block' : 'none';
+  $('tabStatus').style.display = t === 'status' ? 'block' : 'none';
+  if (t === 'status') renderStatus();
 }
+$('log').addEventListener('click', () => setTab('status'));   // 1行の記録をタップすると、ようすを開く
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
 
 function word(kind, v) {
@@ -2204,6 +2236,7 @@ function updatePanel() {
   $('event').style.display = ev ? 'block' : 'none';
   if (ev) $('event').innerHTML = `⚠ ${esc(ev.name)}<br><span style="opacity:.75">${esc(ev.sub)}（あと ${fmtLeft(ev.left)}）</span>`;
   updateTime();
+  if (tab === 'status') renderStatus();
 }
 function updateTime() {
   const p = cur; if (!p) return;
@@ -2211,6 +2244,78 @@ function updateTime() {
   $('tAge').textContent = `誕生から ${Math.min(46, Math.floor(p.t / TOTAL * 46))}億年`;
   $('tLeft').textContent = p.state === 'done' ? '' : !p.fate ? `命の判定まで あと ${fmtLeft(ckOf(p) - p.t)}` : `結果まで あと ${fmtLeft(TOTAL - p.t)}`;
 }
+// ---------- 星のようす：うまくいっているかを、ひと目で ----------
+const FIX = { tempLow: '「軌道を内へ」「火山を起こす」で温まる', tempHigh: '「軌道を外へ」「雲を呼ぶ」で冷える', waterLow: '「彗星を呼ぶ」「大地を沈める」で増える',
+  waterHigh: '「大地を隆起」で陸が広がる', airLow: '「火山を起こす」で濃くなる', airHigh: '「小惑星をぶつける」で薄くなる', magLow: '「核を揺らす」で強まる',
+  stabLow: '「月を授ける」や、地軸・自転を整えると落ち着く' };
+const yr = t => `${Math.min(46, Math.floor(t / TOTAL * 46))}億年`;
+function paceWord(p) { const g = p.pace ? p.pace.g : 1; return g >= 1.4 ? '足早' : g >= 1.15 ? 'やや足早' : g <= 1.0 ? 'のんびり' : 'ふつう'; }
+function statusHTML(p) {
+  if (p.gas) return `<div class="stHead">ガスの巨星</div><div class="stSub">命は宿らないが、内側の星を隕石から守っている</div>`;
+  const v = vals(p), { g } = goodCount(p), life = p.fate && p.fate.life, done = p.state === 'done';
+  let head, cls = '', sub = '';
+  // 見通し
+  if (p.state === 'creating') { head = 'まだ時は流れていない'; sub = '気配を整えてから「時を流す」と、命の見込みが上がる'; }
+  else if (!p.fate) {
+    const first = records.filter(r => !r.gas).length === 0, c = first ? 1 : lifeChance(p, g);
+    if (c >= 0.2) { head = '命の兆しが、強く感じられる'; cls = 'good'; }
+    else if (c >= 0.06) { head = '命の兆しが、かすかにある'; cls = 'gold'; }
+    else if (c >= 0.015) { head = '命が生まれるかは、まだわからない'; }
+    else { head = 'このままでは、命は生まれにくい'; cls = 'warn'; }
+    sub = `この星の命の判定は、${Math.round(ckOf(p))}時間目ごろ。いま、ほどよい気配は ${g}つ`;
+  } else if (!life) { head = FATES[p.fate.kind].name; sub = FATES[p.fate.kind].why; cls = p.fate.kind === 'sleep' ? 'gold' : 'warn'; }
+  else if (done) { head = p.fate.short ? '短い奇跡の星' : p.fate.civ ? '文明の星' : '奇跡の惑星'; cls = 'gold'; sub = '46億年の時が流れた'; }
+  else if (p.health < 0.4) { head = '命が弱っている'; cls = 'warn'; sub = `命の元気 ${Math.round(p.health * 100)}%。気配を整えると、また元気になる`; }
+  else if (p.fate.civ) { head = '文明が育っている'; cls = 'gold'; sub = `この星の歩みは「${paceWord(p)}」`; }
+  else if (p.fate.civ === false) { head = '命は育つが、知恵は芽生えなかった'; sub = '陸と森の星として、静かに育っていく'; }
+  else if (p.fate.short) { head = '命は育っているが、恒星の寿命が短い'; cls = 'gold'; sub = '陸にあがる前に、時が尽きそう'; }
+  else if (g >= 4 && p.health >= 0.6) { head = '命は健やかに育っている'; cls = 'good'; sub = `この星の歩みは「${paceWord(p)}」。このままなら、文明に届きそう`; }
+  else { head = '命は育っているが、気配が少し足りない'; cls = 'gold'; sub = `この星の歩みは「${paceWord(p)}」。文明には、ほどよい気配が4つ以上いる`; }
+  let h = `<div class="stHead ${cls}">${head}</div><div class="stSub">${esc(sub)}</div>`;
+  // 歩み：判定 → 海 → 空 → 陸 → 動物 → 文明
+  if (p.state !== 'creating') {
+    const lp = life ? (done ? (p.fate.short ? 0.38 : 1) : lifeProg(p)) : -1, ck = ckOf(p), gp = p.pace ? p.pace.g : 1;
+    const names = ['判定', '海', '空', '陸', '動物', '文明'];
+    const reached = i => i === 0 ? !!p.fate : life && lp >= LIFE_ST[i - 1].at && !(i === 5 && !p.fate.civ);
+    const blocked = i => i > 0 && (p.fate && !life || (life && p.fate.short && i > 2) || (i === 5 && p.fate && p.fate.civ === false));
+    let last = -1; for (let i = 0; i < 6; i++) if (reached(i)) last = i;
+    h += '<div class="stLine">' + names.map((n, i) => `${i ? `<i class="${reached(i) ? 'on' : ''}"></i>` : ''}<span class="${blocked(i) ? 'no' : i === last ? 'now' : reached(i) ? 'on' : ''}">${n}</span>`).join('') + '</div>';
+    if (!done) {
+      let nx = '';
+      if (!p.fate) nx = `次：命の判定　あと ${fmtLeft(ck - p.t)}`;
+      else if (life) {
+        const i = last + 1;
+        if (i <= 5 && !blocked(i)) { const at = ck + LIFE_ST[i - 1].at * (TOTAL - ck) / gp; if (at < TOTAL) nx = `次：${['', '海に命', '空が澄む', '陸に緑', '動物が歩く', '文明'][i]}　あと約 ${fmtLeft(Math.max(0, at - p.t))}`; }
+        if (!nx) nx = `結果まで　あと ${fmtLeft(TOTAL - p.t)}`;
+      }
+      if (nx) h += `<div class="stNext">${nx}</div>`;
+    }
+  }
+  // 気がかり
+  if (!done && !(p.fate && !life)) {
+    const L = [];
+    for (const k of ['temp', 'water', 'air', 'mag', 'stab']) {
+      const x = v[k]; if (isGood(k, x)) continue;
+      const key = k + (x < GOOD_LO ? 'Low' : 'High');
+      const LOW = { temp: '低い', water: '少ない', air: '薄い', mag: '弱い', stab: '不安定' }, HIGH = { temp: '高い', water: '多い', air: '濃い' };
+      L.push(`<li><b>${GNAME[k]}が${x < GOOD_LO ? LOW[k] : HIGH[k]}</b>　<em>${FIX[key] || ''}</em></li>`);
+    }
+    if (life && p.fate.civ === undefined && !p.fate.short) {
+      L.push(`<li class="${g >= 4 ? 'ok' : ''}"><b>${g >= 4 ? '✓' : '・'} ほどよい気配 ${g}/4</b>　<em>文明に届く条件</em></li>`);
+      L.push(`<li class="${p.health >= 0.6 ? 'ok' : ''}"><b>${p.health >= 0.6 ? '✓' : '・'} 命の元気 ${Math.round(p.health * 100)}%</b>　<em>60%以上で文明に届く</em></li>`);
+    }
+    if (L.length) h += `<h5>気がかり</h5><ul>${L.join('')}</ul>`;
+    else if (p.state === 'running') h += `<h5>気がかり</h5><ul><li class="ok"><b>✓ 気配はすべてほどよい</b></li></ul>`;
+  }
+  // いま起きていること
+  const ar = { temp: ['温度', '↑', '↓'], water: ['水', '↑', '↓'], air: ['大気', '↑', '↓'] };
+  if (p.events.length) h += `<h5>いま起きていること</h5><ul>${p.events.map(e => `<li><b>${esc(e.name)}</b>　<em>${Object.entries(e.drift || {}).map(([k, d]) => ar[k][0] + (d > 0 ? ar[k][1] : ar[k][2])).join(' ')}・あと ${fmtLeft(e.left)}</em></li>`).join('')}</ul>`;
+  // 出来事の記録
+  if (p.log.length) h += `<h5>出来事</h5><ul class="stLog">${p.log.slice(-10).reverse().map(l => `<li><em>${yr(l.t)}</em>　${esc(l.s)}</li>`).join('')}</ul>`;
+  return h;
+}
+function renderStatus() { const p = cur; if (p && view === 'planet') setHTML($('tabStatus'), statusHTML(p)); }
+setInterval(() => { if (tab === 'status' && view === 'planet' && !minimized) renderStatus(); }, 1000);
 function renderLog() {
   const p = cur; if (!p) return;
   $('log').innerHTML = p.log.slice(-1).reverse().map(l => `・${Math.min(46, Math.floor(l.t / TOTAL * 46))}億年　${esc(l.s)}`).join('<br>') || '・まだ出来事はない';
