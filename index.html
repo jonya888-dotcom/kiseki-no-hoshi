@@ -113,6 +113,7 @@
   .sheet.dragging{transition:none!important}
   #planetsRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   #planetsRow button{flex:1 1 0;min-width:0;padding:7px 4px;font-size:12.5px;border-radius:10px;letter-spacing:.03em;line-height:1.4}
+  .md.good{color:#aee8c4}.md.care{color:#f3dc96}.md.warn{color:#ffb58a}
   .rock{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 6px;text-align:center;font-size:12.5px;line-height:1.55}
   .rock .dot{width:30px;height:30px;border-radius:50%;margin:0 auto}
   .ring{display:block;width:max-content;margin:2px auto 4px;padding:3px;border-radius:50%;background:conic-gradient(#e8d9a8 var(--p),rgba(255,255,255,.13) 0)}
@@ -587,6 +588,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 21, d: '2026-12-05', s: '星系の画面で、時が流れている星の調子がひと目でわかるようにした。名前の横の小さな光（緑は順調、黄は気がかり、橙は危うい）と、その下の一言で知らせる' },
   { v: 20, d: '2026-12-05', s: '星ごとの歩みのちがいを大きくした。星の画面に「ようす」を足した。命の見込み、いまどこまで育ったか、次に起きること、気がかりとその整え方、いま起きている出来事、これまでの記録が、ひと目でわかる' },
   { v: 19, d: '2026-12-05', s: '星ごとに、命の歩みが少しずつちがうようにした。命の判定が早い星も遅い星もあり、命が生まれてから文明に届くまでの速さも星によってちがう' },
   { v: 18, d: '2026-12-05', s: 'マイページで、音楽と効果音の大きさを、それぞれ好きに変えられるようにした' },
@@ -1614,7 +1616,7 @@ function planetStatus(p) {
   if (!p) return '';
   if (p.gas) return p.gm && p.gm.life ? '✦ 衛星に命' : 'ガスの巨星';
   if (p.state === 'creating') return '時を待つ';
-  if (p.state === 'running') return p.fate && p.fate.life ? '✦ 命が育つ' : `${Math.min(46, Math.floor(p.t / TOTAL * 46))}億年`;
+  if (p.state === 'running') { const st = shortStatus(p), m = p.events.length ? 'warn' : mood(p); return m ? `<span class="md ${m}">${esc(st)}</span>` : esc(st); }
   return p.fate.life ? (p.fate.civ ? '✦ 文明' : '✦ 奇跡') : '眠る星';
 }
 $('btnNewSys').addEventListener('click', () => { save(); openGalaxy(); });
@@ -3195,14 +3197,33 @@ function needsCare(p) {
 const powerFull = p => p.state === 'running' && p.power >= 5;
 // 文明の星から、祈りや問いが届いて待っている
 const awaits = p => p.state === 'done' && (p.prayers > 0 || !!(p.cv && p.cv.q >= 0));
+// 星の調子（第21版）：good 順調・care 気がかり・warn 危うい・'' 時が流れていない／結果が出た
+function mood(p) {
+  if (p.gas || p.state !== 'running') return '';
+  const { g } = goodCount(p);
+  if (!p.fate) {
+    if (records.filter(r => !r.gas).length === 0) return 'good';
+    const c = lifeChance(p, g); return c >= 0.06 ? 'good' : c >= 0.015 ? 'care' : 'warn';
+  }
+  if (!p.fate.life) return '';
+  if (p.health < 0.4) return 'warn';
+  if (p.health < 0.6 || (p.fate.civ === undefined && !p.fate.short && g < 4)) return 'care';
+  return 'good';
+}
+const MOOD_COL = { good: '150,225,170', care: '240,215,130', warn: '255,165,100' };
+function moodText(p) {
+  const m = mood(p), life = p.fate && p.fate.life;
+  if (m === 'good') return life ? '✦ 命が順調' : '○ 順調';
+  if (m === 'care') return life && p.health < 0.6 ? '△ 命が疲れている' : '△ 気がかり';
+  if (m === 'warn') return life ? '⚠ 命が弱っている' : '⚠ 見込みが薄い';
+  return '';
+}
 function shortStatus(p) {
   if (p.gas) return p.gm && p.gm.life ? '✦ 衛星に命' : p.gm && p.gm.life === false ? 'ガスの巨星' : 'ガスの巨星・衛星を見守る';
   if (p.state === 'creating') return '時を待つ';
   if (p.state === 'done') return p.cv && p.cv.q >= 0 ? '✧ 問いが届いている' : p.cv && p.cv.ship ? '✦ 船が旅立った' : p.prayers > 0 ? '✧ 祈りが届いている' : p.fate.life ? (p.fate.civ ? `✦ 文明・${CIV_ST[Math.max(0, civStage(p))].n}` : '✦ 奇跡') : FATES[p.fate.kind].name;
   if (p.events.length) return '⚠ ' + p.events[0].name.replace(/が(始まった|続いている)$/, '');
-  if (p.fate && p.fate.life) return p.health < 0.6 ? '⚠ 命が弱っている' : '✦ 命が育つ';
-  if (goodCount(p).g <= 2) return '⚠ 気配が崩れている';
-  return `${Math.min(46, Math.floor(p.t / TOTAL * 46))}億年`;
+  return moodText(p) || `${Math.min(46, Math.floor(p.t / TOTAL * 46))}億年`;
 }
 function drawSystem(time) {
   const S = sys.S, B = sightBand(sys);
@@ -3276,9 +3297,11 @@ function drawSystem(time) {
     if (needsCare(p)) { const pu = 0.5 + 0.5 * Math.sin(time * 0.006); ctx.strokeStyle = `rgba(255,170,90,${0.5 + 0.5 * pu})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, pr + 9 + pu * 3, 0, 6.2832); ctx.stroke(); }
     else if (awaits(p)) { const pu = 0.5 + 0.5 * Math.sin(time * 0.004); glowDisk(x, y, pr, pr + 18, '255,225,150', 0.25 + 0.2 * pu); ctx.strokeStyle = `rgba(250,220,140,${0.45 + 0.45 * pu})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, pr + 8 + pu * 3, 0, 6.2832); ctx.stroke(); }
     ctx.fillStyle = 'rgba(236,234,244,.9)'; ctx.font = '12.5px serif';
-    ctx.fillText(p.name + (powerFull(p) ? ' ◆' : ''), x, y + pr + 18);
+    const label = p.name + (powerFull(p) ? ' ◆' : ''), md = mood(p);
+    ctx.fillText(label, x, y + pr + 18);
+    if (md) { const lw = ctx.measureText(label).width; glowDisk(x - lw / 2 - 8, y + pr + 14, 0, 6, MOOD_COL[md], 0.5); ctx.fillStyle = `rgb(${MOOD_COL[md]})`; ctx.beginPath(); ctx.arc(x - lw / 2 - 8, y + pr + 14, 2.6, 0, 6.2832); ctx.fill(); }
     const st = shortStatus(p);
-    ctx.font = '11.5px serif'; ctx.fillStyle = st.startsWith('⚠') ? 'rgba(255,190,120,.95)' : st.startsWith('✧') ? 'rgba(250,222,150,.98)' : st.startsWith('✦') ? 'rgba(170,235,200,.9)' : 'rgba(210,212,228,.7)';
+    ctx.font = '11.5px serif'; ctx.fillStyle = st.startsWith('⚠') ? 'rgba(255,190,120,.95)' : st.startsWith('✧') || st.startsWith('△') ? 'rgba(250,222,150,.98)' : st.startsWith('✦') || st.startsWith('○') ? 'rgba(170,235,200,.9)' : 'rgba(210,212,228,.7)';
     ctx.fillText(st, x, y + pr + 33);
   }
   if (searching) {
