@@ -40,7 +40,7 @@
   #hint{position:fixed;left:0;right:0;top:calc(110px + env(safe-area-inset-top));text-align:center;font-size:14.5px;
     letter-spacing:.06em;line-height:1.85;pointer-events:none;transition:opacity .6s;opacity:.85;padding:0 20px}
   button{font-family:inherit;background:rgba(255,255,255,.07);color:#eef;border:1px solid rgba(255,255,255,.25);
-    border-radius:20px;padding:10px 16px;font-size:14px;letter-spacing:.08em;cursor:pointer;min-height:40px}
+    border-radius:18px;padding:8px 14px;font-size:14px;letter-spacing:.06em;cursor:pointer;min-height:38px}
   button:disabled{opacity:.35;cursor:default}
   button.primary{background:rgba(160,200,255,.16);border-color:rgba(190,220,255,.55)}
   button.on{background:rgba(232,217,168,.2);border-color:rgba(232,217,168,.7);color:#f6ecc8}
@@ -149,6 +149,7 @@
   #apInfo .w{grid-column:1/-1}
   #apCost{font-size:11px;opacity:.5;margin:-4px 0 8px}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .row2 button{padding:8px 8px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* 星の画面 */
   #ptime{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;font-size:13px;margin-bottom:8px}
   #ptime b,#ptime span{white-space:nowrap}   /* 言葉の途中で折り返さない。入りきらなければ右側を次の行へ */
@@ -559,6 +560,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 17, d: '2026-12-05', s: '音楽を作りなおした。プラネタリウムのように、ゆっくり移ろう和音と、ときどき瞬く星の音。聴いているうちに大きくなることはない。ボタンをひとまわり小さくし、文字が折り返さないようにした' },
   { v: 16, d: '2026-12-05', s: '画面の文字を減らした。くわしい説明は、小さな札や「?」をタップ（パソコンではマウスを重ねる）すると出るようにした。銀河では、育てている星系だけ名前を出し、ほかは選んだときに出るようにした。星系の説明や装置、マイページのくわしいことは「くわしく」を開くと読めるようにした' },
   { v: 15, d: '2026-12-05', s: '育てた星に名前をつけられるようにした（星の画面の名前の ✎）。記録に、星の小さな姿が並ぶようにした。星系の画面から、待っている星の時をまとめて流せるようにした。銀河から、さっきの星系へひと押しで戻れるようにした。祈りや問いが届いた星が、金色に光るようにした。超新星の予告を読みやすくした。神の位や星読みが上がった知らせを、見のがさないようにした。ラボが空っぽになる・知らせの文字がパネルに重なる、などを直した' },
   { v: 14, d: '2026-12-05', s: 'アプリを裏に回して戻ったときも、離れていた時間ぶん星の時が進むようにした。おかえりなさいと受信箱を、星ごとにまとめた。星の結果が出た瞬間を、もっとはっきり見せるようにした。はじめの案内で拾う原石が巨大にならないようにし、巨大な原石を置く前に知らせるようにした。案内のカードが名前や信号を隠さないようにした。銀河で、育てている星系と手当てが必要な星系がわかるようにし、もう一度タップで入れるようにした。命のある星に小惑星をぶつけるときは確かめるようにした。早送りが速いときは、ボタンが光るようにした' },
@@ -2758,20 +2760,14 @@ function spawnDust(x, y, n) { for (let i = 0; i < n && particles.length < 160; i
 function spawnSpark(x, y, n, c) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 30 + Math.random() * 90; particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 0, life: 0.6 + Math.random() * 0.6, t: 0, c, s: 1.2 + Math.random() * 1.5 }); } }
 
 // ---------- 音 ----------
-let AC = null, master = null, rubGain = null, rubFilter = null, soundOn = true;
+let AC = null, master = null, rubGain = null, rubFilter = null, soundOn = true, bgm = null;
 function initAudio() {
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
-    master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
-    const pad = AC.createGain(); pad.gain.value = 0; pad.connect(master);
-    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.connect(pad);
-    [110, 164.81, 220.5, 329.6].forEach((f, i) => {
-      const o = AC.createOscillator(); o.type = i % 2 ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = (i - 1.5) * 4;
-      const g = AC.createGain(); g.gain.value = 0.03 / (i + 1); o.connect(g); g.connect(lp); o.start();
-    });
-    const lfo = AC.createOscillator(); lfo.frequency.value = 0.07; const lg = AC.createGain(); lg.gain.value = 0.35;
-    lfo.connect(lg); lg.connect(pad.gain); lfo.start();
-    pad.gain.setTargetAtTime(0.55, AC.currentTime, 3);
+    // 音が重なっても大きくなりすぎないように、最後にやわらかく抑える
+    const lim = AC.createDynamicsCompressor(); lim.threshold.value = -20; lim.knee.value = 12; lim.ratio.value = 6; lim.attack.value = 0.01; lim.release.value = 0.4;
+    lim.connect(AC.destination);
+    master = AC.createGain(); master.gain.value = 0.9; master.connect(lim);
     const len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
@@ -2779,8 +2775,63 @@ function initAudio() {
     rubGain = AC.createGain(); rubGain.gain.value = 0;
     src.connect(rubFilter); rubFilter.connect(rubGain); rubGain.connect(master); src.start();
     AC.noiseBuf = buf;
+    startBGM();
   } catch (e) { AC = null; }
 }
+// ---- BGM：プラネタリウムのような、ゆっくり移ろう和音と、ときどき瞬く星の音 ----
+// 和音は16秒ごとにゆっくり入れ替わる。音量は一定で、時間がたっても大きくならない
+const BGM_CHORDS = [
+  [146.83, 220.00, 277.18, 329.63, 440.00],   // D・A・C#・E（Dmaj9 のひびき）
+  [123.47, 185.00, 220.00, 293.66, 369.99],   // B・F#・A・D・F#（Bm7）
+  [98.00, 146.83, 246.94, 277.18, 369.99],    // G・D・B・C#・F#（Gmaj7#11）
+  [110.00, 164.81, 246.94, 293.66, 392.00],   // A・E・B・D・G（Asus のひびき）
+];
+const BGM_STARS = [587.33, 659.25, 739.99, 880.00, 987.77, 1108.73, 1318.51, 1479.98];
+function makeVerb(sec) {
+  const n = Math.floor(AC.sampleRate * sec), ir = AC.createBuffer(2, n, AC.sampleRate);
+  for (let c = 0; c < 2; c++) { const ch = ir.getChannelData(c); for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+  const v = AC.createConvolver(); v.buffer = ir; return v;
+}
+function startBGM() {
+  const bus = AC.createGain(); bus.gain.value = 0; bus.connect(master);
+  bus.gain.setTargetAtTime(1, AC.currentTime + 1, 4);
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.Q.value = 0.3; lp.connect(bus);
+  const verb = makeVerb(5), wet = AC.createGain(); wet.gain.value = 0.55; verb.connect(wet); wet.connect(lp);
+  const dry = AC.createGain(); dry.gain.value = 0.5; dry.connect(lp);
+  // 星の音にだけ、遠くでこだまする響きをつける
+  const dl = AC.createDelay(2), fb = AC.createGain(), dlo = AC.createGain();
+  dl.delayTime.value = 0.62; fb.gain.value = 0.38; dlo.gain.value = 0.5;
+  dl.connect(fb); fb.connect(dl); dl.connect(dlo); dlo.connect(verb);
+  bgm = { bus, verb, dry, dl, ci: 0, nextChord: AC.currentTime + 0.5, nextStar: AC.currentTime + 6 };
+  const voice = (f, t, dur, vol, type) => {
+    const o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o2.type = 'sine'; o.frequency.value = f; o2.frequency.value = f; o2.detune.value = 6;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.35); g.gain.setValueAtTime(vol, t + dur * 0.6); g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(g); o2.connect(g); g.connect(bgm.verb); g.connect(bgm.dry);
+    o.start(t); o2.start(t); o.stop(t + dur + 0.1); o2.stop(t + dur + 0.1);
+  };
+  const tick = () => {
+    if (!AC || AC.state !== 'running' || !soundOn) { // 止まっている間は予定をためない
+      if (AC) { bgm.nextChord = Math.max(bgm.nextChord, AC.currentTime + 0.5); bgm.nextStar = Math.max(bgm.nextStar, AC.currentTime + 4); }
+      return;
+    }
+    const now = AC.currentTime;
+    if (bgm.nextChord < now + 1) {
+      const t = Math.max(now + 0.05, bgm.nextChord), ch = BGM_CHORDS[bgm.ci++ % BGM_CHORDS.length];
+      ch.forEach((f, i) => voice(f, t + i * 0.25, 24, i === 0 ? 0.022 : 0.014, i < 2 ? 'triangle' : 'sine'));
+      bgm.nextChord = t + 16;
+    }
+    if (bgm.nextStar < now + 1) {
+      const t = Math.max(now + 0.05, bgm.nextStar), f = BGM_STARS[Math.floor(Math.random() * BGM_STARS.length)];
+      const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.012, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + 4);
+      o.connect(g); g.connect(bgm.verb); g.connect(bgm.dl); o.start(t); o.stop(t + 4.1);
+      bgm.nextStar = t + 3 + Math.random() * 7;
+    }
+  };
+  setInterval(tick, 400);
+}
+document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend(); else if (soundOn) AC.resume(); });
 function chime(notes, base = 0.1, dur = 3.5, gap = 0.28) {
   if (!AC) return;
   notes.forEach((f, i) => {
@@ -2798,7 +2849,7 @@ function rumble() {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.35, t + 0.15); g.gain.exponentialRampToValueAtTime(0.001, t + 2.2);
   s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + 2.3);
 }
-$('btnSnd').addEventListener('click', () => { soundOn = !soundOn; $('sndIcon').textContent = soundOn ? '♪' : '×'; if (master) master.gain.setTargetAtTime(soundOn ? 0.9 : 0, AC.currentTime, 0.1); });
+$('btnSnd').addEventListener('click', () => { soundOn = !soundOn; $('sndIcon').textContent = soundOn ? '♪' : '×'; if (master) { master.gain.setTargetAtTime(soundOn ? 0.9 : 0, AC.currentTime, 0.1); if (soundOn && AC.state !== 'running') AC.resume(); } });
 
 // ---------- 色と形 ----------
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -3445,7 +3496,7 @@ $('intro').addEventListener('click', () => {
   setTimeout(showWelcome, 900);
 });
 updateBadge();
-if (location.hash === "#debug") window.__kiseki = { resume: h => { hiddenAt = Date.now() - h * 3600000; document.dispatchEvent(new Event('visibilitychange', { bubbles: true })); }, upd: a => checkUpdate(a), sn: h => galaxyTick(h), snAt: i => { const e = galaxy.systems[i]; player.sn = { phase: 'warn', left: 6, x: e.x + 0.12, y: e.y }; }, snSet: n => { player.sn = { phase: 'idle', next: n, x: 0, y: 0, left: 0 }; }, gset: a => { G.a0 = a; G.t0 = performance.now(); }, fx: src => (new Function('p', 'tickPrayer', 'showCard', 'G', 'openGround', src))(cur, tickPrayer, showCard, G, openGround), mk: (size, w, cl) => { const r = makeRock(vault.length, (Math.random() * 1e9) | 0, { size, w }); r.clarity = cl === undefined ? 1 : cl; vault.push(r); if (view === 'system') renderTray(); }, live: () => sys.planets.map(p => [p.name, p.r, p.gas, p.fate && p.fate.life, stabOf(p)]), away: h => { live = false; for (const sy of allSystems()) for (const p of sy.planets) { simulate(p, h); tickPrayer(p, h); } live = true; awayHours = h; showWelcome(); }, ap: () => [apStroke, apScan, curRock && curRock.clarity, player.apPower, CX, CY, R, view], vault: () => vault.length, shards: () => player.shards, sigs: () => sys.signals.filter(sigVisible).map(sg => [CX + Math.cos(sg.ang) * sg.rr * RS, CY + Math.sin(sg.ang) * sg.rr * RS]), give: n => { player.shards += n; savePlayer(); }, rocks: () => sys.rocks.map(r => ({ l: r.label, pot: r.pot, known: r.known })), gpos: i => galXY(galaxy.systems[i]), nsys: () => allSystems().length, state: () => ({ view, n: records.length, speed, planets: sys ? sys.planets.map(p => ({ n: p.name, r: p.r, state: p.state, t: p.t, env: vals(p), fate: p.fate, health: p.health, ev: p.events.map(e => e.id), log: p.log.map(l => l.s) })) : null }), skip: h => { if (cur) simulate(cur, h); }, pos: i => planetXY(sys.planets[i]) };
+if (location.hash === "#debug") window.__kiseki = { audio: () => ({ AC, master }), resume: h => { hiddenAt = Date.now() - h * 3600000; document.dispatchEvent(new Event('visibilitychange', { bubbles: true })); }, upd: a => checkUpdate(a), sn: h => galaxyTick(h), snAt: i => { const e = galaxy.systems[i]; player.sn = { phase: 'warn', left: 6, x: e.x + 0.12, y: e.y }; }, snSet: n => { player.sn = { phase: 'idle', next: n, x: 0, y: 0, left: 0 }; }, gset: a => { G.a0 = a; G.t0 = performance.now(); }, fx: src => (new Function('p', 'tickPrayer', 'showCard', 'G', 'openGround', src))(cur, tickPrayer, showCard, G, openGround), mk: (size, w, cl) => { const r = makeRock(vault.length, (Math.random() * 1e9) | 0, { size, w }); r.clarity = cl === undefined ? 1 : cl; vault.push(r); if (view === 'system') renderTray(); }, live: () => sys.planets.map(p => [p.name, p.r, p.gas, p.fate && p.fate.life, stabOf(p)]), away: h => { live = false; for (const sy of allSystems()) for (const p of sy.planets) { simulate(p, h); tickPrayer(p, h); } live = true; awayHours = h; showWelcome(); }, ap: () => [apStroke, apScan, curRock && curRock.clarity, player.apPower, CX, CY, R, view], vault: () => vault.length, shards: () => player.shards, sigs: () => sys.signals.filter(sigVisible).map(sg => [CX + Math.cos(sg.ang) * sg.rr * RS, CY + Math.sin(sg.ang) * sg.rr * RS]), give: n => { player.shards += n; savePlayer(); }, rocks: () => sys.rocks.map(r => ({ l: r.label, pot: r.pot, known: r.known })), gpos: i => galXY(galaxy.systems[i]), nsys: () => allSystems().length, state: () => ({ view, n: records.length, speed, planets: sys ? sys.planets.map(p => ({ n: p.name, r: p.r, state: p.state, t: p.t, env: vals(p), fate: p.fate, health: p.health, ev: p.events.map(e => e.id), log: p.log.map(l => l.s) })) : null }), skip: h => { if (cur) simulate(cur, h); }, pos: i => planetXY(sys.planets[i]) };
 requestAnimationFrame(loop);
 })();
 </script>
