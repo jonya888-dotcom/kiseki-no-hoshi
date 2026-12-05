@@ -124,6 +124,15 @@
     .rock .dot{width:24px;height:24px}
     .rock button{min-height:32px;padding:5px 0}
   }
+  /* 背の低い画面では、星系のパネルを「保管庫」と「星」のタブに分けて、高さを半分にする（第24版） */
+  #trayTabs{display:none;opacity:1;letter-spacing:.04em}
+  #trayTabs button{min-height:30px;padding:0 12px;font-size:12.5px}
+  #tray.tabbed #trayTabs{display:flex}
+  #tray.tabbed #vaultHead{display:none}
+  #tray.tabbed h3{opacity:1;align-items:center}
+  #tray.tabbed h3 #apLeft{opacity:.7}
+  #tray.tabbed[data-tt=rocks] #planetsRow,#tray.tabbed[data-tt=rocks] #btnStartAll{display:none!important}
+  #tray.tabbed[data-tt=stars] #rocks{display:none}
   .md.good{color:#aee8c4}.md.care{color:#f3dc96}.md.warn{color:#ffb58a}
   .rock{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 6px;text-align:center;font-size:12.5px;line-height:1.55}
   .rock .dot{width:30px;height:30px;border-radius:50%;margin:0 auto}
@@ -228,8 +237,8 @@
   #intro p{font-size:clamp(13px,4vw,16px);line-height:2.4;letter-spacing:.12em;white-space:nowrap;margin:0;opacity:0;transition:opacity 2.2s}
   #intro .tap{font-size:12px;margin-top:56px;letter-spacing:.35em;opacity:0;transition:opacity 1.5s}
   #msg{pointer-events:none;z-index:5;opacity:0;transition:opacity 1s;justify-content:flex-start;padding-top:calc(110px + env(safe-area-inset-top))}
-  #msg h1{font-weight:400;font-size:22px;letter-spacing:.25em;margin:0 0 8px;text-wrap:balance;padding:0 14px;text-shadow:0 0 18px rgba(160,200,255,.5)}
-  #msg div{font-size:14.5px;opacity:.85;letter-spacing:.1em;line-height:1.8}
+  #msg h1{font-weight:400;font-size:22px;letter-spacing:.25em;margin:0 0 8px;text-wrap:balance;padding:0 14px;text-shadow:0 0 18px rgba(160,200,255,.5),0 0 3px rgba(0,0,10,.95),0 0 10px rgba(0,0,10,.85),0 1px 18px rgba(0,0,10,.7)}
+  #msg div{font-size:14.5px;opacity:.92;letter-spacing:.1em;line-height:1.8;text-shadow:0 0 3px rgba(0,0,10,1),0 0 8px rgba(0,0,10,.9),0 1px 14px rgba(0,0,10,.75)}   /* 明るい星の上でも読めるよう、暗いにじみ */
   /* タップ（またはマウスを重ねる）と出る、くわしい説明の吹き出し */
   #tip{position:fixed;z-index:30;max-width:min(80vw,300px);background:rgba(16,18,38,.97);border:1px solid rgba(232,217,168,.45);border-radius:12px;
     padding:8px 12px;font-size:12.5px;line-height:1.7;letter-spacing:.03em;display:none;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5);text-align:left}
@@ -249,6 +258,7 @@
   #msg.toast{inset:auto;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:86vw;padding:9px 18px 8px;
     background:rgba(18,20,42,.95);border:1px solid rgba(232,217,168,.45);border-radius:14px;z-index:22;box-shadow:0 8px 24px rgba(0,0,0,.45)}
   #msg.toast h1{font-size:15px;letter-spacing:.12em;margin:0 0 1px;padding:0;text-shadow:none}
+  #msg.toast div{text-shadow:none}
   #msg.toast div{font-size:12.5px;line-height:1.6;letter-spacing:.04em}
   #card{z-index:6}
   #card .name{font-size:19px;letter-spacing:.18em}
@@ -361,7 +371,7 @@
 
 <button id="btnLastSys" style="display:none"></button>
 <div id="tray" class="sheet">
-  <h3><span id="vaultHead">保管庫</span><span id="apLeft"></span></h3>
+  <h3><span id="vaultHead">保管庫</span><span id="trayTabs" class="seg"><button data-tt="rocks"></button><button data-tt="stars"></button></span><span id="apLeft"></span></h3>
   <div id="rocks"></div>
   <div id="planetsRow"></div>
   <button id="btnStartAll" class="primary" style="width:100%;margin-top:8px;display:none"></button>
@@ -500,6 +510,7 @@
 <div id="card" class="sheet">
   <div class="name"></div>
   <div class="type"></div>
+  <div id="cardHint" style="display:none;font-size:12.5px;line-height:1.7;border-left:2px solid rgba(232,217,168,.5);padding:2px 0 2px 10px;margin:8px 0 10px;color:#efe4c4"></div>
   <table></table>
   <div id="cardCiv" style="display:none;border:1px solid rgba(255,214,140,.25);border-radius:12px;padding:10px 12px;margin:6px 0 8px"></div>
   <div id="cardQ" style="display:none;border:1px solid rgba(232,217,168,.35);border-radius:12px;padding:10px 12px;margin:6px 0 8px">
@@ -530,6 +541,15 @@
   <button class="close" id="inboxClose">閉じる</button>
 </div>
 
+<div id="waitSheet" class="sheet">
+  <h3><span>待つ間に</span></h3>
+  <div style="font-size:13px;line-height:1.8;opacity:.85;margin-bottom:10px">この星は、命の判定までしばらく時を重ねる。<br>そのあいだに、こんなこともできる</div>
+  <div style="display:grid;gap:6px">
+    <button id="wsGal">ほかの星系も育てる</button>
+    <button id="wsSearch">原石をもうひとつ探す</button>
+    <button id="wsStay" class="primary">このまま星を眺める</button>
+  </div>
+</div>
 <div id="welcome" class="sheet">
   <h3><span>おかえりなさい</span><span id="wcTime"></span></h3>
   <div id="wcBody" style="font-size:13.5px;line-height:1.8;margin-bottom:10px"></div>
@@ -601,6 +621,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 24, d: '2026-12-05', s: '星の上に出る知らせを、明るい星の上でも読めるようにした。知らせの数字は、手当てが要ることと節目だけ数えるようにした（目の前で見た知らせや、害のない出来事は数えない）。命が生まれなかった星のカードに、次へのヒントを出すようにした。問いが届いた星は、開くとすぐ答えられるようにした。創世の記憶を見終えたら、結果のカードに戻るようにした。はじめの案内のあとに「待つ間に」できることを出すようにした。背の低い画面では、星系のパネルを「保管庫」と「星」に分けた' },
   { v: 23, d: '2026-12-05', s: '画面のすみずみを点検して、重なりや押しにくいところを直した。鑑定の数字の重なり、星系で星の名前どうしがぶつかる、置く場所を選ぶと説明に輪が重なる、背の低い画面で星がパネルに隠れる、文字の変な折り返し、小さすぎるボタン（案内をとばす・名前の✎）など' },
   { v: 22, d: '2026-12-05', s: 'ラボで、原石の「透け・研磨」の数字がパネルに隠れていたのを直した（1つのときは原石の上、2つのときは下に出す）。ラボの下のボタンを低くした' },
   { v: 21, d: '2026-12-05', s: '星系の画面で、時が流れている星の調子がひと目でわかるようにした。名前の横の小さな光（緑は順調、黄は気がかり、橙は危うい）と、その下の一言で知らせる' },
@@ -690,7 +711,7 @@ function layout(ease) {
   if (layoutView !== null && layoutView !== view) {
     // 星や星系、地上を開いたときは、メニューを閉じた状態から始める（眺めるのが先、操作したいときに開く）
     const v = view;
-    if (AUTO_MIN.includes(v)) queueMicrotask(() => { if (view === v && !placing && !searching && !(player.tut >= 0)) { setMin(true); layout(); } });
+    if (AUTO_MIN.includes(v)) queueMicrotask(() => { if (view === v && !placing && !searching && !(player.tut >= 0) && !(v === 'planet' && cur && awaits(cur))) { setMin(true); layout(); } });   // 問いや祈りが待っている星は、カードを開いたまま
     else if (minimized) { minimized = false; document.body.classList.remove('min'); }
   }
   CX = W / 2; const m = minimized;
@@ -708,7 +729,7 @@ function layout(ease) {
 }
 // パネルやメニューが出ているときは、星・原石・銀河を、上の文字とパネルの間に収まるように寄せる
 let base = null;
-const FIT_SHEETS = ['tray', 'appraise', 'panel', 'card', 'starInfo', 'galInfo', 'searchBar', 'placeBar', 'lab', 'vaultSheet', 'peek', 'btnLastSys'];
+const FIT_SHEETS = ['waitSheet', 'tray', 'appraise', 'panel', 'card', 'starInfo', 'galInfo', 'searchBar', 'placeBar', 'lab', 'vaultSheet', 'peek', 'btnLastSys'];
 function fitToSheets() {
   if (!base) return;
   document.body.classList.toggle('giOpen', view === 'galaxy' && $('galInfo').style.display === 'block');
@@ -1036,6 +1057,7 @@ $('btnLab').addEventListener('click', openLab);
 // ---------- 状態 ----------
 let view = 'intro';
 let skipSave = false;
+let trayTab = null;   // 背の低い画面での、星系のパネルのタブ（rocks / stars）
 let galaxy = null, sys = null, cur = null, selSys = null, curRock = null, placing = null, tab = 'env';
 let rot = [1, 0, 0, 0, 1, 0, 0, 0, 1], scale = 0, scaleTarget = 1, lastTouch = -9999;
 const SPEEDS = [1, 10, 100, 1000];   // 時の速さ
@@ -1387,7 +1409,16 @@ function tutTick() {
 }
 setInterval(tutTick, 350);
 $('chSkip').addEventListener('click', () => { player.tut = -1; savePlayer(); tutTick(); });
-$('chOk').addEventListener('click', () => { player.tut = -1; savePlayer(); tutTick(); showMsg('案内はここまで', 'マイページの「遊び方」から、いつでも見返せる', 4); });
+$('chOk').addEventListener('click', () => {
+  player.tut = -1; savePlayer(); tutTick();
+  // 案内の終わり：長い待ち時間に、次にできることを1回だけ見せる（第24版）
+  if (view === 'planet') { $('panel').style.display = 'none'; $('waitSheet').style.display = 'block'; layout(true); }
+  else showMsg('案内はここまで', 'マイページの「遊び方」から、いつでも見返せる', 4);
+});
+function closeWait() { $('waitSheet').style.display = 'none'; }
+$('wsGal').addEventListener('click', () => { closeWait(); save(); openGalaxy(); });
+$('wsSearch').addEventListener('click', () => { closeWait(); save(); if (cur && cur.sy) { sys = cur.sy; showSystem(); startSearch(); } });
+$('wsStay').addEventListener('click', () => { closeWait(); if (view === 'planet' && cur) { $('panel').style.display = 'block'; updatePanel(); } showMsg('案内はここまで', 'マイページの「遊び方」から、いつでも見返せる', 4); });
 $('mpTut').addEventListener('click', () => { player.tut = 0; savePlayer(); closeOverlays(); openGalaxy(); $('chText').dataset.k = ''; tutTick(); });
 function closeOverlays() { $('records').style.display = 'none'; $('mypage').style.display = 'none'; }
 function openVault() {
@@ -1589,7 +1620,7 @@ const tempAtS = (S, r) => clamp(0.53 + (S.hz - r) / S.half * 0.15);
 const tempAt = r => tempAtS(sys.S, r);
 function showSystem() {
   if (sys && sys.home) { player.lastSys = sys.home.id; }
-  view = 'system'; cur = null; curRock = null; placing = null; searching = false; layout(); setNav(false);
+  view = 'system'; cur = null; curRock = null; placing = null; searching = false; trayTab = null; layout(); setNav(false);
   hideSheets(); $('tray').style.display = 'block'; $('btnBack').style.display = 'inline-block'; $('btnBack').textContent = '← 銀河へ';
   renderSystemInfo();
   searching = false;
@@ -1631,7 +1662,7 @@ function planetStatus(p) {
   if (!p) return '';
   if (p.gas) return p.gm && p.gm.life ? '✦ 衛星に命' : 'ガスの巨星';
   if (p.state === 'creating') return '時を待つ';
-  if (p.state === 'running') { const st = shortStatus(p), m = p.events.length ? 'warn' : mood(p); return m ? `<span class="md ${m}">${esc(st)}</span>` : esc(st); }
+  if (p.state === 'running') { const st = shortStatus(p), m = p.events.some(e => e.harm !== false) ? 'warn' : mood(p); return m ? `<span class="md ${m}">${esc(st)}</span>` : esc(st); }
   return p.fate.life ? (p.fate.civ ? '✦ 文明' : '✦ 奇跡') : '眠る星';
 }
 $('btnNewSys').addEventListener('click', () => { save(); openGalaxy(); });
@@ -1870,18 +1901,21 @@ function seedLife(p, seed) {
 
 // ---------- 時の流れ ----------
 let inbox = [], offlineNew = 0;
-function note(p, title, sub, big) {
+// 知らせの重さ（第24版）：ただの記録（何も悪いことが起きなかった・命の歩みの途中）は、数字に数えず、ほかの画面では出さない
+const isQuiet = (title, sub) => /^[0-9]+億年前$|^1万年前$/.test(title) || /守った|守られた|受け止めた|引き寄せた/.test(sub || '');
+function note(p, title, sub, big, soft) {   // soft：害のない出来事（ただの記録として扱う）
   p.log.push({ t: Math.round(p.t * 10) / 10, s: title });
   if (p.log.length > 20) p.log.shift();
+  const quiet = big && (soft || isQuiet(title, sub)), seen = live && cur === p && view === 'planet';   // 目の前で見た知らせは、読んだことにする
   if (big && p.sy && p.sy.home && title !== '時が流れはじめた') {
-    inbox.push({ at: Date.now(), s: p.sy.home.id, n: p.name, title, sub, read: false, off: !live });
+    inbox.push({ at: Date.now(), s: p.sy.home.id, n: p.name, title, sub, read: quiet || seen, off: !live && !quiet, q: quiet || undefined });
     if (inbox.length > 80) inbox.shift();
-    if (!live) offlineNew++;
+    if (!live && !quiet) offlineNew++;
     updateBadge();
   }
   if (!live) return;
-  if (cur === p && view === 'planet') { if (big) showMsg(title, sub, 4.5); renderLog(); }
-  else if ((view === 'system' || view === 'galaxy') && big) showMsg(title, `${view === 'galaxy' ? p.sy.home.name + '・' : ''}${p.name}　${sub}`, 4);
+  if (cur === p && view === 'planet') { if (big) showMsg(title, sub, quiet ? 3 : 4.5); renderLog(); }
+  else if ((view === 'system' || view === 'galaxy') && big && !quiet) showMsg(title, `${view === 'galaxy' ? p.sy.home.name + '・' : ''}${p.name}　${sub}`, 4);
 }
 function simulate(p, dh) {
   while (dh > 1e-6 && p.state === 'running') { const s = Math.min(dh, 0.25); step(p, s); dh -= s; }
@@ -2061,7 +2095,11 @@ function triggerEvent(p) {
   const total = EVENTS.reduce((a, e) => a + e.w, 0); let u = Math.random() * total, E = EVENTS[0];
   for (const e of EVENTS) { u -= e.w; if (u <= 0) { E = e; break; } }
   const hasLife = p.fate && p.fate.life;
-  if (E.drift) { p.events.push({ id: E.id, name: E.name, sub: E.sub, left: E.dur, drift: E.drift }); note(p, E.name, E.sub, true); if (cur === p && live) updatePanel(); return; }
+  if (E.drift) {
+    // 続いても気配がほどよい範囲から外れない出来事は、ただの記録にする
+    const harm = Object.entries(E.drift).some(([k, d]) => { const v = p.envT[k], w = clamp(v + d * E.dur); return offGood(k, w) > offGood(k, v) + 0.005; });
+    p.events.push({ id: E.id, name: E.name, sub: E.sub, left: E.dur, drift: E.drift, harm }); note(p, E.name, E.sub, true, !harm); if (cur === p && live) updatePanel(); return;
+  }
   if (E.id === 'flare') {
     if (p.mag >= 0.5) note(p, '恒星フレア', '強い磁場が、星を守った', true);
     else { p.envT.air = clamp(p.envT.air - 0.15); if (hasLife) p.health -= 0.3; note(p, '恒星フレア', '磁場が弱く、大気がはがされた', true); }
@@ -2425,12 +2463,28 @@ document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click',
   updatePanel(); save();
 }));
 
+// 命が生まれなかった・途絶えた星の、次へのヒント（第24版）
+const NEXT_HINT = {
+  tempLow: '次は、命の帯の内側寄りに置くか、「軌道を内へ」「火山を起こす」で温めよう',
+  tempHigh: '次は、命の帯の外側寄りに置くか、「軌道を外へ」「雲を呼ぶ」で冷やそう',
+  waterLow: '次は、氷の多い原石を選ぶか、「彗星を呼ぶ」で水を増やそう',
+  waterHigh: '次は、氷の少ない原石を選ぶか、「大地を隆起」で陸を広げよう',
+  airLow: '次は、炭素の多い原石や大きめの原石を選ぶか、「火山を起こす」で大気を濃くしよう',
+  airHigh: '次は、「小惑星をぶつける」で大気を薄くしてみよう',
+  magLow: '次は、鉄の多い原石を選ぶか、「核を揺らす」で磁場を強めよう',
+  stabLow: '次は、「月を授ける」で揺れをおさめよう。ほかの星と軌道が近すぎないかも見てみよう',
+  sleep: '気配は揃っていた。素質の高い原石や、命の星のそばだと、奇跡が起きやすい',
+  extinct: '命が弱ったら、「ようす」の気がかりを見て、早めに整えよう',
+};
 function showCard(p) {
   const isLife = p.fate.life, F = FATES[p.fate.kind];
   $('card').querySelector('.name').textContent = p.name;
   $('card').querySelector('.type').innerHTML = isLife
     ? (p.fate.short ? '✦ 短い奇跡の星<br><span style="opacity:.75">命は海で生まれた。けれど恒星の寿命が尽き、陸にはあがれなかった</span>' : p.fate.civ ? '✦ 文明の星 — 命は知恵を得て、夜に街の灯りがともった' : '✦ 奇跡の惑星 — 命が宿り、育っていった')
     : `${F.name}<br><span style="opacity:.75">${F.why}</span>`;
+  const hint = !isLife && !p.gas ? NEXT_HINT[p.fate.kind] : '';
+  $('cardHint').style.display = hint ? 'block' : 'none';
+  $('cardHint').textContent = hint ? hint + (p.fate.kind !== 'extinct' && p.fate.kind !== 'sleep' ? '。時を流す前に「ようす」を開くと、命の見込みがわかる' : '') : '';
   const v = vals(p);
   const comp = p.rock.w.map((x, i) => [COMPS[i].name, x]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, x]) => `${n} ${Math.round(x * 100)}%`).join('・');
   $('card').querySelector('table').innerHTML =
@@ -2497,7 +2551,7 @@ function endReplay() {
   if (!replay) return;
   const p = replay.p; p.env = { ...replay.env }; p.sea = seaLevel(p); delete p.rp; p.moonS = p.moon ? 1 : 0;
   replay = null; $('replayCap').style.display = 'none'; $('peek').style.display = '';
-  if (view === 'planet' && cur === p) showCard(p);
+  if (view === 'planet' && cur === p) { setMin(false); showCard(p); }   // 見終わったら、結果のカードに戻る
   if (wcPending) { wcPending = false; showWelcome(); }
   pumpMoments();   // 見ている間に届いた知らせを、ここから順に
 }
@@ -2772,7 +2826,7 @@ function openStarSelect() {
 
 
 // ---------- UI 共通 ----------
-function hideSheets() { if (replay && !replay.starting) { const r2 = replay; replay = null; r2.p.env = { ...r2.env }; r2.p.sea = seaLevel(r2.p); delete r2.p.rp; $('replayCap').style.display = 'none'; $('peek').style.display = ''; } setMin(false); placing = null; for (const id of ['groundBar', 'tray', 'appraise', 'panel', 'card', 'starInfo', 'galInfo', 'devices', 'searchBar', 'placeBar', 'lab', 'vaultSheet', 'welcome']) $(id).style.display = 'none'; }
+function hideSheets() { if (replay && !replay.starting) { const r2 = replay; replay = null; r2.p.env = { ...r2.env }; r2.p.sea = seaLevel(r2.p); delete r2.p.rp; $('replayCap').style.display = 'none'; $('peek').style.display = ''; } setMin(false); placing = null; for (const id of ['groundBar', 'tray', 'appraise', 'panel', 'card', 'starInfo', 'galInfo', 'devices', 'searchBar', 'placeBar', 'lab', 'vaultSheet', 'welcome', 'waitSheet']) $(id).style.display = 'none'; }
 // ---------- 恒星のスペック ----------
 function starSpecHTML(S, sy) {
   const rows = [['表面温度', S.K], ['明るさ', S.lum], ['大きさ', S.rad], ['重さ', S.mass], ['寿命', S.life],
@@ -3205,7 +3259,7 @@ function drawGalaxy(time) {
 // 今、手当てが必要か（出来事が起きている・命が弱っている・判定前に気配が崩れている）
 function needsCare(p) {
   if (p.state !== 'running') return false;
-  if (p.events.length) return true;
+  if (p.events.some(e => e.harm !== false)) return true;   // 害のない出来事では光らせない
   if (p.fate && p.fate.life) return p.health < 0.6;
   return goodCount(p).g <= 2;
 }
@@ -3237,7 +3291,8 @@ function shortStatus(p) {
   if (p.gas) return p.gm && p.gm.life ? '✦ 衛星に命' : p.gm && p.gm.life === false ? 'ガスの巨星' : 'ガスの巨星・衛星を見守る';
   if (p.state === 'creating') return '時を待つ';
   if (p.state === 'done') return p.cv && p.cv.q >= 0 ? '✧ 問いが届いている' : p.cv && p.cv.ship ? '✦ 船が旅立った' : p.prayers > 0 ? '✧ 祈りが届いている' : p.fate.life ? (p.fate.civ ? `✦ 文明・${CIV_ST[Math.max(0, civStage(p))].n}` : '✦ 奇跡') : FATES[p.fate.kind].name;
-  if (p.events.length) return '⚠ ' + p.events[0].name.replace(/が(始まった|続いている)$/, '');
+  const he = p.events.find(e => e.harm !== false);
+  if (he) return '⚠ ' + he.name.replace(/が(始まった|続いている)$/, '');
   return moodText(p) || `${Math.min(46, Math.floor(p.t / TOTAL * 46))}億年`;
 }
 function drawSystem(time) {
@@ -3606,8 +3661,15 @@ function updateLastSys() {
   if ((b.style.display === 'block') !== !!show) b.style.display = show ? 'block' : 'none';
 }
 $('btnLastSys').addEventListener('click', () => { const e = galaxy.systems[player.lastSys]; if (e && e.sys) { sys = e.sys; showSystem(); } });
+$('trayTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; trayTab = b.dataset.tt; renderTrayLite(); layout(true); });
 function renderTrayLite() {
   const full = sys.planets.length >= 3, done = full && sys.planets.every(p => p.state === 'done');
+  const tabbed = innerHeight < 720 && sys.planets.length > 0 && vault.length > 0, t = $('tray');
+  if (trayTab === null) trayTab = player.tut >= 0 || (!sys.planets.some(p => awaits(p) || needsCare(p) || p.state === 'creating') && !full) ? 'rocks' : 'stars';
+  t.classList.toggle('tabbed', tabbed); t.dataset.tt = trayTab;
+  const tb = $('trayTabs').children;
+  tb[0].textContent = `保管庫 ${vault.length}`; tb[1].textContent = `星 ${sys.planets.length}/3`;
+  tb[0].classList.toggle('on', trayTab === 'rocks'); tb[1].classList.toggle('on', trayTab === 'stars');
   // 3つ置き終えたら、次は別の星系へ、とそっと知らせる
   $('btnNewSys').style.display = full ? 'block' : 'none';
   $('btnNewSys').classList.toggle('primary', done);
