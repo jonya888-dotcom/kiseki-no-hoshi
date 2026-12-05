@@ -218,8 +218,11 @@
   .g .w{font-size:14.5px;letter-spacing:.04em}
   .g .w.ok{color:#bfe8c8}
   #log{font-size:12.5px;opacity:.75;line-height:1.7;margin-top:8px;min-height:18px}
-  #powerRow{font-size:11px;opacity:.8;letter-spacing:.1em;display:flex;justify-content:space-between;margin-bottom:8px}
-  #powerRow b{font-weight:400;letter-spacing:.3em;color:#e8d9a8}
+  .powerRow{font-size:12px;opacity:.92;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}
+  .powerRow b{font-weight:400;color:#e8d9a8}
+  .powerRow>span,.powerRow>b{white-space:nowrap}
+  .powerRow .pwD{letter-spacing:.06em;font-size:12px}
+  .powerRow .ii{margin-left:2px}
   .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .acts button{padding:8px 2px;font-size:13.5px;min-height:52px;letter-spacing:.03em;border-radius:10px;line-height:1.35}
   .acts button small{display:block;font-size:11px;opacity:.7;letter-spacing:0}
@@ -635,6 +638,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 26, d: '2026-12-06', s: '神の力が、15分に1つ戻るようになった。ためておける数も8つに増えた。残りと、次に戻るまでの時間が、ひと目でわかるようにした' },
   { v: 25, d: '2026-12-05', s: '「はじめの案内をもう一度見る」を、遊びを止めずにめくれる紙芝居にした。保管庫がいっぱいのときはラボへ案内するようにした。知らせと画面の文字が重ならないように、ボタンの文字が切れないように整えた' },
   { v: 24, d: '2026-12-05', s: '星の上に出る知らせを、明るい星の上でも読めるようにした。知らせの数字は、手当てが要ることと節目だけ数えるようにした（目の前で見た知らせや、害のない出来事は数えない）。命が生まれなかった星のカードに、次へのヒントを出すようにした。問いが届いた星は、開くとすぐ答えられるようにした。創世の記憶を見終えたら、結果のカードに戻るようにした。はじめの案内のあとに「待つ間に」できることを出すようにした。背の低い画面では、星系のパネルを「保管庫」と「星」に分けた' },
   { v: 23, d: '2026-12-05', s: '画面のすみずみを点検して、重なりや押しにくいところを直した。鑑定の数字の重なり、星系で星の名前どうしがぶつかる、置く場所を選ぶと説明に輪が重なる、背の低い画面で星がパネルに隠れる、文字の変な折り返し、小さすぎるボタン（案内をとばす・名前の✎）など' },
@@ -793,7 +797,7 @@ function updatePeek() {
   if (view === 'system') { const n = vault.length; t = n ? `保管庫 ${n}個・原石を探す` : '原石を探す・保管庫'; act = n > 0 && sys && sys.planets.length < 3; }
   else if (view === 'planet' && cur) {
     if (cur.state === 'creating') { t = '御業をかけて、時を流す'; act = true; }
-    else if (cur.state === 'running') { t = cur.events.length ? `気配と御業　⚠ ${(EVENTS.find(e => e.id === cur.events[0].id) || { name: '出来事' }).name}` : '気配と御業'; act = cur.events.length > 0 || cur.power >= 5; }
+    else if (cur.state === 'running') { t = cur.events.length ? `気配と御業　⚠ ${(EVENTS.find(e => e.id === cur.events[0].id) || { name: '出来事' }).name}` : '気配と御業'; act = cur.events.length > 0; }
     else { t = '星の記録'; act = cur.prayers > 0 || !!(cur.cv && cur.cv.q >= 0); if (act) t = cur.cv && cur.cv.q >= 0 ? '星の記録　✧ 問いが届いている' : '星の記録　✧ 祈りが届いている'; }
   }
   else if (view === 'ground') t = 'この場所のこと・星へ戻る';
@@ -887,7 +891,8 @@ const FATES = {
   gas:       { name: 'ガスの巨星',         why: '命は宿らないが、星系を静かに見守っている' },
 };
 const GOOD_LO = 0.38, GOOD_HI = 0.68;
-const TOTAL = 60, CHECK = 15, REGEN = 4;        // 時間（実時間の「時」）
+const TOTAL = 60, CHECK = 15, REGEN = 0.25, POWER_MAX = 8;   // POWER_MAX：神の力をためておける数（第26版で5から8）
+// 時間は実時間の「時」。REGEN：神の力が1つ戻るまで（15分。第26版で4時間から）
 const LIFE_ST = [
   { at: 0,    y: '40億年前', s: '海の中で、小さな命が生まれた' },
   { at: 0.2,  y: '25億年前', s: '命が空気をつくり、空が青く澄んだ' },
@@ -1423,6 +1428,7 @@ function tutTick() {
   if (minimized && ['system', 'planet'].includes(view) && el) setMin(false);
 }
 setInterval(tutTick, 350);
+setInterval(() => { if (view === 'planet' && cur && cur.state === 'running') renderPower(cur); }, 1000);   // 神の力の「あと○分」を刻む
 $('chSkip').addEventListener('click', () => { player.tut = -1; savePlayer(); tutTick(); });
 $('chOk').addEventListener('click', () => {
   player.tut = -1; savePlayer(); tutTick();
@@ -1854,7 +1860,7 @@ function makePlanet(r, rr, sv, sy) {
     lifeAng: new Float32Array(NV), glow: new Float32Array(NV), fauna: [],
     envT: { temp, water, air }, env: { temp, water, air },
     mag: clamp(0.15 + w[IRON] * 0.6 + S.mag + (r.jitter - 0.5) * 0.1), tilt: 0.1 + rand() * 0.55, spin: 0.2 + rand() * 0.7,
-    moon: false, moonA: -1.2, moonS: 0, power: 5, powerT: 0, t: 0, cloud: 0,
+    moon: false, moonA: -1.2, moonS: 0, power: POWER_MAX, powerT: 0, t: 0, cloud: 0,
     state: r.size === 'g' ? 'done' : 'creating', fate: null, health: 1, lifeSeed: -1, events: [], log: [], stageShown: -1, recorded: false, sea: 0, pace: null,
   };
   if (sv) {
@@ -1953,7 +1959,7 @@ function step(p, s) {
   p.t += s;
   p.hist = p.hist || [];   // 創世の記憶：1時間ごとに星の姿を書き留める
   if (p.t >= p.hist.length) p.hist.push([+p.t.toFixed(2), +p.env.temp.toFixed(3), +p.envT.water.toFixed(3), +p.envT.air.toFixed(3), p.moon ? 1 : 0]);
-  p.powerT += s; while (p.powerT >= REGEN) { p.powerT -= REGEN; if (p.power < 5) { p.power++; if (cur === p && live) updatePanel(); } }
+  p.powerT += s; while (p.powerT >= REGEN) { p.powerT -= REGEN; if (p.power < POWER_MAX) { p.power++; if (cur === p && live) updatePanel(); } }
   if (p.sy && p.sy.S.binary) p.envT.temp = clamp(p.envT.temp + Math.sin(p.t * 0.8) * 0.018 * s);   // 連星：2つの太陽で温度が季節のように揺れる
   // イベント
   if (Math.random() < s / 7) triggerEvent(p);
@@ -2271,6 +2277,16 @@ function word(kind, v) {
   return v < 0.25 ? T[0] : v < GOOD_LO ? T[1] : v <= GOOD_HI ? T[2] : v < 0.8 ? T[3] : T[4];
 }
 const isGood = (k, v) => v >= GOOD_LO && (k === 'mag' || k === 'stab' || v <= GOOD_HI);
+// 神の力：残り・最大・次に戻るまでを、ひと目でわかるように（第26版）
+function renderPower(p) {
+  if (!p) return;
+  const run = p.state === 'running', n = p.power;
+  const right = p.state === 'done' ? '' : !run ? '時を流すと戻る'
+    : n >= POWER_MAX ? '満ちている' : `<span${n === 0 ? ' style="color:#ffc890"' : ''}>あと${fmtLeft(REGEN - p.powerT)}で1つ戻る</span>`;
+  const tip = `御業を1回使うと、1つ減る。時を流している間、${Math.round(REGEN * 60)}分ごとに1つ戻る（最大${POWER_MAX}つ）。満ちている間は戻らないので、気軽に使っていい`;
+  const html = `<span>神の力 <b class="pwN">${n}/${POWER_MAX}</b><i class="ii" ${tipAttr(tip)}>?</i></span><b class="pwD">${'◆'.repeat(n)}${'◇'.repeat(Math.max(0, POWER_MAX - n))}</b><span>${right}</span>`;
+  document.querySelectorAll('.powerRow').forEach(el => { if (el.innerHTML !== html) el.innerHTML = html; });
+}
 function fmtLeft(hours) {
   const sec = hours * 3600 / speed;
   if (sec < 90) return `${Math.max(1, Math.round(sec))}秒`;
@@ -2301,9 +2317,7 @@ function updatePanel() {
     g.querySelector('i').style.width = (Math.max(0.02, v[k]) * 100) + '%';
     const w = g.querySelector('.w'); w.textContent = word(k, v[k]); w.className = 'w' + (isGood(k, v[k]) ? ' ok' : '');
   });
-  const pw = `<span>神の力</span><b>${'◆'.repeat(p.power)}${'◇'.repeat(5 - p.power)}</b><span>${p.power < 5 && p.state === 'running' ? '次まで ' + fmtLeft(REGEN - p.powerT) : ''}</span>`;
-  document.querySelectorAll('.powerRow').forEach(el => { el.id = ''; el.innerHTML = pw; el.style.cssText = 'font-size:11px;opacity:.8;letter-spacing:.1em;display:flex;justify-content:space-between;gap:6px;margin-bottom:8px'; });
-  document.querySelectorAll('.powerRow b').forEach(b => { b.style.cssText = 'font-weight:400;letter-spacing:.25em;color:#e8d9a8'; });
+  renderPower(p);
   document.querySelectorAll('[data-act]').forEach(b => { b.disabled = p.power <= 0 || p.state === 'done' || (b.dataset.act === 'moon' && p.moon) || (b.dataset.act === 'ring' && (p.ring || rankLv() < 1)); });
   document.querySelectorAll('[data-act]').forEach(b => {
     const a = b.dataset.act; let sm = b.querySelector('small'); if (!sm) return;
@@ -2487,7 +2501,7 @@ document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click',
   }
   astArm = null; b.classList.remove('arm'); clearTimeout(astT);
   p.power--; ACTS[a](p);
-  if (p.state === 'running' && p.power === 4) p.powerT = Math.min(p.powerT, REGEN);
+  if (p.state === 'running' && p.power === POWER_MAX - 1) p.powerT = Math.min(p.powerT, REGEN);
   if (a === 'volcano' && p.rock.size === 's' && records.length < 3) showHint('小さな星は、大気を引き留めにくい');
   updatePanel(); save();
 }));
@@ -3292,7 +3306,6 @@ function needsCare(p) {
   if (p.fate && p.fate.life) return p.health < 0.6;
   return goodCount(p).g <= 2;
 }
-const powerFull = p => p.state === 'running' && p.power >= 5;
 // 文明の星から、祈りや問いが届いて待っている
 const awaits = p => p.state === 'done' && (p.prayers > 0 || !!(p.cv && p.cv.q >= 0));
 // 星の調子（第21版）：good 順調・care 気がかり・warn 危うい・'' 時が流れていない／結果が出た
@@ -3397,7 +3410,7 @@ function drawSystem(time) {
     if (needsCare(p)) { const pu = 0.5 + 0.5 * Math.sin(time * 0.006); ctx.strokeStyle = `rgba(255,170,90,${0.5 + 0.5 * pu})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, pr + 9 + pu * 3, 0, 6.2832); ctx.stroke(); }
     else if (awaits(p)) { const pu = 0.5 + 0.5 * Math.sin(time * 0.004); glowDisk(x, y, pr, pr + 18, '255,225,150', 0.25 + 0.2 * pu); ctx.strokeStyle = `rgba(250,220,140,${0.45 + 0.45 * pu})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, pr + 8 + pu * 3, 0, 6.2832); ctx.stroke(); }
     ctx.fillStyle = 'rgba(236,234,244,.9)'; ctx.font = '12.5px serif';
-    const label = p.name + (powerFull(p) ? ' ◆' : ''), md = mood(p), st = shortStatus(p);
+    const label = p.name, md = mood(p), st = shortStatus(p);
     const lw = ctx.measureText(label).width; ctx.font = '11.5px serif'; const bw = Math.max(lw + (md ? 22 : 0), ctx.measureText(st).width) + 6; ctx.font = '12.5px serif';
     const hit = (y0) => lblBoxes.some(b => Math.abs(b.x - x) < (b.w + bw) / 2 && y0 < b.y1 && y0 + 34 > b.y0);
     let ly = y + pr + 18; if (hit(y + pr + 5) && !hit(y - pr - 40)) ly = y - pr - 26;
