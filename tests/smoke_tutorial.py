@@ -34,7 +34,9 @@ async def main():
         await pg.click('#apPlace'); await pg.wait_for_timeout(700)
         await shot(6); print(await step())
         cx,cy = await pg.evaluate("[__kiseki.ap()[4], __kiseki.ap()[5]]"); RS = await pg.evaluate("Math.min(innerWidth*0.46,(innerHeight-78*0.6)*0.3)")
-        await pg.mouse.click(cx+RS*0.5, cy+3); await pg.wait_for_timeout(800)
+        await pg.mouse.click(cx+RS*0.5, cy+3); await pg.wait_for_timeout(500)
+        # 場所を選んでから「ここに置く」で決める
+        await pg.click('#plOk'); await pg.wait_for_timeout(800)
         print(await step())
         # パネルに合わせて星系の図がなめらかに動くので、止まってからタップする
         prev = None
