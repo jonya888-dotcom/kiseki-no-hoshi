@@ -26,7 +26,7 @@
   #info .rn,#info [data-tip]{pointer-events:auto;cursor:pointer}
   #info .nw{white-space:nowrap}
   .rnIco{font-size:12px;opacity:.45;margin-left:6px;letter-spacing:0}
-  #giRename{border:0;background:none;min-height:0;padding:0 4px;font-size:13px;opacity:.5;color:inherit}
+  #giRename{border:0;background:none;min-height:36px;min-width:36px;padding:0 8px;margin:-10px 0;font-size:13px;opacity:.5;color:inherit}
   #updBar{position:fixed;left:50%;top:calc(90px + env(safe-area-inset-top));transform:translateX(-50%);z-index:21;display:none;
     border-radius:999px;padding:8px 16px;font-size:13px;min-height:0;white-space:nowrap;background:#221f17;border:1px solid rgba(244,214,140,.6);color:#f4e6bc;box-shadow:0 0 18px rgba(244,214,140,.25)}
   #updBar b{font-weight:400;text-decoration:underline;text-underline-offset:3px}
@@ -113,6 +113,17 @@
   .sheet.dragging{transition:none!important}
   #planetsRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   #planetsRow button{flex:1 1 0;min-width:0;padding:7px 4px;font-size:12.5px;border-radius:10px;letter-spacing:.03em;line-height:1.4}
+  @media (max-width:370px){
+    .acts button{font-size:12px;letter-spacing:-.02em;padding:8px 0}
+    .seg button{padding:0 9px}
+    .mpSet>span{white-space:nowrap}
+  }
+  @media (max-height:700px){   /* 背の低い画面：星系が見えるよう、パネルを詰める */
+    #planetsRow button{padding:5px 4px;line-height:1.25;font-size:12px}
+    .rock{padding:6px 5px;line-height:1.4}
+    .rock .dot{width:24px;height:24px}
+    .rock button{min-height:32px;padding:5px 0}
+  }
   .md.good{color:#aee8c4}.md.care{color:#f3dc96}.md.warn{color:#ffb58a}
   .rock{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 6px;text-align:center;font-size:12.5px;line-height:1.55}
   .rock .dot{width:30px;height:30px;border-radius:50%;margin:0 auto}
@@ -125,7 +136,8 @@
   .rock .q{opacity:.75;min-height:34px}
   .rock button{width:100%;padding:7px 0;font-size:13px;min-height:36px;margin-top:4px;border-radius:8px;letter-spacing:.05em}
   .rock .rb{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-  .rock .q{min-height:0}
+  .rock .q{min-height:0;font-size:12px;letter-spacing:0}
+  .rock .q span{white-space:nowrap}
   .rock.used{opacity:.5}
   #btnNewSys{width:100%;margin-top:8px;display:none;font-size:13px;padding:8px;min-height:38px}
   /* パネルが画面より高くなっても、上のボタン（← 星系へ など）を隠さない */
@@ -265,7 +277,7 @@
   #coach.top{bottom:auto;top:calc(92px + env(safe-area-inset-top))}
   @keyframes chIn{from{opacity:0;transform:translateY(-8px)}}
   .chHead{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;letter-spacing:.15em;color:#f4d68c;margin-bottom:4px}
-  #chSkip{border:0;background:none;min-height:0;padding:4px 0;font-size:11.5px;opacity:.6;letter-spacing:.05em}
+  #chSkip{border:0;background:none;min-height:36px;padding:8px 8px;margin:-8px -8px -8px 0;font-size:11.5px;opacity:.6;letter-spacing:.05em}
   #chText small{display:block;font-size:12.5px;opacity:.7;margin-top:2px}
   body.tut #hint{display:none}
   .tutT{animation:tutPulse 1.6s ease-in-out infinite!important;border-color:rgba(244,214,140,.95)!important;position:relative;z-index:2}
@@ -401,7 +413,7 @@
     <div class="acts">
       <button data-act="comet">彗星を呼ぶ<small>水が増え、冷える</small></button>
       <button data-act="volcano">火山を起こす<small>大気が増え、温まる</small></button>
-      <button data-act="asteroid">小惑星をぶつける<small>大気を吹き飛ばす</small></button>
+      <button data-act="asteroid">小惑星を<wbr>ぶつける<small>大気を吹き飛ばす</small></button>
       <button data-act="ring">環をかける<small id="ringNote">隕石を受け止める・1度</small></button>
       <button data-act="cloud">雲を呼ぶ<small>冷えて、雨が降る</small></button>
       <button data-act="raise">大地を隆起<small>陸が広がる</small></button>
@@ -589,6 +601,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 23, d: '2026-12-05', s: '画面のすみずみを点検して、重なりや押しにくいところを直した。鑑定の数字の重なり、星系で星の名前どうしがぶつかる、置く場所を選ぶと説明に輪が重なる、背の低い画面で星がパネルに隠れる、文字の変な折り返し、小さすぎるボタン（案内をとばす・名前の✎）など' },
   { v: 22, d: '2026-12-05', s: 'ラボで、原石の「透け・研磨」の数字がパネルに隠れていたのを直した（1つのときは原石の上、2つのときは下に出す）。ラボの下のボタンを低くした' },
   { v: 21, d: '2026-12-05', s: '星系の画面で、時が流れている星の調子がひと目でわかるようにした。名前の横の小さな光（緑は順調、黄は気がかり、橙は危うい）と、その下の一言で知らせる' },
   { v: 20, d: '2026-12-05', s: '星ごとの歩みのちがいを大きくした。星の画面に「ようす」を足した。命の見込み、いまどこまで育ったか、次に起きること、気がかりとその整え方、いま起きている出来事、これまでの記録が、ひと目でわかる' },
@@ -1593,7 +1606,7 @@ function rockDot(r) {
   return `background:radial-gradient(circle at 35% 35%,rgb(${c.map(v => Math.min(255, v + 60)).join(',')}),rgb(${c.join(',')}) 55%,rgb(${d.join(',')}))`;
 }
 function rockQ(r) {   // わかっていることだけを、短く1〜2行で（わからないことは書かない）
-  const a = [r.clarity >= thMain(r) ? COMPS[r.main].name : '', r.clarity >= thSize(r) ? SIZES[r.size].name : ''].filter(Boolean).join('・');
+  const a = [r.clarity >= thMain(r) ? COMPS[r.main].name : '', r.clarity >= thSize(r) ? SIZES[r.size].name : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('・');   // 折り返すなら「・」のところで
   return a + (dev('reson') && r.clarity >= 0.5 ? '<br>' + potStars(r) : '');
 }
 function renderTray() {
@@ -1718,7 +1731,7 @@ function openAppraise(r) {
   hideSheets(); $('appraise').style.display = 'block';
   $('info').innerHTML = `<b>${r.label}を鑑定する</b><br>${COMPS[r.main].look}原石`;
   apStroke = 0; apScan = 0; pad = null; trail.length = 0;
-  showHint(records.length === 0 ? '研磨パッドで原石を撫でよう<br><span style="font-size:12.5px;opacity:.75">ゲージがたまると、観測装置がスキャンして中身が透ける</span>' : '撫でてゲージをため、スキャンしよう');
+  showHint(records.length === 0 ? '研磨パッドで原石を撫でよう<br><span style="font-size:12.5px;opacity:.75">ゲージがたまると、中身が透けて見える</span>' : '撫でてゲージをため、スキャンしよう');
   updateAppraise();
 }
 function updateAppraise() {
@@ -2877,7 +2890,7 @@ cv.addEventListener('pointerup', e => {
     if (e2 && e2 === selSys && $('galInfo').style.display === 'block') { used = true; $('giGo').click(); }
     else if (e2) { used = true; openGalInfo(e2); }
   }
-  if (view === 'system' && placing) { used = true; const rr = sysR(e.clientX, e.clientY); if (rr >= 0.14 && rr <= 1) { placing.sel = rr; renderPlaceBar(); if (minimized) setMin(false); } }
+  if (view === 'system' && placing) { used = true; const rr = sysR(e.clientX, e.clientY); if (rr >= 0.14 && rr <= 1) { placing.sel = rr; showHint(''); renderPlaceBar(); if (minimized) setMin(false); } }   // 選んだら、上の説明は下の札に任せて消す
   else if (view === 'system' && tap && searching) { const sg = nearestSignal(e.clientX, e.clientY); if (sg) { used = true; collect(sg); } }
   else if (view === 'system' && tap) {
     {
@@ -3272,6 +3285,7 @@ function drawSystem(time) {
       glowDisk(x1 + (x2 - x1) * k, y1 + (y2 - y1) * k, 0, 6, '160,240,200', 0.7);
     }
   }
+  const lblBoxes = [];   // 名前どうしが重なるときは、あとの星の名前を星の上に出す
   for (const p of sys.planets) {
     ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(CX, CY, p.r * RS, 0, 6.2832); ctx.stroke();
@@ -3299,12 +3313,15 @@ function drawSystem(time) {
     if (needsCare(p)) { const pu = 0.5 + 0.5 * Math.sin(time * 0.006); ctx.strokeStyle = `rgba(255,170,90,${0.5 + 0.5 * pu})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, pr + 9 + pu * 3, 0, 6.2832); ctx.stroke(); }
     else if (awaits(p)) { const pu = 0.5 + 0.5 * Math.sin(time * 0.004); glowDisk(x, y, pr, pr + 18, '255,225,150', 0.25 + 0.2 * pu); ctx.strokeStyle = `rgba(250,220,140,${0.45 + 0.45 * pu})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, pr + 8 + pu * 3, 0, 6.2832); ctx.stroke(); }
     ctx.fillStyle = 'rgba(236,234,244,.9)'; ctx.font = '12.5px serif';
-    const label = p.name + (powerFull(p) ? ' ◆' : ''), md = mood(p);
-    ctx.fillText(label, x, y + pr + 18);
-    if (md) { const lw = ctx.measureText(label).width; glowDisk(x - lw / 2 - 8, y + pr + 14, 0, 6, MOOD_COL[md], 0.5); ctx.fillStyle = `rgb(${MOOD_COL[md]})`; ctx.beginPath(); ctx.arc(x - lw / 2 - 8, y + pr + 14, 2.6, 0, 6.2832); ctx.fill(); }
-    const st = shortStatus(p);
+    const label = p.name + (powerFull(p) ? ' ◆' : ''), md = mood(p), st = shortStatus(p);
+    const lw = ctx.measureText(label).width; ctx.font = '11.5px serif'; const bw = Math.max(lw + (md ? 22 : 0), ctx.measureText(st).width) + 6; ctx.font = '12.5px serif';
+    const hit = (y0) => lblBoxes.some(b => Math.abs(b.x - x) < (b.w + bw) / 2 && y0 < b.y1 && y0 + 34 > b.y0);
+    let ly = y + pr + 18; if (hit(y + pr + 5) && !hit(y - pr - 40)) ly = y - pr - 26;
+    lblBoxes.push({ x, w: bw, y0: ly - 13, y1: ly + 21 });
+    ctx.fillText(label, x, ly);
+    if (md) { glowDisk(x - lw / 2 - 8, ly - 4, 0, 6, MOOD_COL[md], 0.5); ctx.fillStyle = `rgb(${MOOD_COL[md]})`; ctx.beginPath(); ctx.arc(x - lw / 2 - 8, ly - 4, 2.6, 0, 6.2832); ctx.fill(); }
     ctx.font = '11.5px serif'; ctx.fillStyle = st.startsWith('⚠') ? 'rgba(255,190,120,.95)' : st.startsWith('✧') || st.startsWith('△') ? 'rgba(250,222,150,.98)' : st.startsWith('✦') || st.startsWith('○') ? 'rgba(170,235,200,.9)' : 'rgba(210,212,228,.7)';
-    ctx.fillText(st, x, y + pr + 33);
+    ctx.fillText(st, x, ly + 15);
   }
   if (searching) {
     ctx.font = '11.5px serif';
@@ -3417,9 +3434,10 @@ function drawScanner(Rs, time, compact) {
     const a1 = curRock.clarity >= 1 ? '' : `透け ${Math.round(curRock.clarity * 100)}%　`, w1 = ctx.measureText(a1).width, w2 = ctx.measureText(stat).width, x0 = CX - (w1 + w2) / 2, ty = labSel.length === 2 ? CY + ring + 22 : CY - ring - 16;   // 1つのときは上、2つのときは下
     ctx.fillStyle = `rgba(${cyan},.85)`; ctx.fillText(a1, x0, ty); ctx.fillStyle = `rgba(${gold},.9)`; ctx.fillText(stat, x0 + w1, ty);
   } else {
-    ctx.fillStyle = `rgba(${cyan},.8)`; ctx.font = '12px serif'; ctx.textAlign = 'left';
-    ctx.fillText(`観測装置　透け具合 ${Math.round(curRock.clarity * 100)}%`, CX - ring, CY + ring + 24);
-    ctx.textAlign = 'right'; ctx.fillStyle = `rgba(${gold},.85)`; ctx.fillText(stat, CX + ring, CY + ring + 24);
+    // 鑑定：原石の下に、真ん中そろえの1行で（せまい画面でも左右が重ならない）
+    ctx.font = '12px serif'; ctx.textAlign = 'left';
+    const a1 = `透け具合 ${Math.round(curRock.clarity * 100)}%　`, w1 = ctx.measureText(a1).width, x0 = CX - (w1 + ctx.measureText(stat).width) / 2;
+    ctx.fillStyle = `rgba(${cyan},.8)`; ctx.fillText(a1, x0, CY + ring + 24); ctx.fillStyle = `rgba(${gold},.85)`; ctx.fillText(stat, x0 + w1, CY + ring + 24);
   }
   ctx.textAlign = 'center';
   // 撫でた跡のきらめき
