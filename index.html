@@ -566,6 +566,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 19, d: '2026-12-05', s: '星ごとに、命の歩みが少しずつちがうようにした。命の判定が早い星も遅い星もあり、命が生まれてから文明に届くまでの速さも星によってちがう' },
   { v: 18, d: '2026-12-05', s: 'マイページで、音楽と効果音の大きさを、それぞれ好きに変えられるようにした' },
   { v: 17, d: '2026-12-05', s: '音楽を作りなおした。プラネタリウムのように、ゆっくり移ろう和音と、ときどき瞬く星の音。聴いているうちに大きくなることはない。ボタンをひとまわり小さくし、文字が折り返さないようにした' },
   { v: 16, d: '2026-12-05', s: '画面の文字を減らした。くわしい説明は、小さな札や「?」をタップ（パソコンではマウスを重ねる）すると出るようにした。銀河では、育てている星系だけ名前を出し、ほかは選んだときに出るようにした。星系の説明や装置、マイページのくわしいことは「くわしく」を開くと読めるようにした' },
@@ -1120,7 +1121,7 @@ function serSys(sy) {
   return { star: sy.star, power: sy.power, signals: sy.signals, respawn: sy.respawn,
     rocks: sy.rocks.map(serRock),
     planets: sy.planets.map(p => ({ k: p.rock.k, r: p.r, ang: p.ang, envT: p.envT, mag: p.mag, tilt: p.tilt, spin: p.spin, moon: p.moon,
-      power: p.power, powerT: p.powerT, t: p.t, state: p.state, fate: p.fate, health: p.health, lifeSeed: p.lifeSeed, events: p.events, log: p.log.slice(-12), cloud: p.cloud, stageShown: p.stageShown, recorded: p.recorded, prayers: p.prayers || 0, prayT: p.prayT || 0, relicTaken: !!p.relicTaken, cv: p.cv || null, hist: p.hist || null, ring: !!p.ring, gm: p.gm || null, nm: p.name !== p.rock.name ? p.name : undefined })) };
+      power: p.power, powerT: p.powerT, t: p.t, state: p.state, fate: p.fate, health: p.health, lifeSeed: p.lifeSeed, events: p.events, log: p.log.slice(-12), cloud: p.cloud, stageShown: p.stageShown, recorded: p.recorded, prayers: p.prayers || 0, prayT: p.prayT || 0, relicTaken: !!p.relicTaken, cv: p.cv || null, hist: p.hist || null, ring: !!p.ring, gm: p.gm || null, nm: p.name !== p.rock.name ? p.name : undefined, pace: p.pace || undefined })) };
 }
 function deserSys(entry, d) {
   if (d.star && STARS[d.star]) entry.star = d.star;   // 前から育てている星系は、恒星の種類を引き継ぐ
@@ -1755,11 +1756,11 @@ function makePlanet(r, rr, sv, sy) {
     envT: { temp, water, air }, env: { temp, water, air },
     mag: clamp(0.15 + w[IRON] * 0.6 + S.mag + (r.jitter - 0.5) * 0.1), tilt: 0.1 + rand() * 0.55, spin: 0.2 + rand() * 0.7,
     moon: false, moonA: -1.2, moonS: 0, power: 5, powerT: 0, t: 0, cloud: 0,
-    state: r.size === 'g' ? 'done' : 'creating', fate: null, health: 1, lifeSeed: -1, events: [], log: [], stageShown: -1, recorded: false, sea: 0,
+    state: r.size === 'g' ? 'done' : 'creating', fate: null, health: 1, lifeSeed: -1, events: [], log: [], stageShown: -1, recorded: false, sea: 0, pace: null,
   };
   if (sv) {
     Object.assign(p, { ang: sv.ang, envT: { ...sv.envT }, env: { ...sv.envT }, mag: sv.mag, tilt: sv.tilt, spin: sv.spin, moon: sv.moon, moonS: sv.moon ? 1 : 0,
-      power: sv.power, powerT: sv.powerT, t: sv.t, state: sv.state, fate: sv.fate, health: sv.health, lifeSeed: sv.lifeSeed, events: sv.events || [], log: sv.log || [], cloud: sv.cloud || 0, stageShown: sv.stageShown, recorded: sv.recorded, prayers: sv.prayers || 0, prayT: sv.prayT || 0, relicTaken: !!sv.relicTaken, cv: sv.cv || null, hist: sv.hist || null, ring: !!sv.ring, ringS: sv.ring ? 1 : 0, gm: sv.gm || null });
+      power: sv.power, powerT: sv.powerT, t: sv.t, state: sv.state, fate: sv.fate, health: sv.health, lifeSeed: sv.lifeSeed, events: sv.events || [], log: sv.log || [], cloud: sv.cloud || 0, stageShown: sv.stageShown, recorded: sv.recorded, prayers: sv.prayers || 0, prayT: sv.prayT || 0, relicTaken: !!sv.relicTaken, cv: sv.cv || null, hist: sv.hist || null, ring: !!sv.ring, ringS: sv.ring ? 1 : 0, gm: sv.gm || null, pace: sv.pace || null });
     if (p.lifeSeed >= 0) seedLife(p, p.lifeSeed);
   }
   p.sea = seaLevel(p);
@@ -1803,7 +1804,18 @@ function goodCount(p) {
   }
   return { g, worst };
 }
-const lifeProg = p => clamp((p.t - CHECK) / (TOTAL - CHECK));
+// 星ごとの歩み（2026-12-05、第19版）：命の判定の時刻と、命が育つ速さが星ごとに少しちがう
+// p.pace = { c: 判定の時刻の倍率, g: 育つ速さの倍率 }。前からある星（pace なし）は、これまでどおり 1
+const ckOf = p => CHECK * (p.pace ? p.pace.c : 1);
+const lpAt = (p, t) => clamp((t - ckOf(p)) / (TOTAL - ckOf(p)) * (p.pace ? p.pace.g : 1));
+const lifeProg = p => lpAt(p, p.t);
+function rollPace(p) {
+  // はじめの1個目の星は、案内のためにふつうの歩みにする
+  const first = records.filter(r => !r.gas).length === 0 && !allSystems().some(sy => sy.planets.some(q => q !== p && q.fate && q.fate.life));
+  if (first) return { c: 1, g: 1 };
+  const r = Math.random, c = 0.75 + 0.45 * (r() + r()) / 2, g = 0.92 + 0.36 * (r() + r()) / 2;   // 真ん中寄りに散らす
+  return { c: +c.toFixed(3), g: +g.toFixed(3) };
+}
 function seedLife(p, seed) {
   p.lifeSeed = seed;
   for (let i = 0; i < NV; i++) p.lifeAng[i] = Math.acos(Math.max(-1, Math.min(1, DX[i] * DX[seed] + DY[i] * DY[seed] + DZ[i] * DZ[seed])));
@@ -1849,7 +1861,7 @@ function step(p, s) {
   if (p.events.some(e => e.left <= 0)) { p.events = p.events.filter(e => e.left > 0); if (cur === p && live) updatePanel(); }
   if (p.mag < GOOD_LO) p.envT.air = clamp(p.envT.air - 0.006 * s);   // 磁場が弱いと、大気が少しずつはがれる
   p.cloud = Math.max(0, p.cloud - s * 0.06);
-  if (!p.fate && p.t >= CHECK) decide(p);
+  if (!p.fate && p.t >= ckOf(p)) decide(p);
   else if (p.fate && p.fate.life) {
     const { g, worst } = goodCount(p);
     if (g <= 2) p.health -= 0.05 * s * (1.2 - 0.4 * p.rock.pot); else if (g >= 4) p.health = Math.min(1, p.health + 0.03 * s);
@@ -2038,6 +2050,8 @@ function decide(p) {
     setTimeout(() => checkQuests(p), 10);
     note(p, '奇跡の惑星が生まれた', seeds.length && !first ? `${seeds[0].name}から届いた命の種が、芽吹いた` : `${LIFE_ST[0].y} — ${LIFE_ST[0].s}`, true);
     if (live) chime([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.07, 4.5);
+    const pg = p.pace ? p.pace.g : 1;
+    if (pg >= 1.22) note(p, 'この星の命は、足早に育ちそうだ'); else if (pg <= 1.03 && p.pace && !first) note(p, 'この星の命は、ゆっくり歩むようだ');
   } else {
     p.fate = { life: false, kind: worst || 'sleep' };
     note(p, FATES[p.fate.kind].name + 'になった', FATES[p.fate.kind].why, true);
@@ -2195,13 +2209,13 @@ function updateTime() {
   const p = cur; if (!p) return;
   if (p.state === 'creating') { $('tAge').textContent = 'まだ時は流れていない'; $('tLeft').textContent = `時を流すと、結果まで ${fmtLeft(TOTAL)}`; return; }
   $('tAge').textContent = `誕生から ${Math.min(46, Math.floor(p.t / TOTAL * 46))}億年`;
-  $('tLeft').textContent = p.state === 'done' ? '' : !p.fate ? `命の判定まで あと ${fmtLeft(CHECK - p.t)}` : `結果まで あと ${fmtLeft(TOTAL - p.t)}`;
+  $('tLeft').textContent = p.state === 'done' ? '' : !p.fate ? `命の判定まで あと ${fmtLeft(ckOf(p) - p.t)}` : `結果まで あと ${fmtLeft(TOTAL - p.t)}`;
 }
 function renderLog() {
   const p = cur; if (!p) return;
   $('log').innerHTML = p.log.slice(-1).reverse().map(l => `・${Math.min(46, Math.floor(l.t / TOTAL * 46))}億年　${esc(l.s)}`).join('<br>') || '・まだ出来事はない';
 }
-function startTime(p) { p.state = 'running'; p.t = 0; p.powerT = 0; note(p, '時が流れはじめた', `命の判定まで ${fmtLeft(CHECK)}`, true); }
+function startTime(p) { p.state = 'running'; p.t = 0; p.powerT = 0; if (!p.pace) p.pace = rollPace(p); note(p, '時が流れはじめた', `命の判定まで ${fmtLeft(ckOf(p))}`, true); }
 $('btnStart').addEventListener('click', () => {
   const p = cur; if (!p || p.state !== 'creating') return;
   startTime(p);
@@ -2894,7 +2908,7 @@ function fillRock(r) {
 }
 function lifeVis(p) {
   if (!p.fate || !p.fate.life) return { sea: 0, sky: 0, land: 0, fauna: 0, civ: 0 };
-  const lp = p.rp != null ? Math.min(p.fate.short ? 0.38 : 1, clamp((p.rp - CHECK) / (TOTAL - CHECK))) : p.state === 'done' ? (p.fate.short ? 0.38 : 1) : lifeProg(p);
+  const lp = p.rp != null ? Math.min(p.fate.short ? 0.38 : 1, lpAt(p, p.rp)) : p.state === 'done' ? (p.fate.short ? 0.38 : 1) : lifeProg(p);
   const L = { sea: smooth(0, 0.12, lp), sky: smooth(0.2, 0.35, lp), land: smooth(0.45, 0.65, lp), fauna: smooth(0.7, 0.85, lp) };
   L.civ = p.fate.civ ? smooth(0.88, 0.97, lp) * (p.rp != null ? 0.35 : civLv(p) || 0.35) : 0;
   if (p.fate.short) { L.land = 0; L.fauna = 0; L.civ = 0; }
