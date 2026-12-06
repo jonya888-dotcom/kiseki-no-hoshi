@@ -39,18 +39,17 @@
   .chrTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .chrTop h3{font-weight:400;font-size:16px;letter-spacing:.18em;margin:0}
   #chrSub{font-size:12px;opacity:.65;margin:4px 0 14px;letter-spacing:.06em}
-  #chrList{list-style:none;margin:0;padding:0 0 0 14px;border-left:1px solid rgba(232,217,168,.3)}
-  #chrList li{position:relative;padding:0 0 12px 4px;font-size:14px;line-height:1.6}
-  #chrList li::before{content:'';position:absolute;left:-19px;top:7px;width:9px;height:9px;border-radius:50%;background:#1b1d33;border:1px solid rgba(232,217,168,.6)}
-  #chrList li.era{padding:4px 0 8px 0;font-size:12px;letter-spacing:.15em;color:#e8d9a8;opacity:.9}
-  #chrList li.era::before{background:#e8d9a8;border-color:#e8d9a8}
-  #chrList li.st{color:#ffe2a0}
-  #chrList li.st::before{background:#ffd68c;border-color:#ffd68c}
-  #chrList li.b::before{background:rgba(232,217,168,.6)}
-  #chrList li.a{font-size:12.5px;opacity:.6}
-  #chrList li.a::before{width:5px;height:5px;left:-17px;top:9px}
-  #chrList li.q{opacity:.8}
-  #chrList small{display:block;font-size:12px;opacity:.7}
+  .chrT{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.55}
+  .chrT th{width:4.6em;text-align:right;vertical-align:top;font-weight:400;font-size:12px;color:#e8d9a8;padding:6px 10px 6px 0;white-space:nowrap;border-right:1px solid rgba(232,217,168,.3)}
+  .chrT td{padding:6px 0 6px 12px;vertical-align:top}
+  .chrT tr.yr th,.chrT tr.yr td{border-top:1px solid rgba(255,255,255,.07)}
+  .chrT tr:first-child th,.chrT tr:first-child td{border-top:0}
+  .chrT tr.st td{color:#ffe2a0}
+  .chrT tr.b td{font-weight:500}
+  .chrT tr.a td{font-size:12.5px;opacity:.6}
+  .chrT tr.q td{opacity:.8}
+  .chrT tr.now th,.chrT tr.now td{color:#a8d8b0;font-size:12px;border-top:1px dashed rgba(168,216,176,.4)}
+  .chrT small{display:block;font-size:12px;opacity:.7;font-weight:400}
   #records li.hasChr{cursor:pointer}
   .chrIn{color:#e8d9a8;white-space:nowrap;padding:6px 0}
   .chrLink{color:#e8d9a8;opacity:.8;white-space:nowrap}
@@ -208,8 +207,8 @@
   #ptime b{font-weight:400;font-size:15.5px;letter-spacing:.1em}
   #ptime span{opacity:.75;font-size:12.5px;text-align:right}
   #event{display:none;font-size:13.5px;line-height:1.6;background:rgba(255,170,90,.12);border:1px solid rgba(255,190,120,.35);border-radius:10px;padding:6px 10px;margin-bottom:8px}
-  #tabs{display:grid;grid-template-columns:.8fr .9fr 1.15fr 1.25fr;gap:4px;margin-bottom:8px}
-  #tabs button{padding:7px 0;font-size:13px;min-height:38px;border-radius:8px;letter-spacing:.02em;white-space:nowrap}
+  #tabs{display:grid;grid-template-columns:.62fr .78fr 1.12fr 1.3fr .62fr;gap:4px;margin-bottom:8px}
+  #tabs button{padding:7px 0;font-size:12.5px;min-height:38px;border-radius:8px;letter-spacing:.02em;white-space:nowrap}
   /* ようす */
   #tabStatus{font-size:13px;line-height:1.7}
   .stHead{font-size:15px;letter-spacing:.06em;margin:2px 0 2px}
@@ -428,7 +427,7 @@
 <div id="panel" class="sheet">
   <div id="ptime"><b id="tAge"></b><span id="tLeft"></span></div>
   <div id="event"></div>
-  <div id="tabs"><button data-tab="env" class="on">気配</button><button data-tab="status">ようす</button><button data-tab="star">星を動かす</button><button data-tab="world">環境を変える</button></div>
+  <div id="tabs"><button data-tab="env" class="on">気配</button><button data-tab="status">ようす</button><button data-tab="star">星を動かす</button><button data-tab="world">環境を変える</button><button data-tab="chron">年表</button></div>
   <div id="tabEnv">
     <div id="gauges">
       <div class="g" data-k="temp"><div class="l">温度</div><span class="b"><i></i></span><div class="w"></div></div>
@@ -443,6 +442,7 @@
     <button class="btnGround" style="width:100%;margin-top:8px;padding:8px;font-size:13px;min-height:36px">地上を眺める</button>
   </div>
   <div id="tabStatus" style="display:none"></div>
+  <div id="tabChron" style="display:none"></div>
   <div id="tabStar" style="display:none">
     <div class="powerRow"></div>
     <div class="acts">
@@ -535,7 +535,7 @@
 <div id="replayCap"><div id="rcYear"></div><div id="rcText"></div><div style="font-size:11.5px;opacity:.5;margin-top:6px">タップで終わる</div></div>
 <div id="chron"><div class="chrCard">
   <div class="chrTop"><h3 id="chrTitle"></h3><button id="chrClose">とじる</button></div>
-  <div id="chrSub"></div><ol id="chrList"></ol>
+  <div id="chrSub"></div><div id="chrList"></div>
 </div></div>
 <div id="tutBook" class="overlay"><div class="rnCard">
   <div class="chHead"><span id="tbStep"></span><button id="tbClose" style="border:0;background:none;min-height:36px;padding:8px;margin:-8px -8px -8px 0;font-size:12px;opacity:.7">とじる</button></div>
@@ -668,6 +668,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 30, d: '2026-12-06', s: '星の画面に「年表」タブを足した。年表を、左に年・右に出来事の表の形にした。いまの位置もわかる' },
   { v: 29, d: '2026-12-06', s: '星の画面で、知らせと神の力の文字が重なっていたのを直した。結果のカードに「命がたどり着いた先」を足し、ボタンをすっきりさせた。案内の最後を短くし、受信箱から星の年表へ飛べるようにした' },
   { v: 28, d: '2026-12-06', s: '星の年表ができた。起きた出来事とかけた御業を、時の順にいつでも見返せる（「ようす」・結果のカード・記録から）' },
   { v: 27, d: '2026-12-06', s: '神の力が、星の画面のどのタブでも・メニューを閉じていても、星の名前の下に見えるようにした。星系の画面の星のボタンにも出るようにした' },
@@ -2321,7 +2322,10 @@ function setTab(t) {
   $('tabStar').style.display = t === 'star' ? 'block' : 'none';
   $('tabWorld').style.display = t === 'world' ? 'block' : 'none';
   $('tabStatus').style.display = t === 'status' ? 'block' : 'none';
+  $('tabChron').style.display = t === 'chron' ? 'block' : 'none';
   if (t === 'status') renderStatus();
+  if (t === 'chron') renderChronTab();
+  requestAnimationFrame(refitMsg);
 }
 $('log').addEventListener('click', () => setTab('status'));   // 1行の記録をタップすると、ようすを開く
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
@@ -2467,35 +2471,49 @@ function statusHTML(p) {
   if (p.events.length) h += `<h5>いま起きていること</h5><ul>${p.events.map(e => `<li><b>${esc(e.name)}</b>　<em>${Object.entries(e.drift || {}).map(([k, d]) => ar[k][0] + (d > 0 ? ar[k][1] : ar[k][2])).join(' ')}・あと ${fmtLeft(e.left)}</em></li>`).join('')}</ul>`;
   // 出来事の記録
   const recent = p.log.filter(l => l.k !== 'a' && l.t >= 0).slice(-3).reverse();
-  if (p.log.length) h += `<h5>出来事</h5>${recent.length ? `<ul class="stLog">${recent.map(l => `<li><em>${yr(l.t)}</em>　${esc(logText(l))}</li>`).join('')}</ul>` : ''}<button class="chrOpen" style="width:100%;margin-top:6px">年表をひらく（${p.log.length}）</button>`;
+  if (p.log.length) h += `<h5>出来事</h5>${recent.length ? `<ul class="stLog">${recent.map(l => `<li><em>${yr(l.t)}</em>　${esc(logText(l))}</li>`).join('')}</ul>` : ''}<button class="toChron" style="width:100%;margin-top:6px">年表で見る（${p.log.length}）</button>`;
   return h;
 }
 // ---------- 年表：起きたことを、時の順に（第28版） ----------
 const logText = l => (LIFE_ST.find(x => x.y === l.s) || {}).s || l.s;   // 命の段階は「○億年前」ではなく、出来事で書く
-function openChron(name, log, sub) {
+// 表の形の年表（第30版）：左に年、右に出来事。同じ年が続くときは、年を書かない
+function chronTable(log, nowT) {
+  let prev = null, h = '';
+  for (const l of log) {
+    const y = l.t < 0 ? 'はじめ' : yr(l.t), stage = LIFE_ST.some(x => x.y === l.s);
+    const cls = (stage ? 'st' : l.k === 'a' ? 'a' : l.k === 'q' ? 'q' : l.k === 'b' ? 'b' : '') + (y !== prev ? ' yr' : '');
+    h += `<tr class="${cls}"><th>${y !== prev ? y : ''}</th><td>${stage ? '✦ ' : ''}${esc(logText(l))}${l.n > 1 ? ` ×${l.n}` : ''}${l.d && !stage && l.k !== 'a' ? `<small>${esc(l.d)}</small>` : ''}</td></tr>`;
+    prev = y;
+  }
+  if (nowT != null) h += `<tr class="now"><th>${nowT < 0 ? 'いま' : yr(nowT)}</th><td>いま${nowT < 0 ? '　まだ時は流れていない' : ''}</td></tr>`;
+  return `<table class="chrT">${h || '<tr class="q"><td>まだ何も起きていない</td></tr>'}</table>`;
+}
+function openChron(name, log, sub, nowT) {
   $('chrTitle').textContent = `${name}の年表`;
   $('chrSub').textContent = sub || '';
-  let era = null, h = '';
-  for (const l of log) {
-    const e = l.t < 0 ? '時が流れる前' : `誕生から ${yr(l.t)}`;
-    if (e !== era) { era = e; h += `<li class="era">${e}</li>`; }
-    const stage = LIFE_ST.some(x => x.y === l.s);
-    const cls = stage ? 'st' : l.k === 'a' ? 'a' : l.k === 'q' ? 'q' : l.k === 'b' ? 'b' : '';
-    h += `<li class="${cls}">${stage ? '✦ ' : ''}${esc(logText(l))}${l.n > 1 ? ` ×${l.n}` : ''}${l.d && !stage && l.k !== 'a' ? `<small>${esc(l.d)}</small>` : ''}</li>`;
-  }
-  $('chrList').innerHTML = h || '<li class="q">まだ何も起きていない</li>';
+  $('chrList').innerHTML = chronTable(log, nowT);
   $('chron').style.display = 'block'; $('chron').scrollTop = 0;
 }
 function chronOfPlanet(p) {
   const st = p.state === 'creating' ? 'まだ時は流れていない' : p.state === 'done' ? '46億年の時が流れた' : `いま、誕生から ${yr(p.t)}`;
-  openChron(p.name, p.log, st + (p.log.length >= LOG_MAX ? '（古い出来事は、少しずつ消えていく）' : ''));
+  openChron(p.name, p.log, st + (p.log.length >= LOG_MAX ? '（古い出来事は、少しずつ消えていく）' : ''), p.state === 'done' ? null : p.state === 'creating' ? -1 : p.t);
 }
 document.addEventListener('click', e => { if (e.target.closest('.chrOpen') && cur) chronOfPlanet(cur); });
+document.addEventListener('click', e => { if (e.target.closest('.toChron') && cur) setTab('chron'); });
 $('chrClose').addEventListener('click', () => { $('chron').style.display = 'none'; });
 $('records').addEventListener('click', e => {
   const li = e.target.closest('li[data-chr]'); if (!li) return;
   const r = records[+li.dataset.chr]; if (r && r.log) openChron(r.name, r.log, `${r.star}・${r.type}`);
 });
+// 星の画面の「年表」タブ（第30版）。出来事が増えたら書き直す
+let chronTabKey = '';
+function renderChronTab() {
+  const p = cur; if (!p || view !== 'planet') return;
+  const nowT = p.state === 'done' ? null : p.state === 'creating' ? -1 : p.t, key = p.name + '|' + p.log.length + '|' + (p.log.length && p.log[p.log.length - 1].n) + '|' + (nowT == null ? 'd' : yr(Math.max(0, nowT)));
+  if (key === chronTabKey && $('tabChron').innerHTML) return; chronTabKey = key;
+  $('tabChron').innerHTML = chronTable(p.log, nowT);
+}
+setInterval(() => { if (tab === 'chron' && view === 'planet' && !minimized) renderChronTab(); }, 1000);
 function renderStatus() { const p = cur; if (p && view === 'planet') setHTML($('tabStatus'), statusHTML(p)); }
 setInterval(() => { if (tab === 'status' && view === 'planet' && !minimized) renderStatus(); }, 1000);
 function renderLog() {
@@ -2982,14 +3000,16 @@ function openStarInfo(S, sy) {
 $('siClose').addEventListener('click', () => { $('starInfo').style.display = 'none'; if (view === 'system') $('tray').style.display = 'block'; });
 function showHint(html) { $('hint').innerHTML = html; $('hint').style.opacity = html ? .85 : 0; }
 let msgTimer = null;
+const msgTall = () => [...document.querySelectorAll('.sheet')].some(e => e.style.display === 'block' && !minimized && e.getBoundingClientRect().top < 250)
+  || ['mypage', 'records', 'inbox'].some(id => $(id).style.display === 'block');
+// パネルが高くなったとき（タブの切りかえなど）、出ている知らせを上の小さな札に移す
+function refitMsg() { const m = $('msg'); if (m.style.opacity === '1' && !m.classList.contains('toast') && msgTall()) m.classList.add('toast'); }
 function showMsg(h, sub, secs, force) {
   // 創世の記憶を見ている間は、知らせをあとに回す（見終わってから順に出す）
   if (h && replay && !force) { if (!momentQ.some(q => q[0] === h)) momentQ.push([h, sub, secs || 4.5, null]); return; }
   const m = $('msg'); clearTimeout(msgTimer);
   // 上のほうまでパネルや画面が来ているときは、文字が重ならないように上の小さな札にする
-  const tall = h && ([...document.querySelectorAll('.sheet')].some(e => e.style.display === 'block' && !minimized && e.getBoundingClientRect().top < 250)
-    || ['mypage', 'records', 'inbox'].some(id => $(id).style.display === 'block'));
-  m.classList.toggle('toast', !!tall);
+  m.classList.toggle('toast', !!(h && msgTall()));
   m.querySelector('h1').textContent = h || ''; m.querySelector('div').textContent = sub || ''; m.style.opacity = h ? 1 : 0;
   const hint = $('hint'); hint.style.opacity = h ? 0 : (hint.innerHTML ? .85 : 0);   // 知らせの間はヒントを隠す
   if (h && secs) msgTimer = setTimeout(() => { m.style.opacity = 0; hint.style.opacity = hint.innerHTML ? .85 : 0; }, secs * 1000);
