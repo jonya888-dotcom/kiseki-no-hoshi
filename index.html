@@ -32,6 +32,8 @@
   #updBar b{font-weight:400;text-decoration:underline;text-underline-offset:3px}
   #rename{z-index:20;background:rgba(5,6,13,.82);display:none}
   #rename .rnCard,#tutBook .rnCard{width:100%;max-width:360px;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;background:rgba(16,18,36,.96);text-align:left}
+  .row3{display:flex;gap:6px;margin-bottom:8px}
+  .row3 button{flex:1;font-size:12.5px;padding:7px 4px;min-height:36px;letter-spacing:.04em;white-space:nowrap}
   #chron{position:fixed;inset:0;z-index:22;background:rgba(5,6,13,.9);display:none;overflow:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
   #chron .chrCard{max-width:460px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
   .chrTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -50,6 +52,7 @@
   #chrList li.q{opacity:.8}
   #chrList small{display:block;font-size:12px;opacity:.7}
   #records li.hasChr{cursor:pointer}
+  .chrIn{color:#e8d9a8;white-space:nowrap;padding:6px 0}
   .chrLink{color:#e8d9a8;opacity:.8;white-space:nowrap}
   #tutBook{z-index:20;background:rgba(5,6,13,.82);display:none}
   #tutBook .rnCard{min-height:210px;display:flex;flex-direction:column}
@@ -241,7 +244,7 @@
   .powerRow b{font-weight:400;color:#e8d9a8}
   .powerRow>span,.powerRow>b{white-space:nowrap}
   .pwS{color:#e8d9a8;opacity:.85;white-space:nowrap}
-  .pwMini{font-size:12px;letter-spacing:.06em;white-space:nowrap;opacity:.95}
+  .pwMini{font-size:12px;display:inline-block;letter-spacing:.06em;white-space:nowrap;opacity:.95}
   .pwMini .pwD{color:#e8d9a8}
   .powerRow .pwD{letter-spacing:.06em;font-size:12px}
   .powerRow .ii{margin-left:2px}
@@ -562,12 +565,11 @@
     <div style="display:grid;gap:6px"><button id="cqA0" style="font-size:13.5px"></button><button id="cqA1" style="font-size:13.5px"></button></div>
   </div>
   <div id="cardPray" style="font-size:12.5px;line-height:1.7;opacity:.85;margin:6px 0"></div>
-  <div class="row2" style="margin-bottom:8px"><button class="btnGround">地上を眺める</button><button id="btnReplay">創世の記憶を見る</button></div>
-  <button class="chrOpen" style="width:100%;margin-bottom:8px">この星の年表</button>
+  <div class="row3"><button class="btnGround">地上を眺める</button><button id="btnReplay">創世の記憶</button><button class="chrOpen">年表</button></div>
   <div id="cardRelic" style="font-size:12.5px;line-height:1.7;opacity:.85;margin:2px 0 6px"></div>
   <div class="row2" id="cardRelicBtns" style="margin-bottom:8px"><button id="btnRelic">名残を持ち帰る</button><button id="btnReturn">星を原石に還す</button></div>
   <button id="btnPray" class="primary" style="width:100%;margin-bottom:8px;display:none"></button>
-  <button id="btnCardBack">星系に戻る</button>
+  <button id="btnCardBack" style="width:100%">星系に戻る</button>
 </div>
 
 <div id="starSel" class="overlay">
@@ -593,6 +595,7 @@
     <button id="wsSearch">原石をもうひとつ探す</button>
     <button id="wsStay" class="primary">このまま星を眺める</button>
   </div>
+  <div style="font-size:12px;opacity:.65;line-height:1.7;margin-top:10px;text-align:center">気配が崩れたら、御業で手当てしよう。下のタブから、どこへでも行ける</div>
 </div>
 <div id="welcome" class="sheet">
   <h3><span>おかえりなさい</span><span id="wcTime"></span></h3>
@@ -665,6 +668,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 29, d: '2026-12-06', s: '星の画面で、知らせと神の力の文字が重なっていたのを直した。結果のカードに「命がたどり着いた先」を足し、ボタンをすっきりさせた。案内の最後を短くし、受信箱から星の年表へ飛べるようにした' },
   { v: 28, d: '2026-12-06', s: '星の年表ができた。起きた出来事とかけた御業を、時の順にいつでも見返せる（「ようす」・結果のカード・記録から）' },
   { v: 27, d: '2026-12-06', s: '神の力が、星の画面のどのタブでも・メニューを閉じていても、星の名前の下に見えるようにした。星系の画面の星のボタンにも出るようにした' },
   { v: 26, d: '2026-12-06', s: '神の力が、15分に1つ戻るようになった。ためておける数も8つに増えた。残りと、次に戻るまでの時間が、ひと目でわかるようにした' },
@@ -1427,7 +1431,7 @@ const TUT = [
   { t: '緑にぼんやり光る帯が、命の生まれやすい距離。<br>帯の中をタップして、「ここに置く」を押そう<small>恒星に近いほど熱く、遠いほど冷たい。「やめる」で保管庫に戻せる</small>', el: () => placing && placing.sel != null ? $('plOk') : null, done: () => sys && sys.planets.length > 0 },
   { t: '星が生まれた。<br>星をタップして、近くで見てみよう', done: () => view === 'planet' },
   { t: '「星を動かす」「環境を変える」の御業で、星を整えられる。<br>準備ができたら「時を流す」', el: () => $('btnStart'), done: () => cur && cur.state !== 'creating' },
-  { t: '時が流れはじめた。<br>ふつうは2〜3日かけて、ゆっくり育つ<small>気配が崩れたら、御業で手当てしよう。急ぐときは右上の「×1」を押すたびに早くなる（×10・×100・×1000）。下のタブから、どこへでも行ける</small>', ok: true, done: () => false },
+  { t: '時が流れはじめた。<br>ふつうは2〜3日かけて、ゆっくり育つ<small>急ぐときは、右上の「×1」で早くなる</small>', ok: true, done: () => false },
 ];
 let tutEl = null;
 function tutTick() {
@@ -1530,7 +1534,7 @@ function openInbox() {
   }
   const items = [...groups.values()].map(g => {
     const x = g.x, e = galaxy.systems[x.s];
-    return `<li><button data-k="${g.i}" class="${g.unread ? 'new' : ''}">${esc(x.title)}${g.unread > 1 ? `<em class="cnt">${g.unread}</em>` : ''}<span class="w">${e ? esc(e.name) + '・' : ''}${esc(x.n)}　${x.off ? '閉じている間に' : fmtAgo(x.at)}${x.sub ? '<br>' + esc(x.sub) : ''}</span>${g.rest.length ? `<span class="more">これまで：${g.rest.slice(0, 4).map(esc).join('・')}${g.rest.length > 4 ? ` ほか${g.rest.length - 4}件` : ''}</span>` : ''}</button></li>`;
+    return `<li><button data-k="${g.i}" class="${g.unread ? 'new' : ''}">${esc(x.title)}${g.unread > 1 ? `<em class="cnt">${g.unread}</em>` : ''}<span class="w">${e ? esc(e.name) + '・' : ''}${esc(x.n)}　${x.off ? '閉じている間に' : fmtAgo(x.at)}${x.sub ? '<br>' + esc(x.sub) : ''}</span>${g.rest.length ? `<span class="more">ほかに ${g.rest.length}件${x.s >= 0 ? `　<span class="chrIn" data-chrk="${g.i}">年表で見る ›</span>` : ''}</span>` : ''}</button></li>`;
   });
   $('inboxList').innerHTML = (care.length ? `<li class="hd">あなたを待っている星</li>${care.join('')}<li class="hd">知らせ</li>` : '') +
     (items.length ? items.join('') : '<li style="text-align:center;opacity:.6;font-size:14px">まだ知らせはない</li>');
@@ -1541,6 +1545,13 @@ $('inboxClose').addEventListener('click', () => { inbox.forEach(x => { x.read = 
 $('inboxList').addEventListener('click', e => {
   const c = e.target.closest('button[data-care]');
   if (c) { const [sid, nm] = c.dataset.care.split('|'); const ent = galaxy.systems[+sid]; const p = ent && ent.sys && ent.sys.planets.find(q => q.name === nm); $('inbox').style.display = 'none'; if (p) { sys = ent.sys; openPlanet(p); } return; }
+  // 「年表で見る」：その星の年表を、受信箱の上に開く（第29版）
+  const ck = e.target.closest('[data-chrk]');
+  if (ck) {
+    const y = inbox[+ck.dataset.chrk], ent = y && galaxy.systems[y.s], pl = ent && ent.sys && ent.sys.planets.find(q => q.name === y.n);
+    if (pl) { chronOfPlanet(pl); return; }
+    const rc = y && records.slice().reverse().find(q => q.name === y.n && q.log); if (rc) { openChron(rc.name, rc.log, `${rc.star}・${rc.type}`); return; }
+  }
   const b = e.target.closest('button[data-k]'); if (!b) return;
   const x = inbox[+b.dataset.k]; if (!x) return;
   inbox.forEach(y => { if (y.s === x.s && y.n === x.n) y.read = true; });   // まとめた知らせは、いっしょに読んだことにする
@@ -1590,7 +1601,7 @@ function openGalaxy() {
 }
 function renderGalaxyInfo() {
   const act = allSystems(), mir = act.reduce((a, sy) => a + sy.planets.filter(p => p.fate && p.fate.life).length, 0);
-  $('info').innerHTML = `<b class="rn" data-rn="gal">${esc(galaxy.name)}<span class="rnIco">✎</span></b><br><span class="tp" ${tipAttr(`${rankName()}<br>育てている星系 ${act.length}・奇跡の星 ${mir}`)}>${rankName()}${mir ? `　✦${mir}` : ''}</span>`;
+  $('info').innerHTML = `<b class="rn" data-rn="gal">${esc(galaxy.name)}<span class="rnIco">✎</span></b><br><span class="tp" ${tipAttr(`${rankName()}<br>育てている星系 ${act.length}・奇跡の星 ${mir}`)}>${rankName()}${mir ? `　✦ 奇跡の星 ${mir}` : ''}</span>`;
 }
 function renderSystemInfo() {
   $('info').innerHTML = `<b class="rn" data-rn="sys">${esc(sys.home.name)}<span class="rnIco">✎</span></b><br>${esc(sys.S.name)}・星 ${sys.planets.length}/3`;
@@ -2273,7 +2284,7 @@ function openPlanet(p) {
 function setInfo(p) {
   const st = p.gas ? 'ガスの巨星' : p.state === 'creating' ? '目覚めたばかりの星' : p.fate ? (p.fate.life ? (p.fate.civ && p.stageShown >= 4 ? '文明の星' : p.state === 'done' ? '命の宿る星' : '命の育つ星') : FATES[p.fate.kind].name) : '時の流れる星';
   // 星の画面では、どのタブを見ていても・メニューを閉じていても、神の力がわかるように名前の下に出す（第27版）
-  const pwm = view === 'planet' && !p.gas && p.state !== 'done' ? '<br><span class="pwMini"></span>' : '';
+  const pwm = view === 'planet' && !p.gas && p.state !== 'done' ? '　<span class="pwMini"></span>' : '';   // 状態と同じ行に並べて、2行に収める（大きな知らせと重ならないように）
   $('info').innerHTML = view === 'planet' ? `<b class="rn" data-rn="planet">${esc(p.name)}<span class="rnIco">✎</span></b><br>${st}${pwm}` : `<b>${esc(p.name)}</b><br>${st}`;
   if (pwm) renderPower(p);
 }
@@ -2330,7 +2341,7 @@ function renderPower(p) {
   const tip = `御業を1回使うと、1つ減る。時を流している間、${Math.round(REGEN * 60)}分ごとに1つ戻る（最大${POWER_MAX}つ）。満ちている間は戻らないので、気軽に使っていい`;
   const html = `<span>神の力 <b class="pwN">${n}/${POWER_MAX}</b><i class="ii" ${tipAttr(tip)}>?</i></span><b class="pwD">${'◆'.repeat(n)}${'◇'.repeat(Math.max(0, POWER_MAX - n))}</b><span>${right}</span>`;
   document.querySelectorAll('.powerRow').forEach(el => { if (el.innerHTML !== html) el.innerHTML = html; });
-  const mini = `<span class="pwD">◆</span> 神の力 ${n}/${POWER_MAX}` + (run ? (n >= POWER_MAX ? '　満ちている' : `　<span${n === 0 ? ' style="color:#ffc890"' : ''}>あと${fmtLeft(REGEN - p.powerT)}</span>`) : '');
+  const mini = `<span class="pwD">◆</span>${n}/${POWER_MAX}` + (run && n < POWER_MAX ? ` <span${n === 0 ? ' style="color:#ffc890"' : ''}>あと${fmtLeft(REGEN - p.powerT)}</span>` : '');
   document.querySelectorAll('.pwMini').forEach(el => { if (el.innerHTML !== mini) el.innerHTML = mini; el.dataset.tip = tip; });
 }
 function fmtLeft(hours) {
@@ -2592,6 +2603,13 @@ const NEXT_HINT = {
   sleep: '気配は揃っていた。素質の高い原石や、命の星のそばだと、奇跡が起きやすい',
   extinct: '命が弱ったら、「ようす」の気がかりを見て、早めに整えよう',
 };
+// 結果のカード：命がどこまで歩んだか（第29版。最後の気配だけだと、育った星も悪く見えるため）
+function reachWord(p) {
+  const si = civStage(p);
+  if (si >= 0) return `✦ 文明（${CIV_ST[si].n}）`;
+  if (p.fate.short) return '海の命';
+  return '森を歩く動物たち';
+}
 function showCard(p) {
   const isLife = p.fate.life, F = FATES[p.fate.kind];
   $('card').querySelector('.name').textContent = p.name;
@@ -2606,7 +2624,8 @@ function showCard(p) {
   $('card').querySelector('table').innerHTML =
     `<tr><td>恒星・軌道の温度</td><td>${esc(p.sy.S.name)}・${word('temp', tempAtS(p.sy.S, p.r))}</td></tr>` +
     `<tr><td>大きさ</td><td>${SIZES[p.rock.size].name}</td></tr>` +
-    (p.gas ? '' : `<tr><td>温度・水・大気</td><td>${word('temp', v.temp)}・${word('water', v.water)}・${word('air', v.air)}</td></tr><tr><td>磁場・安定・月</td><td>${word('mag', v.mag)}・${word('stab', v.stab)}・${p.moon ? 'あり' : 'なし'}</td></tr>`) +
+    (isLife ? `<tr><td>命がたどり着いた先</td><td>${reachWord(p)}</td></tr>` : '') +
+    (p.gas ? '' : `<tr><td>最後の温度・水・大気</td><td>${word('temp', v.temp)}・${word('water', v.water)}・${word('air', v.air)}</td></tr><tr><td>磁場・安定・月</td><td>${word('mag', v.mag)}・${word('stab', v.stab)}・${p.moon ? 'あり' : 'なし'}</td></tr>`) +
     `<tr><td>組成</td><td>${comp}</td></tr>`;
   const pb = $('btnPray'); pb.style.display = p.prayers > 0 ? 'block' : 'none';
   pb.textContent = `祈りを受け取る（${p.prayers || 0}）`;
