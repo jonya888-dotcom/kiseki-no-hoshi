@@ -677,6 +677,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 32, d: '2026-12-06', s: '恒星の寿命や、命がこれ以上進めないとき、命が途絶えそうなときが、前もってわかるようにした。途中で終わった星には、何が起きたかを伝えるようにした' },
   { v: 31, d: '2026-12-06', s: '年表で、あなたの御業（神）と、星が自ら起こしたこと（星）、宇宙から来たこと（宇宙）、命の歩み（命）が見分けられるようにした' },
   { v: 30, d: '2026-12-06', s: '星の画面に「年表」タブを足した。年表を、左に年・右に出来事の表の形にした。いまの位置もわかる' },
   { v: 29, d: '2026-12-06', s: '星の画面で、知らせと神の力の文字が重なっていたのを直した。結果のカードに「命がたどり着いた先」を足し、ボタンをすっきりさせた。案内の最後を短くし、受信箱から星の年表へ飛べるようにした' },
@@ -1965,6 +1966,14 @@ function goodCount(p) {
 const ckOf = p => CHECK * (p.pace ? p.pace.c : 1);
 const lpAt = (p, t) => clamp((t - ckOf(p)) / (TOTAL - ckOf(p)) * (p.pace ? p.pace.g : 1));
 const lifeProg = p => lpAt(p, p.t);
+// 終わりの見通し（第32版）
+const SHORT_END = 0.38;   // 寿命の短い恒星：命の歩みがここまで来ると、恒星が尽きる
+const starEndT = p => ckOf(p) + SHORT_END * (TOTAL - ckOf(p)) / (p.pace ? p.pace.g : 1);   // 恒星が尽きる時刻
+function lifeLeft(p) {   // このまま気配が崩れていると、命が途絶えるまで何時間か（崩れていなければ null）
+  if (!p.fate || !p.fate.life || p.fate.first || p.state !== 'running') return null;
+  if (goodCount(p).g > 2) return null;
+  return p.health / (0.05 * (1.2 - 0.4 * p.rock.pot));
+}
 function rollPace(p) {
   // はじめの1個目の星は、案内のためにふつうの歩みにする
   const first = records.filter(r => !r.gas).length === 0 && !allSystems().some(sy => sy.planets.some(q => q !== p && q.fate && q.fate.life));
@@ -2056,7 +2065,8 @@ function step(p, s) {
       if (st > 0) { note(p, LIFE_ST[st].y, LIFE_ST[st].s, true); if (live) chime([659.25 * (1 + st * 0.12)], 0.035, 2.5); }
       if (st === 3) note(p, 'この先へ', '気配が4つ以上揃っていれば、やがて知恵が芽生える');
     }
-    if (p.fate.short && lp >= 0.38) { note(p, '恒星の寿命が尽きた', '命は、陸にあがる前に眠りについた', true); finish(p); return; }
+    if (p.fate.short && lp >= SHORT_END - 0.08 && !p.starWarn) { p.starWarn = true; note(p, '恒星が膨らみはじめた', `恒星の寿命が近い（あと約${fmtLeft(starEndT(p) - p.t)}）。命は海の中で、最後の時を過ごしている`, true); }
+    if (p.fate.short && lp >= SHORT_END) { note(p, '恒星の寿命が尽きた', '命は、陸にあがる前に眠りについた', true); finish(p); return; }
     if (p.t >= TOTAL) finish(p);
   }
 }
@@ -2249,7 +2259,11 @@ function finish(p) {
     setInfo(p);
     // 結果の瞬間：図鑑や星読みの知らせより先に、結果そのものを大きく見せてから、結果のカードを開く
     const t = p.fate.life ? (p.fate.short ? '短い奇跡の星になった' : p.fate.civ ? '文明の星になった' : '奇跡の惑星になった') : p.gas ? 'ガスの巨星として、時を終えた' : FATES[p.fate.kind].name + 'になった';
-    showMsg(t, '46億年の時が流れた', 5);
+    // 途中で終わった星は「46億年」ではなく、何が起きたかを伝える（第32版）
+    const why = p.fate.life && p.fate.short ? ['恒星の寿命が尽きた', '命は海の中で、静かに眠りについた']
+      : p.fate.kind === 'extinct' ? ['命が途絶えた', `誕生から${yr(p.t)}。守りきれなかった`]
+      : !p.fate.life && !p.gas && p.t < TOTAL - 0.01 ? [t, FATES[p.fate.kind].why] : [t, '46億年の時が流れた'];
+    showMsg(why[0], why[1], 5);
     flashT = 0.35; spawnSpark(CX, CY, p.fate.life ? 60 : 24, p.fate.life ? 'rgba(255,240,200,1)' : 'rgba(200,210,235,1)');
     chime(p.fate.life ? [392, 523.25, 659.25, 783.99, 1046.5] : [261.63, 329.63, 392], 0.06, 5, 0.18);
     setTimeout(() => { if (cur === p && view === 'planet') { hideSheets(); showCard(p); } }, 2600);
@@ -2293,7 +2307,7 @@ function openPlanet(p) {
   showHint(p.state === 'creating' && records.length === 0 ? '御業で星を整えてから、時を流そう<br><span style="font-size:12.5px;opacity:.75">5つの気配が揃うほど、命が生まれやすい</span>' : '');
 }
 function setInfo(p) {
-  const st = p.gas ? 'ガスの巨星' : p.state === 'creating' ? '目覚めたばかりの星' : p.fate ? (p.fate.life ? (p.fate.civ && p.stageShown >= 4 ? '文明の星' : p.state === 'done' ? '命の宿る星' : '命の育つ星') : FATES[p.fate.kind].name) : '時の流れる星';
+  const st = p.gas ? 'ガスの巨星' : p.state === 'creating' ? '目覚めたばかりの星' : p.fate ? (p.fate.life ? (p.fate.civ && p.stageShown >= 4 ? '文明の星' : p.state === 'done' ? '命の宿る星' : p.fate.short ? '寿命の近い恒星の星' : p.fate.civ === false ? '動物たちの星（ここまで）' : '命の育つ星') : FATES[p.fate.kind].name) : '時の流れる星';
   // 星の画面では、どのタブを見ていても・メニューを閉じていても、神の力がわかるように名前の下に出す（第27版）
   const pwm = view === 'planet' && !p.gas && p.state !== 'done' ? '　<span class="pwMini"></span>' : '';   // 状態と同じ行に並べて、2行に収める（大きな知らせと重ならないように）
   $('info').innerHTML = view === 'planet' ? `<b class="rn" data-rn="planet">${esc(p.name)}<span class="rnIco">✎</span></b><br>${st}${pwm}` : `<b>${esc(p.name)}</b><br>${st}`;
@@ -2431,13 +2445,13 @@ function statusHTML(p) {
     else if (c >= 0.06) { head = '命の兆しが、かすかにある'; cls = 'gold'; }
     else if (c >= 0.015) { head = '命が生まれるかは、まだわからない'; }
     else { head = 'このままでは、命は生まれにくい'; cls = 'warn'; }
-    sub = `この星の命の判定は、${Math.round(ckOf(p))}時間目ごろ。いま、ほどよい気配は ${g}つ`;
+    sub = `この星の命の判定は、${Math.round(ckOf(p))}時間目ごろ。いま、ほどよい気配は ${g}つ` + (p.sy && p.sy.S.short ? '。この恒星は寿命が短く、命が生まれても海から先へは進めない' : '');
   } else if (!life) { head = FATES[p.fate.kind].name; sub = FATES[p.fate.kind].why; cls = p.fate.kind === 'sleep' ? 'gold' : 'warn'; }
   else if (done) { head = p.fate.short ? '短い奇跡の星' : p.fate.civ ? '文明の星' : '奇跡の惑星'; cls = 'gold'; sub = '46億年の時が流れた'; }
-  else if (p.health < 0.4) { head = '命が弱っている'; cls = 'warn'; sub = `命の元気 ${Math.round(p.health * 100)}%。気配を整えると、また元気になる`; }
+  else if (p.health < 0.4) { const ll = lifeLeft(p); head = '命が弱っている'; cls = 'warn'; sub = `命の元気 ${Math.round(p.health * 100)}%。` + (ll != null ? `このままだと、あと約${fmtLeft(ll)}で命が途絶える。気配を整えよう` : '気配を整えると、また元気になる'); }
   else if (p.fate.civ) { head = '文明が育っている'; cls = 'gold'; sub = `この星の歩みは「${paceWord(p)}」`; }
-  else if (p.fate.civ === false) { head = '命は育つが、知恵は芽生えなかった'; sub = '陸と森の星として、静かに育っていく'; }
-  else if (p.fate.short) { head = '命は育っているが、恒星の寿命が短い'; cls = 'gold'; sub = '陸にあがる前に、時が尽きそう'; }
+  else if (p.fate.civ === false) { head = 'この星の命は、ここまで'; sub = '知恵は芽生えなかった。これより先へは進まず、動物たちの星として、結果まで静かに時を重ねる'; }
+  else if (p.fate.short) { head = `恒星の寿命まで、あと約${fmtLeft(starEndT(p) - p.t)}`; cls = 'warn'; sub = '寿命の短い恒星。命は海から先へは進めず、恒星が尽きるとこの星の時も終わる'; }
   else if (g >= 4 && p.health >= 0.6) { head = '命は健やかに育っている'; cls = 'good'; sub = `この星の歩みは「${paceWord(p)}」。このままなら、文明に届きそう`; }
   else { head = '命は育っているが、気配が少し足りない'; cls = 'gold'; sub = `この星の歩みは「${paceWord(p)}」。文明には、ほどよい気配が4つ以上いる`; }
   let h = `<div class="stHead ${cls}">${head}</div><div class="stSub">${esc(sub)}</div>`;
@@ -2455,7 +2469,8 @@ function statusHTML(p) {
       else if (life) {
         const i = last + 1;
         if (i <= 5 && !blocked(i)) { const at = ck + LIFE_ST[i - 1].at * (TOTAL - ck) / gp; if (at < TOTAL) nx = `次：${['', '海に命', '空が澄む', '陸に緑', '動物が歩く', '文明'][i]}　あと約 ${fmtLeft(Math.max(0, at - p.t))}`; }
-        if (!nx) nx = `結果まで　あと ${fmtLeft(TOTAL - p.t)}`;
+        if (p.fate.short) nx = `次：恒星の寿命が尽きる　あと約 ${fmtLeft(Math.max(0, starEndT(p) - p.t))}`;
+        if (!nx) nx = (p.fate.civ === false ? 'この先はない。' : '') + `結果まで　あと ${fmtLeft(TOTAL - p.t)}`;
       }
       if (nx) h += `<div class="stNext">${nx}</div>`;
     }
@@ -2469,6 +2484,7 @@ function statusHTML(p) {
       const LOW = { temp: '低い', water: '少ない', air: '薄い', mag: '弱い', stab: '不安定' }, HIGH = { temp: '高い', water: '多い', air: '濃い' };
       L.push(`<li><b>${GNAME[k]}が${x < GOOD_LO ? LOW[k] : HIGH[k]}</b>　<em>${FIX[key] || ''}</em></li>`);
     }
+    { const ll = lifeLeft(p); if (ll != null && p.health >= 0.4) L.unshift(`<li><b style="color:#ffb27a">⚠ このままだと、あと約${fmtLeft(ll)}で命が途絶える</b>　<em>ほどよい気配を3つ以上に</em></li>`); }
     if (life && p.fate.civ === undefined && !p.fate.short) {
       L.push(`<li class="${g >= 4 ? 'ok' : ''}"><b>${g >= 4 ? '✓' : '・'} ほどよい気配 ${g}/4</b>　<em>文明に届く条件</em></li>`);
       L.push(`<li class="${p.health >= 0.6 ? 'ok' : ''}"><b>${p.health >= 0.6 ? '✓' : '・'} 命の元気 ${Math.round(p.health * 100)}%</b>　<em>60%以上で文明に届く</em></li>`);
@@ -2488,7 +2504,7 @@ function statusHTML(p) {
 const logText = l => (LIFE_ST.find(x => x.y === l.s) || {}).s || l.s;   // 命の段階は「○億年前」ではなく、出来事で書く
 // 表の形の年表（第30版）：左に年、右に出来事。同じ年が続くときは、年を書かない
 // だれが起こしたか（第31版）：神＝あなたの御業／星＝星そのものの動き／宇宙＝恒星や空から来たもの／命＝命と文明の歩み
-const KIND_SKY = ['恒星フレア', '隕石の衝突', '隕石が迫った', '超新星の光', '恒星の寿命が尽きた'];
+const KIND_SKY = ['恒星が膨らみはじめた', '恒星フレア', '隕石の衝突', '隕石が迫った', '超新星の光', '恒星の寿命が尽きた'];
 const KIND_PLANET = ['氷河期が始まった', '大噴火が続いている', '干ばつが続いている', '長い大雨', '自転の乱れ', '自転が乱れかけた'];
 const KIND_REC = ['時が流れはじめた', '図鑑に新しい特徴', 'この先へ'];
 const KIND_NAME = { god: '神', sky: '宇宙', planet: '星', life: '命' };
@@ -3471,6 +3487,10 @@ function shortStatus(p) {
   if (p.state === 'done') return p.cv && p.cv.q >= 0 ? '✧ 問いが届いている' : p.cv && p.cv.ship ? '✦ 船が旅立った' : p.prayers > 0 ? '✧ 祈りが届いている' : p.fate.life ? (p.fate.civ ? `✦ 文明・${CIV_ST[Math.max(0, civStage(p))].n}` : '✦ 奇跡') : FATES[p.fate.kind].name;
   const he = p.events.find(e => e.harm !== false);
   if (he) return '⚠ ' + he.name.replace(/が(始まった|続いている)$/, '');
+  if (mood(p) !== 'warn' && p.fate && p.fate.life) {
+    if (p.fate.short) return `⏳ 恒星の寿命 あと約${Math.max(1, Math.ceil((starEndT(p) - p.t) / speed))}時間`;
+    if (p.fate.civ === false) return '・命はここまで';
+  }
   return moodText(p) || `${Math.min(46, Math.floor(p.t / TOTAL * 46))}億年`;
 }
 function drawSystem(time) {
