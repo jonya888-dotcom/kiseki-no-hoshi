@@ -60,6 +60,7 @@
   .chrT tr.now th,.chrT tr.now td{color:#a8d8b0;font-size:12px;border-top:1px dashed rgba(168,216,176,.4)}
   .chrT small{display:block;font-size:12px;opacity:.7;font-weight:400}
   #records li.hasChr{cursor:pointer}
+  .shortWarn{font-size:12.5px;line-height:1.6;color:#ffcf9e;border:1px solid rgba(255,190,130,.45);background:rgba(255,160,90,.08);border-radius:10px;padding:6px 10px;margin:0 0 8px}
   .chrIn{color:#e8d9a8;white-space:nowrap;padding:6px 0}
   .chrLink{color:#e8d9a8;opacity:.8;white-space:nowrap}
   #tutBook{z-index:20;background:rgba(5,6,13,.82);display:none}
@@ -223,6 +224,9 @@
   .stHead{font-size:15px;letter-spacing:.06em;margin:2px 0 2px}
   .stHead.good{color:#cfe8b8}.stHead.warn{color:#ffc79a}.stHead.gold{color:#f0dfa8}
   .stSub{font-size:12px;opacity:.7;margin-bottom:8px}
+  .oneStep{font-size:13px;line-height:1.6;border:1px solid rgba(232,217,168,.45);background:rgba(232,217,168,.07);border-radius:10px;padding:7px 10px;margin:0 0 10px}
+  .oneStep b{font-weight:500;color:#f0dfa8}
+  .oneStep.ok{border-color:rgba(150,220,170,.45);background:rgba(150,220,170,.07);color:#cfe8b8}
   .stLine{display:flex;align-items:center;margin:4px 0 2px}
   .stLine i{flex:1;height:1px;background:rgba(255,255,255,.18);margin:0 3px}
   .stLine i.on{background:rgba(232,217,168,.6)}
@@ -420,6 +424,7 @@
   <div id="planetsRow"></div>
   <button id="btnStartAll" class="primary" style="width:100%;margin-top:8px;display:none"></button>
   <div class="row2" style="margin-top:10px"><button id="btnSearch">原石を探す</button><button id="btnLab">ラボ</button></div>
+ <div id="sysFullNote" style="display:none;font-size:12px;opacity:.75;text-align:center;margin-top:6px;line-height:1.6"></div>
   <div id="vfNote" style="display:none;font-size:12px;opacity:.75;text-align:center;margin-top:6px">ラボで原石を砕くと、保管庫に空きができる</div>
   <button id="btnNewSys" class="primary">銀河に戻って、別の星系を育てる</button>
 </div>
@@ -586,7 +591,7 @@
   <div class="sub">恒星によって、命が生まれる帯の場所と幅が変わる</div>
   <button class="opt" data-star="yellow"><i style="background:radial-gradient(circle,#fff6c8,#f2c04a 60%,#c98a1a)"></i><div><b>黄色い恒星</b><span>生命の帯はほどほど。はじめはここから</span></div></button>
   <button class="opt" data-star="red"><i style="background:radial-gradient(circle,#ffd0b0,#e0603a 60%,#9a2a18)"></i><div><b>赤い小さな恒星</b><span>帯が近くて狭い。狙いが難しいが、寿命は長い</span></div></button>
-  <button class="opt" data-star="blue"><i style="background:radial-gradient(circle,#ffffff,#a9c8ff 60%,#5a7fd8)"></i><div><b>青白い大きな恒星</b><span>帯が遠くて広い。けれど寿命が短く、命が育ちきらないことも</span></div></button>
+  <button class="opt" data-star="blue"><i style="background:radial-gradient(circle,#ffffff,#a9c8ff 60%,#5a7fd8)"></i><div><b>青白い大きな恒星</b><span>帯が遠くて広い。けれど寿命が短く、命は海から先へ進めない</span></div></button>
 </div>
 
 <div id="inbox">
@@ -677,6 +682,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 33, d: '2026-12-06', s: '寿命の短い恒星を、置く前にはっきり伝えるようにした。時の書き方を「誕生から○億年」にそろえた。「ようす」のいちばん上に「いまの一手」を出し、短くした。星系がいっぱいのとき、どうすればいいかを添えた' },
   { v: 32, d: '2026-12-06', s: '恒星の寿命や、命がこれ以上進めないとき、命が途絶えそうなときが、前もってわかるようにした。途中で終わった星には、何が起きたかを伝えるようにした' },
   { v: 31, d: '2026-12-06', s: '年表で、あなたの御業（神）と、星が自ら起こしたこと（星）、宇宙から来たこと（宇宙）、命の歩み（命）が見分けられるようにした' },
   { v: 30, d: '2026-12-06', s: '星の画面に「年表」タブを足した。年表を、左に年・右に出来事の表の形にした。いまの位置もわかる' },
@@ -1732,6 +1738,12 @@ function renderTray() {
   const full = sys.planets.length >= 3, vfull = vault.length >= vaultCap();
   $('btnSearch').disabled = vfull;
   $('btnSearch').textContent = vfull ? '保管庫がいっぱい' : '原石を探す';
+  // 星系がいっぱいのとき：なぜ空けられないか、どうすればいいかを添える（第33版）
+  const canReturn = sys.planets.some(p => p.state === 'done' && !p.gas && p.fate && !p.fate.life);
+  const hasLife = sys.planets.some(p => p.fate && p.fate.life);
+  const fullTxt = canReturn ? '命の生まれなかった星は、結果のカードから原石に還して空きをつくれる' : hasLife ? '命の宿った星は還せない。原石は、ほかの星系に置こう' : '';
+  $('sysFullNote').style.display = full && vault.length && fullTxt ? 'block' : 'none';
+  $('sysFullNote').textContent = fullTxt;
   $('vfNote').style.display = vfull ? 'block' : 'none'; $('btnLab').classList.toggle('primary', vfull);   // いっぱいのときは、次の一手（ラボ）を示す
   $('rocks').innerHTML = vault.length
     ? vault.map((r, i) => `<div class="rock">${ringWrap(r, `<div class="dot" style="${rockDot(r)}"></div>`)}<div class="nm">${esc(r.label)}${r.fused ? ' ⚗' : ''}</div>${clrTxt(r)}<div class="q">${rockQ(r)}</div><div class="rb"><button data-ap="${i}">鑑定</button><button data-pl="${i}" ${full ? 'disabled' : ''}>置く</button></div></div>`).join('')
@@ -1798,7 +1810,7 @@ function startPlacing(r) {
   hideSheets();
   placing = { rock: r, rr: null, sel: null };
   $('placeBar').style.display = 'block'; renderPlaceBar();
-  showHint(`${r.label}を置く距離をタップしよう<br><span style="font-size:12.5px;opacity:.75">恒星に近いほど熱く、遠いほど冷たい</span>`);
+  showHint(`${r.label}を置く距離をタップしよう<br><span style="font-size:12.5px;opacity:.75">${sys.S.short ? '⏳ 寿命の短い恒星。命は海から先へ進めない' : '恒星に近いほど熱く、遠いほど冷たい'}</span>`);
 }
 // その距離に置いたときの見込み（温度のことばと、まわりの星との関係）
 function placeInfo(rr) {
@@ -2014,7 +2026,10 @@ function note(p, title, sub, big, soft) {   // soft：害のない出来事（�
   p.log.push({ t: logT(p), s: title, ...(sub ? { d: String(sub).slice(0, 80) } : {}), ...(qk ? { k: qk } : {}) });
   if (p.log.length > LOG_MAX) p.log.shift();
   const quiet = big && (soft || isQuiet(title, sub)), seen = live && cur === p && view === 'planet';   // 目の前で見た知らせは、読んだことにする
-  if (big && p.sy && p.sy.home && title !== '時が流れはじめた') {
+  const st0 = title;
+  // 時の書き方をそろえる（第33版）：命の段階は「○億年前」ではなく、出来事を見出しに、「誕生から○億年」を添える
+  if (LIFE_ST.some(x => x.y === title)) { title = sub; sub = `誕生から ${yr(p.t)}`; }
+  if (big && p.sy && p.sy.home && st0 !== '時が流れはじめた') {
     inbox.push({ at: Date.now(), s: p.sy.home.id, n: p.name, title, sub, read: quiet || seen, off: !live && !quiet, q: quiet || undefined });
     if (inbox.length > 80) inbox.shift();
     if (!live && !quiet) offlineNew++;
@@ -2240,7 +2255,7 @@ function decide(p) {
     for (let i = 0; i < NV; i++) { const d = p.h[i] - p.sea; if (d > 0 && d < 0.06) { const s = Math.random(); if (s > best) { best = s; seed = i; } } }
     seedLife(p, seed); p.stageShown = 0;
     setTimeout(() => checkQuests(p), 10);
-    note(p, '奇跡の惑星が生まれた', seeds.length && !first ? `${seeds[0].name}から届いた命の種が、芽吹いた` : `${LIFE_ST[0].y} — ${LIFE_ST[0].s}`, true);
+    note(p, '奇跡の惑星が生まれた', seeds.length && !first ? `${seeds[0].name}から届いた命の種が、芽吹いた` : LIFE_ST[0].s, true);
     if (live) chime([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.07, 4.5);
     const pg = p.pace ? p.pace.g : 1;
     if (pg >= 1.22) note(p, 'この星の命は、足早に育ちそうだ'); else if (pg <= 1.03 && p.pace && !first) note(p, 'この星の命は、ゆっくり歩むようだ');
@@ -2432,6 +2447,15 @@ const FIX = { tempLow: '「軌道を内へ」「火山を起こす」で温ま�
   waterHigh: '「大地を隆起」で陸が広がる', airLow: '「火山を起こす」で濃くなる', airHigh: '「小惑星をぶつける」で薄くなる', magLow: '「核を揺らす」で強まる',
   stabLow: '「月を授ける」や、地軸・自転を整えると落ち着く' };
 const yr = t => `${Math.min(46, Math.floor(t / TOTAL * 46))}億年`;
+// いまの一手（第33版）：「ようす」のいちばん上に、いま何をすればいいかを1行で
+function oneStepHTML(p) {
+  if (p.gas || p.state === 'done' || (p.fate && !p.fate.life)) return '';
+  const { worst } = goodCount(p);
+  if (!worst) return `<div class="oneStep ok">✓ 気配はすべてほどよい。このまま見守ろう</div>`;
+  const k = worst.replace(/(Low|High)$/, ''), low = worst.endsWith('Low');
+  const W = low ? { temp: '低い', water: '少ない', air: '薄い', mag: '弱い', stab: '不安定' }[k] : { temp: '高い', water: '多い', air: '濃い' }[k];
+  return `<div class="oneStep"><b>いまの一手</b>　${GNAME[k]}が${W} → ${FIX[worst] || ''}</div>`;
+}
 function paceWord(p) { const g = p.pace ? p.pace.g : 1; return g >= 1.4 ? '足早' : g >= 1.15 ? 'やや足早' : g <= 1.0 ? 'のんびり' : 'ふつう'; }
 function statusHTML(p) {
   if (p.gas) return `<div class="stHead">ガスの巨星</div><div class="stSub">命は宿らないが、内側の星を隕石から守っている</div>`;
@@ -2454,7 +2478,7 @@ function statusHTML(p) {
   else if (p.fate.short) { head = `恒星の寿命まで、あと約${fmtLeft(starEndT(p) - p.t)}`; cls = 'warn'; sub = '寿命の短い恒星。命は海から先へは進めず、恒星が尽きるとこの星の時も終わる'; }
   else if (g >= 4 && p.health >= 0.6) { head = '命は健やかに育っている'; cls = 'good'; sub = `この星の歩みは「${paceWord(p)}」。このままなら、文明に届きそう`; }
   else { head = '命は育っているが、気配が少し足りない'; cls = 'gold'; sub = `この星の歩みは「${paceWord(p)}」。文明には、ほどよい気配が4つ以上いる`; }
-  let h = `<div class="stHead ${cls}">${head}</div><div class="stSub">${esc(sub)}</div>`;
+  let h = `<div class="stHead ${cls}">${head}</div><div class="stSub">${esc(sub)}</div>` + oneStepHTML(p);
   // 歩み：判定 → 海 → 空 → 陸 → 動物 → 文明
   if (p.state !== 'creating') {
     const lp = life ? (done ? (p.fate.short ? 0.38 : 1) : lifeProg(p)) : -1, ck = ckOf(p), gp = p.pace ? p.pace.g : 1;
@@ -2496,8 +2520,8 @@ function statusHTML(p) {
   const ar = { temp: ['温度', '↑', '↓'], water: ['水', '↑', '↓'], air: ['大気', '↑', '↓'] };
   if (p.events.length) h += `<h5>いま起きていること</h5><ul>${p.events.map(e => `<li><b>${esc(e.name)}</b>　<em>${Object.entries(e.drift || {}).map(([k, d]) => ar[k][0] + (d > 0 ? ar[k][1] : ar[k][2])).join(' ')}・あと ${fmtLeft(e.left)}</em></li>`).join('')}</ul>`;
   // 出来事の記録
-  const recent = p.log.filter(l => l.k !== 'a' && l.t >= 0).slice(-3).reverse();
-  if (p.log.length) h += `<h5>出来事</h5>${recent.length ? `<ul class="stLog">${recent.map(l => `<li><em>${yr(l.t)}</em>　${esc(logText(l))}</li>`).join('')}</ul>` : ''}<button class="toChron" style="width:100%;margin-top:6px">年表で見る（${p.log.length}）</button>`;
+  // 出来事は「年表」タブにまかせて、ここは入口だけ（第33版。ようすを短く）
+  if (p.log.length) h += `<button class="toChron" style="width:100%;margin-top:10px">出来事は年表で見る（${p.log.length}）</button>`;
   return h;
 }
 // ---------- 年表：起きたことを、時の順に（第28版） ----------
@@ -2558,7 +2582,7 @@ function renderStatus() { const p = cur; if (p && view === 'planet') setHTML($('
 setInterval(() => { if (tab === 'status' && view === 'planet' && !minimized) renderStatus(); }, 1000);
 function renderLog() {
   const p = cur; if (!p) return;
-  $('log').innerHTML = p.log.filter(l => l.k !== 'a' && l.t >= 0).slice(-1).map(l => `・${Math.min(46, Math.floor(l.t / TOTAL * 46))}億年　${esc(l.s)}`).join('<br>') || '・まだ出来事はない';
+  $('log').innerHTML = p.log.filter(l => l.k !== 'a' && l.t >= 0).slice(-1).map(l => `・${yr(l.t)}　${esc(logText(l))}`).join('<br>') || '・まだ出来事はない';
 }
 function startTime(p) { p.state = 'running'; p.t = 0; p.powerT = 0; if (!p.pace) p.pace = rollPace(p); note(p, '時が流れはじめた', `命の判定まで ${fmtLeft(ckOf(p))}`, true); }
 $('btnStart').addEventListener('click', () => {
@@ -2732,7 +2756,7 @@ function tickReplay(p, now) {
   p.env.temp = a[1] + (b[1] - a[1]) * f; p.env.water = a[2] + (b[2] - a[2]) * f; p.env.air = a[3] + (b[3] - a[3]) * f;
   p.sea = seaLevel(p); p.rp = rt;
   p.moonS = (f < 0.5 ? a[4] : b[4]) ? Math.min(1, (p.moonS || 0) + 0.03) : 0;
-  $('rcYear').textContent = k >= 1 ? '現在' : `${(46 * (1 - rt / TOTAL)).toFixed(1)}億年前`;
+  $('rcYear').textContent = k >= 1 ? '誕生から 46億年' : `誕生から ${(46 * rt / TOTAL).toFixed(1)}億年`;
   const lg = p.log.filter(l => l.k !== 'a' && l.t >= 0 && l.t <= rt && !['時が流れはじめた', 'この先へ'].includes(l.s) && !/神の力|御業/.test(l.s)).pop();
   const lgTxt = lg ? ((LIFE_ST.find(x => x.y === lg.s) || {}).s || lg.s) : '';   // 命の段階は、年ではなく出来事で見せる
   const txt = k >= 1 ? (p.fate.life ? (p.fate.civ ? '命は知恵を得て、街の灯りがともった' : '命は今も、この星で育っている') : FATES[p.fate.kind].why) : lgTxt || (rt < 3 ? 'ひとつの原石から、星が生まれた' : '');
@@ -3029,7 +3053,8 @@ function starSpecHTML(S, sy) {
   // 画面には、置く場所を決めるのにいちばん効く「命の帯」と「寿命」だけ。ほかは「くわしく」に
   const band = rows.find(r => r[0] === '生命の帯'), life = rows.find(r => r[0] === '寿命');
   const dl = rows.map(([a, b, n]) => `<dt style="opacity:.6">${a}</dt><dd style="margin:0;text-align:right">${esc(b)}${n ? `<small style="display:block;font-size:11.5px;opacity:.6;line-height:1.5">${esc(n)}</small>` : ''}</dd>`).join('');
-  return `<div class="chips"><span class="chip" ${tipAttr('命の生まれやすい距離の広さ。' + esc(band[2]))}>命の帯　${esc(band[1])}</span><span class="chip" ${tipAttr('恒星の寿命。短いと、命が陸にあがる前に尽きることがある')}>寿命　${esc(life[1])}</span></div>`
+  const warn = S.short ? '<div class="shortWarn">⏳ 寿命の短い恒星。命は生まれても、海から先へは進めない</div>' : '';   // 置く前に、はっきり伝える（第33版）
+  return warn + `<div class="chips"><span class="chip" ${tipAttr('命の生まれやすい距離の広さ。' + esc(band[2]))}>命の帯　${esc(band[1])}</span><span class="chip" ${tipAttr('恒星の寿命。短いと、命が陸にあがる前に尽きることがある')}>寿命　${esc(life[1])}</span></div>`
     + `<details class="more"><summary>くわしく</summary><dl style="display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13px;margin:8px 0 0;opacity:.9">${dl}</dl></details>`;
 }
 function openStarInfo(S, sy) {
