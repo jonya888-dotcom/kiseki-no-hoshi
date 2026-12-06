@@ -32,6 +32,25 @@
   #updBar b{font-weight:400;text-decoration:underline;text-underline-offset:3px}
   #rename{z-index:20;background:rgba(5,6,13,.82);display:none}
   #rename .rnCard,#tutBook .rnCard{width:100%;max-width:360px;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;background:rgba(16,18,36,.96);text-align:left}
+  #chron{position:fixed;inset:0;z-index:22;background:rgba(5,6,13,.9);display:none;overflow:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  #chron .chrCard{max-width:460px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+  .chrTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .chrTop h3{font-weight:400;font-size:16px;letter-spacing:.18em;margin:0}
+  #chrSub{font-size:12px;opacity:.65;margin:4px 0 14px;letter-spacing:.06em}
+  #chrList{list-style:none;margin:0;padding:0 0 0 14px;border-left:1px solid rgba(232,217,168,.3)}
+  #chrList li{position:relative;padding:0 0 12px 4px;font-size:14px;line-height:1.6}
+  #chrList li::before{content:'';position:absolute;left:-19px;top:7px;width:9px;height:9px;border-radius:50%;background:#1b1d33;border:1px solid rgba(232,217,168,.6)}
+  #chrList li.era{padding:4px 0 8px 0;font-size:12px;letter-spacing:.15em;color:#e8d9a8;opacity:.9}
+  #chrList li.era::before{background:#e8d9a8;border-color:#e8d9a8}
+  #chrList li.st{color:#ffe2a0}
+  #chrList li.st::before{background:#ffd68c;border-color:#ffd68c}
+  #chrList li.b::before{background:rgba(232,217,168,.6)}
+  #chrList li.a{font-size:12.5px;opacity:.6}
+  #chrList li.a::before{width:5px;height:5px;left:-17px;top:9px}
+  #chrList li.q{opacity:.8}
+  #chrList small{display:block;font-size:12px;opacity:.7}
+  #records li.hasChr{cursor:pointer}
+  .chrLink{color:#e8d9a8;opacity:.8;white-space:nowrap}
   #tutBook{z-index:20;background:rgba(5,6,13,.82);display:none}
   #tutBook .rnCard{min-height:210px;display:flex;flex-direction:column}
   #tbText{flex:1;font-size:14.5px;line-height:1.7;margin:6px 0 14px}
@@ -511,6 +530,10 @@
   <button id="gBack" style="width:100%">星へ戻る</button>
 </div>
 <div id="replayCap"><div id="rcYear"></div><div id="rcText"></div><div style="font-size:11.5px;opacity:.5;margin-top:6px">タップで終わる</div></div>
+<div id="chron"><div class="chrCard">
+  <div class="chrTop"><h3 id="chrTitle"></h3><button id="chrClose">とじる</button></div>
+  <div id="chrSub"></div><ol id="chrList"></ol>
+</div></div>
 <div id="tutBook" class="overlay"><div class="rnCard">
   <div class="chHead"><span id="tbStep"></span><button id="tbClose" style="border:0;background:none;min-height:36px;padding:8px;margin:-8px -8px -8px 0;font-size:12px;opacity:.7">とじる</button></div>
   <div id="tbText"></div><div id="tbDots"></div>
@@ -540,6 +563,7 @@
   </div>
   <div id="cardPray" style="font-size:12.5px;line-height:1.7;opacity:.85;margin:6px 0"></div>
   <div class="row2" style="margin-bottom:8px"><button class="btnGround">地上を眺める</button><button id="btnReplay">創世の記憶を見る</button></div>
+  <button class="chrOpen" style="width:100%;margin-bottom:8px">この星の年表</button>
   <div id="cardRelic" style="font-size:12.5px;line-height:1.7;opacity:.85;margin:2px 0 6px"></div>
   <div class="row2" id="cardRelicBtns" style="margin-bottom:8px"><button id="btnRelic">名残を持ち帰る</button><button id="btnReturn">星を原石に還す</button></div>
   <button id="btnPray" class="primary" style="width:100%;margin-bottom:8px;display:none"></button>
@@ -641,6 +665,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 28, d: '2026-12-06', s: '星の年表ができた。起きた出来事とかけた御業を、時の順にいつでも見返せる（「ようす」・結果のカード・記録から）' },
   { v: 27, d: '2026-12-06', s: '神の力が、星の画面のどのタブでも・メニューを閉じていても、星の名前の下に見えるようにした。星系の画面の星のボタンにも出るようにした' },
   { v: 26, d: '2026-12-06', s: '神の力が、15分に1つ戻るようになった。ためておける数も8つに増えた。残りと、次に戻るまでの時間が、ひと目でわかるようにした' },
   { v: 25, d: '2026-12-05', s: '「はじめの案内をもう一度見る」を、遊びを止めずにめくれる紙芝居にした。保管庫がいっぱいのときはラボへ案内するようにした。知らせと画面の文字が重ならないように、ボタンの文字が切れないように整えた' },
@@ -1206,7 +1231,7 @@ function serSys(sy) {
   return { star: sy.star, power: sy.power, signals: sy.signals, respawn: sy.respawn,
     rocks: sy.rocks.map(serRock),
     planets: sy.planets.map(p => ({ k: p.rock.k, r: p.r, ang: p.ang, envT: p.envT, mag: p.mag, tilt: p.tilt, spin: p.spin, moon: p.moon,
-      power: p.power, powerT: p.powerT, t: p.t, state: p.state, fate: p.fate, health: p.health, lifeSeed: p.lifeSeed, events: p.events, log: p.log.slice(-12), cloud: p.cloud, stageShown: p.stageShown, recorded: p.recorded, prayers: p.prayers || 0, prayT: p.prayT || 0, relicTaken: !!p.relicTaken, cv: p.cv || null, hist: p.hist || null, ring: !!p.ring, gm: p.gm || null, nm: p.name !== p.rock.name ? p.name : undefined, pace: p.pace || undefined })) };
+      power: p.power, powerT: p.powerT, t: p.t, state: p.state, fate: p.fate, health: p.health, lifeSeed: p.lifeSeed, events: p.events, log: p.log.slice(-LOG_MAX), cloud: p.cloud, stageShown: p.stageShown, recorded: p.recorded, prayers: p.prayers || 0, prayT: p.prayT || 0, relicTaken: !!p.relicTaken, cv: p.cv || null, hist: p.hist || null, ring: !!p.ring, gm: p.gm || null, nm: p.name !== p.rock.name ? p.name : undefined, pace: p.pace || undefined })) };
 }
 function deserSys(entry, d) {
   if (d.star && STARS[d.star]) entry.star = d.star;   // 前から育てている星系は、恒星の種類を引き継ぐ
@@ -1942,9 +1967,21 @@ function seedLife(p, seed) {
 let inbox = [], offlineNew = 0;
 // 知らせの重さ（第24版）：ただの記録（何も悪いことが起きなかった・命の歩みの途中）は、数字に数えず、ほかの画面では出さない
 const isQuiet = (title, sub) => /^[0-9]+億年前$|^1万年前$/.test(title) || /守った|守られた|受け止めた|引き寄せた/.test(sub || '');
+const LOG_MAX = 200;
+const logT = p => p.state === 'creating' ? -1 : Math.round(p.t * 10) / 10;   // -1：時が流れる前
+// 御業も年表に残す（知らせは出さない）。同じ御業を続けたときは「×2」とまとめる
+function logAct(p, name) {
+  const t = logT(p), last = p.log[p.log.length - 1];
+  if (last && last.k === 'a' && last.s === name && Math.abs(last.t - t) < 0.5) { last.n = (last.n || 1) + 1; return; }
+  p.log.push({ t, s: name, k: 'a' }); if (p.log.length > LOG_MAX) p.log.shift();
+}
+const ACT_LOG = { orbitIn: '軌道を内へ寄せた', orbitOut: '軌道を外へ離した', tilt: '地軸を傾けた', spinUp: '自転を速めた', spinDown: '自転を遅めた', core: '核を揺らした', moon: '月を授けた',
+  comet: '彗星を呼んだ', volcano: '火山を起こした', asteroid: '小惑星をぶつけた', ring: '環をかけた', cloud: '雲を呼んだ', raise: '大地を隆起させた', sink: '大地を沈めた' };
 function note(p, title, sub, big, soft) {   // soft：害のない出来事（ただの記録として扱う）
-  p.log.push({ t: Math.round(p.t * 10) / 10, s: title });
-  if (p.log.length > 20) p.log.shift();
+  // 年表（第28版）：見出しに加えて、ひとことと重さ（k：b 大事・q 静かな記録）も残す
+  const qk = big && (soft || isQuiet(title, sub)) ? 'q' : big ? 'b' : '';
+  p.log.push({ t: logT(p), s: title, ...(sub ? { d: String(sub).slice(0, 80) } : {}), ...(qk ? { k: qk } : {}) });
+  if (p.log.length > LOG_MAX) p.log.shift();
   const quiet = big && (soft || isQuiet(title, sub)), seen = live && cur === p && view === 'planet';   // 目の前で見た知らせは、読んだことにする
   if (big && p.sy && p.sy.home && title !== '時が流れはじめた') {
     inbox.push({ at: Date.now(), s: p.sy.home.id, n: p.name, title, sub, read: quiet || seen, off: !live && !quiet, q: quiet || undefined });
@@ -2203,7 +2240,7 @@ function record(p) {
   const F = p.fate.life ? null : FATES[p.fate.kind], lvBefore = sightLv();
   records.push({ name: p.name, star: `${p.sy.home.name}・${p.sy.S.name}`, life: p.fate.life, gas: !!p.gas,
     type: p.fate.life ? (p.fate.short ? '短い奇跡の星' : p.fate.civ ? '文明の星' : '奇跡の惑星') : F.name, civ: !!(p.fate.life && p.fate.civ),
-    why: F ? F.why : (p.fate.short ? '恒星の寿命が尽き、命は陸にあがれなかった' : ''), date: new Date().toISOString().slice(0, 10) });
+    why: F ? F.why : (p.fate.short ? '恒星の寿命が尽き、命は陸にあがれなかった' : ''), date: new Date().toISOString().slice(0, 10), log: p.log.slice(-80) });   // 年表も記録に残す（第28版）
   if (p.fate.life) {
     const rec = records[records.length - 1], tr = TRAITS.filter(t => t.test(p)).map(t => t.id);
     rec.traits = tr; rec.look = { sea: SHALLOW, land: p.rock.landCol.map(v => v | 0), green: !p.fate.short, moon: !!p.moon, civ: !!p.fate.civ };
@@ -2418,14 +2455,41 @@ function statusHTML(p) {
   const ar = { temp: ['温度', '↑', '↓'], water: ['水', '↑', '↓'], air: ['大気', '↑', '↓'] };
   if (p.events.length) h += `<h5>いま起きていること</h5><ul>${p.events.map(e => `<li><b>${esc(e.name)}</b>　<em>${Object.entries(e.drift || {}).map(([k, d]) => ar[k][0] + (d > 0 ? ar[k][1] : ar[k][2])).join(' ')}・あと ${fmtLeft(e.left)}</em></li>`).join('')}</ul>`;
   // 出来事の記録
-  if (p.log.length) h += `<h5>出来事</h5><ul class="stLog">${p.log.slice(-10).reverse().map(l => `<li><em>${yr(l.t)}</em>　${esc(l.s)}</li>`).join('')}</ul>`;
+  const recent = p.log.filter(l => l.k !== 'a' && l.t >= 0).slice(-3).reverse();
+  if (p.log.length) h += `<h5>出来事</h5>${recent.length ? `<ul class="stLog">${recent.map(l => `<li><em>${yr(l.t)}</em>　${esc(logText(l))}</li>`).join('')}</ul>` : ''}<button class="chrOpen" style="width:100%;margin-top:6px">年表をひらく（${p.log.length}）</button>`;
   return h;
 }
+// ---------- 年表：起きたことを、時の順に（第28版） ----------
+const logText = l => (LIFE_ST.find(x => x.y === l.s) || {}).s || l.s;   // 命の段階は「○億年前」ではなく、出来事で書く
+function openChron(name, log, sub) {
+  $('chrTitle').textContent = `${name}の年表`;
+  $('chrSub').textContent = sub || '';
+  let era = null, h = '';
+  for (const l of log) {
+    const e = l.t < 0 ? '時が流れる前' : `誕生から ${yr(l.t)}`;
+    if (e !== era) { era = e; h += `<li class="era">${e}</li>`; }
+    const stage = LIFE_ST.some(x => x.y === l.s);
+    const cls = stage ? 'st' : l.k === 'a' ? 'a' : l.k === 'q' ? 'q' : l.k === 'b' ? 'b' : '';
+    h += `<li class="${cls}">${stage ? '✦ ' : ''}${esc(logText(l))}${l.n > 1 ? ` ×${l.n}` : ''}${l.d && !stage && l.k !== 'a' ? `<small>${esc(l.d)}</small>` : ''}</li>`;
+  }
+  $('chrList').innerHTML = h || '<li class="q">まだ何も起きていない</li>';
+  $('chron').style.display = 'block'; $('chron').scrollTop = 0;
+}
+function chronOfPlanet(p) {
+  const st = p.state === 'creating' ? 'まだ時は流れていない' : p.state === 'done' ? '46億年の時が流れた' : `いま、誕生から ${yr(p.t)}`;
+  openChron(p.name, p.log, st + (p.log.length >= LOG_MAX ? '（古い出来事は、少しずつ消えていく）' : ''));
+}
+document.addEventListener('click', e => { if (e.target.closest('.chrOpen') && cur) chronOfPlanet(cur); });
+$('chrClose').addEventListener('click', () => { $('chron').style.display = 'none'; });
+$('records').addEventListener('click', e => {
+  const li = e.target.closest('li[data-chr]'); if (!li) return;
+  const r = records[+li.dataset.chr]; if (r && r.log) openChron(r.name, r.log, `${r.star}・${r.type}`);
+});
 function renderStatus() { const p = cur; if (p && view === 'planet') setHTML($('tabStatus'), statusHTML(p)); }
 setInterval(() => { if (tab === 'status' && view === 'planet' && !minimized) renderStatus(); }, 1000);
 function renderLog() {
   const p = cur; if (!p) return;
-  $('log').innerHTML = p.log.slice(-1).reverse().map(l => `・${Math.min(46, Math.floor(l.t / TOTAL * 46))}億年　${esc(l.s)}`).join('<br>') || '・まだ出来事はない';
+  $('log').innerHTML = p.log.filter(l => l.k !== 'a' && l.t >= 0).slice(-1).map(l => `・${Math.min(46, Math.floor(l.t / TOTAL * 46))}億年　${esc(l.s)}`).join('<br>') || '・まだ出来事はない';
 }
 function startTime(p) { p.state = 'running'; p.t = 0; p.powerT = 0; if (!p.pace) p.pace = rollPace(p); note(p, '時が流れはじめた', `命の判定まで ${fmtLeft(ckOf(p))}`, true); }
 $('btnStart').addEventListener('click', () => {
@@ -2509,7 +2573,7 @@ document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click',
     return;
   }
   astArm = null; b.classList.remove('arm'); clearTimeout(astT);
-  p.power--; ACTS[a](p);
+  p.power--; ACTS[a](p); logAct(p, ACT_LOG[a] || a);
   if (p.state === 'running' && p.power === POWER_MAX - 1) p.powerT = Math.min(p.powerT, REGEN);
   if (a === 'volcano' && p.rock.size === 's' && records.length < 3) showHint('小さな星は、大気を引き留めにくい');
   updatePanel(); save();
@@ -2592,7 +2656,7 @@ function tickReplay(p, now) {
   p.sea = seaLevel(p); p.rp = rt;
   p.moonS = (f < 0.5 ? a[4] : b[4]) ? Math.min(1, (p.moonS || 0) + 0.03) : 0;
   $('rcYear').textContent = k >= 1 ? '現在' : `${(46 * (1 - rt / TOTAL)).toFixed(1)}億年前`;
-  const lg = p.log.filter(l => l.t <= rt && !['時が流れはじめた', 'この先へ'].includes(l.s) && !/神の力|御業/.test(l.s)).pop();
+  const lg = p.log.filter(l => l.k !== 'a' && l.t >= 0 && l.t <= rt && !['時が流れはじめた', 'この先へ'].includes(l.s) && !/神の力|御業/.test(l.s)).pop();
   const lgTxt = lg ? ((LIFE_ST.find(x => x.y === lg.s) || {}).s || lg.s) : '';   // 命の段階は、年ではなく出来事で見せる
   const txt = k >= 1 ? (p.fate.life ? (p.fate.civ ? '命は知恵を得て、街の灯りがともった' : '命は今も、この星で育っている') : FATES[p.fate.kind].why) : lgTxt || (rt < 3 ? 'ひとつの原石から、星が生まれた' : '');
   if (txt !== R2.lastLog) { R2.lastLog = txt; $('rcText').textContent = txt; }
@@ -2939,7 +3003,7 @@ const momentQ = []; let momentT = 0;
 function showMoment(h, sub, secs = 5.5, notes) { momentQ.push([h, sub, secs, notes]); pumpMoments(); }
 function pumpMoments() {
   if (momentT || !momentQ.length) return;
-  if (replay || view === 'intro' || ['welcome', 'inbox', 'records', 'rename', 'tutBook'].some(id => { const d = $(id).style.display; return d && d !== 'none'; })) { momentT = setTimeout(() => { momentT = 0; pumpMoments(); }, 1200); return; }
+  if (replay || view === 'intro' || ['welcome', 'inbox', 'records', 'rename', 'tutBook', 'chron'].some(id => { const d = $(id).style.display; return d && d !== 'none'; })) { momentT = setTimeout(() => { momentT = 0; pumpMoments(); }, 1200); return; }
   const [h, sub, secs, notes] = momentQ.shift();
   showMsg(h, sub, secs, true); if (notes) chime(notes, 0.05, 5, 0.12);
   momentT = setTimeout(() => { momentT = 0; pumpMoments(); }, secs * 1000 + 500);
@@ -3773,7 +3837,7 @@ function renderRecords() {
     `<div style="font-size:12px;opacity:.75;margin-bottom:10px">${nx ? `次の位「${nx.name}」まで、あと${nx.at - rankXP()}の経験（星を育てる・依頼を果たす）` : 'これ以上の位はない'}</div>` +
     `${records.length}個の星　うち奇跡 ${miracles}`;
   $('records').querySelector('ul').innerHTML = records.length
-    ? records.slice().reverse().map(r => `<li class="${r.life ? 'miracle' : ''} withBall"><div class="ball" style="${recBall(r)}">${r.look && r.look.moon ? '<i></i>' : ''}</div><div><div class="row"><span class="n">${r.life ? '✦ ' : ''}${esc(r.name)}</span><span class="t">${esc(r.type)}</span></div><div class="r">${esc(r.star)}${r.why ? '　' + esc(r.why) : ''}</div></div></li>`).join('')
+    ? records.map((r, i) => [r, i]).reverse().map(([r, i]) => `<li class="${r.life ? 'miracle' : ''} withBall${r.log ? ' hasChr' : ''}" ${r.log ? `data-chr="${i}"` : ''}><div class="ball" style="${recBall(r)}">${r.look && r.look.moon ? '<i></i>' : ''}</div><div><div class="row"><span class="n">${r.life ? '✦ ' : ''}${esc(r.name)}</span><span class="t">${esc(r.type)}</span></div><div class="r">${esc(r.star)}${r.why ? '　' + esc(r.why) : ''}${r.log ? '<span class="chrLink">　年表 ›</span>' : ''}</div></div></li>`).join('')
     : '<li style="text-align:center;opacity:.6;line-height:1.9">まだ記録はない<br><small>星の時が流れきると、ここに残っていく</small></li>';
 }
 $('btnRec').addEventListener('click', () => { renderRecords(); $('records').style.display = 'block'; });
