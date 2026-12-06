@@ -31,6 +31,27 @@
     border-radius:999px;padding:8px 16px;font-size:13px;min-height:0;white-space:nowrap;background:#221f17;border:1px solid rgba(244,214,140,.6);color:#f4e6bc;box-shadow:0 0 18px rgba(244,214,140,.25)}
   #updBar b{font-weight:400;text-decoration:underline;text-underline-offset:3px}
   #rename{z-index:20;background:rgba(5,6,13,.82);display:none}
+  #galDone{z-index:21;background:rgba(5,6,13,.86);display:none}
+  #galDone .rnCard{width:100%;max-width:360px;border:1px solid rgba(240,215,140,.35);border-radius:18px;padding:20px 18px 18px;background:rgba(16,18,36,.96);text-align:center;box-shadow:0 0 40px rgba(240,215,140,.12)}
+  .gdStar{font-size:26px;color:#f0d78c;text-shadow:0 0 18px rgba(240,215,140,.8);animation:gdGlow 3s ease-in-out infinite}
+  @keyframes gdGlow{50%{opacity:.55}}
+  #gdTitle{margin:6px 0 10px;font-weight:400;font-size:20px;letter-spacing:.3em;color:#f0e2b8}
+  #gdText{font-size:14px;line-height:1.9;opacity:.9}
+  #gdStats{justify-content:center;margin:12px 0 8px}
+  #gdList{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:13.5px;color:#f0e2b8;margin-bottom:12px}
+  #gdList small{display:block;font-size:11px;opacity:.6;color:#ddd}
+  #gdConfirm{display:none;font-size:12.5px;line-height:1.8;opacity:.85;text-align:left;border-top:1px solid rgba(255,255,255,.1);padding-top:10px;margin-bottom:10px}
+  .galFin{color:#f0d78c;cursor:pointer;text-shadow:0 0 10px rgba(240,215,140,.5)}
+  .galGoal{font-size:12.5px;opacity:.8}
+  .pgCard{border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;margin:0 auto 10px;max-width:420px;text-align:left}
+  .pgCard h4{margin:0 0 2px;font-weight:400;font-size:15px;color:#f0e2b8;letter-spacing:.1em}
+  .pgCard .pgSub{font-size:11.5px;opacity:.65;margin-bottom:6px}
+  .pgCard svg{display:block;width:100%;max-width:260px;margin:4px auto 6px}
+  .pgCard .pgSys{font-size:12.5px;line-height:1.75;opacity:.9}
+  .pgCard .pgSys b{font-weight:400;opacity:.7;margin-right:6px}
+  .pgNow{max-width:420px;margin:0 auto 12px;font-size:13px;line-height:1.8;text-align:center}
+  .pgBar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;max-width:220px;margin:6px auto 0}
+  .pgBar i{display:block;height:100%;background:linear-gradient(90deg,#c9a85a,#f0d78c)}
   #rename .rnCard,#tutBook .rnCard{width:100%;max-width:360px;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;background:rgba(16,18,36,.96);text-align:left}
   .row3{display:flex;gap:6px;margin-bottom:8px}
   .row3 button{flex:1;font-size:12.5px;padding:7px 4px;min-height:36px;letter-spacing:.04em;white-space:nowrap}
@@ -392,7 +413,7 @@
   #replayCap{position:fixed;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom));text-align:center;display:none;z-index:3;pointer-events:none;text-shadow:0 0 12px #000}
   #rcYear{font-size:22px;letter-spacing:.25em;color:#e8d9a8}
   #rcText{font-size:14px;letter-spacing:.12em;margin-top:6px;min-height:20px;transition:opacity .4s}
-  #recTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:420px;margin:10px auto 14px}
+  #recTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:420px;margin:10px auto 14px}
   #recTabs button{padding:8px 0;min-height:38px;font-size:13.5px}
   #zukan{max-width:420px;margin:0 auto}
   .trg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:18px}
@@ -556,6 +577,15 @@
   <div id="tbText"></div><div id="tbDots"></div>
   <div class="row2"><button id="tbPrev">もどる</button><button id="tbNext" class="primary">つぎへ</button></div>
 </div></div>
+<div id="galDone" class="overlay"><div class="rnCard">
+  <div class="gdStar">✦</div>
+  <h3 id="gdTitle"></h3>
+  <div id="gdText"></div>
+  <div id="gdStats" class="chips"></div>
+  <div id="gdList"></div>
+  <div id="gdConfirm">次の銀河へ旅立つと、この銀河は「記録」の「銀河」に残る。時を流している星は、ここで眠りにつく。<br>神の位・図鑑・装置・保管庫の原石・星のかけらは、持っていける。</div>
+  <div class="row2"><button id="gdStay">この銀河を見守る</button><button id="gdNext" class="primary">次の銀河へ</button></div>
+</div></div>
 <div id="rename" class="overlay"><div class="rnCard">
   <h3 id="rnTitle">名前をつける</h3>
   <input id="rnInput" type="text" maxlength="14" autocomplete="off" enterkeyhint="done">
@@ -619,7 +649,7 @@
 
 <div id="records">
   <h2>創世の記録</h2>
-  <div id="recTabs"><button data-rt="log" class="on">記録</button><button data-rt="zukan">図鑑</button><button data-rt="quest">依頼</button></div>
+  <div id="recTabs"><button data-rt="log" class="on">記録</button><button data-rt="zukan">図鑑</button><button data-rt="quest">依頼</button><button data-rt="gal">銀河</button></div>
   <div class="sum"></div>
   <ul></ul>
   <div id="zukan"></div>
@@ -682,6 +712,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 35, d: '2026-12-06', s: '文明の星が5つ育つと、銀河が満ちるようにした。満ちたら、次の銀河へ旅立てる。旅した銀河は、記録の「銀河」に残る' },
   { v: 34, d: '2026-12-06', s: '寿命の短い恒星は、やがて超新星になるようにした。星たちは光にのまれて「名残の石」になり、星雲からまた新しい恒星が生まれる' },
   { v: 33, d: '2026-12-06', s: '寿命の短い恒星を、置く前にはっきり伝えるようにした。時の書き方を「誕生から○億年」にそろえた。「ようす」のいちばん上に「いまの一手」を出し、短くした。星系がいっぱいのとき、どうすればいいかを添えた' },
   { v: 32, d: '2026-12-06', s: '恒星の寿命や、命がこれ以上進めないとき、命が途絶えそうなときが、前もってわかるようにした。途中で終わった星には、何が起きたかを伝えるようにした' },
@@ -1182,7 +1213,7 @@ function newSystem(entry) {
 function makeSignal() { const seed = Math.floor(Math.random() * 1e9); return { seed, rr: 0.16 + Math.random() * 0.78, ang: Math.random() * 6.283, ph: Math.random() * 6.28 }; }
 // ---------- 銀河 ----------
 const GAL_NAMES = ['アルカ', 'セレナ', 'ミラ', 'ノヴァ', 'リュネ', 'カペル', 'ソラス', 'ティア', 'ヴェガ', 'エルナ', 'シオン', 'ルミナ', 'オルテ', 'ハルカ', 'ネイア', 'フィオ'];
-function makeGalaxy(seed) {
+function makeGalaxy(seed, gi = 0) {
   const rand = mulberry(seed), systems = [];
   const types = () => { const u = rand(); return u < 0.45 ? 'yellow' : u < 0.8 ? 'red' : 'blue'; };
   let tries = 0;
@@ -1191,7 +1222,8 @@ function makeGalaxy(seed) {
     const ang = arm * Math.PI + t * 4.2 + (rand() - 0.5) * 0.5, rad = 0.12 + t * 0.78 + (rand() - 0.5) * 0.08;
     const x = Math.cos(ang) * rad, y = Math.sin(ang) * rad * 0.82;
     if (systems.some(q => Math.hypot(q.x - x, q.y - y) < 0.26)) continue;
-    systems.push({ id: systems.length, name: GAL_NAMES[systems.length] + '星系', defName: GAL_NAMES[systems.length] + '星系', star: types(), x, y, sys: null });
+    const nm = GAL_NAMES[(systems.length + gi * 5) % GAL_NAMES.length] + '星系';   // 2つ目からの銀河は、星系の名前もずらす
+    systems.push({ id: systems.length, name: nm, defName: nm, star: types(), x, y, sys: null });
   }
   systems[0].star = 'yellow';
   for (const i of [5, 9]) if (systems[i]) systems[i].star = 'binary';   // 連星は、星々の神になると育てられる
@@ -1200,11 +1232,68 @@ function makeGalaxy(seed) {
     const arm = i % 2, t = Math.pow(rand(), 0.8), a = arm * Math.PI + t * 4.4 + (rand() - 0.5) * (0.9 - t * 0.4), r = 0.05 + t * 0.95 + (rand() - 0.5) * 0.1;
     dust.push({ x: Math.cos(a) * r, y: Math.sin(a) * r * 0.82, s: rand() * 1.3 + 0.3, a: 0.15 + rand() * 0.45, c: rand() < 0.2 ? '255,220,190' : '190,205,255' });
   }
-  return { seed, systems, dust, name: GAL_DEFAULT };
+  const defName = galDefName(gi);
+  return { seed, gi, systems, dust, name: defName, defName, fin: null, finSeen: false };
 }
 // ---------- 名前：銀河と星系には、好きな名前をつけられる ----------
 // 保存データには、変えた名前だけを names に書く（なければ、もとの名前のまま）
-const GAL_DEFAULT = 'ほしのうみ銀河';
+const GAL_DEFS = ['ほしのうみ銀河', 'あまつかぜ銀河', 'しずくの銀河', 'ゆめみ銀河', 'とおあかり銀河', 'みなもと銀河'];
+// ---------- 銀河の完成：文明の星が GOAL_CIV つ育つと、銀河は満ちる（第35版） ----------
+// 満ちたら完成の場面を出し、次の銀河へ旅立てる。前の銀河は kiseki-past-v1 にまとめて残す（記録の「銀河」で見られる）
+const GOAL_CIV = 5;
+const isCivDone = p => !!(p.fate && p.fate.life && p.fate.civ && p.state === 'done');
+const galCiv = () => allSystems().reduce((a, sy) => a + sy.planets.filter(isCivDone).length, 0);
+function checkGalFin() {
+  if (!galaxy || galaxy.fin || galCiv() < GOAL_CIV) return;
+  galaxy.fin = new Date().toISOString().slice(0, 10);
+  inbox.push({ at: Date.now(), s: -3, n: '銀河', read: false, off: !live, title: '銀河が満ちた', sub: `${galaxy.name}に、${GOAL_CIV}つの文明が灯った。次の銀河へ旅立てる` });
+  updateBadge(); save();
+}
+// 完成の場面は、銀河か星系の画面で、ほかに何も開いていないときに1回だけ出す
+function galFinTick() {
+  if (!galaxy || !galaxy.fin || galaxy.finSeen || !['galaxy', 'system'].includes(view) || momentT || momentQ.length || placing || searching || player.tut >= 0) return;
+  if (['welcome', 'inbox', 'records', 'mypage', 'rename', 'tutBook', 'chron', 'galDone'].some(id => { const d = $(id).style.display; return d && d !== 'none'; })) return;
+  openGalDone(true);
+}
+function openGalDone(first) {
+  galaxy.finSeen = true; save();
+  const act = allSystems(), civ = act.flatMap(sy => sy.planets.filter(isCivDone).map(p => [p, sy]));
+  const mir = act.reduce((a, sy) => a + sy.planets.filter(p => p.fate && p.fate.life).length, 0);
+  $('gdTitle').textContent = '銀河が満ちた';
+  $('gdText').innerHTML = `${esc(galaxy.name)}に、${civ.length}つの文明が灯った。<br>星々はもう、自らの歩みで輝いていける。`;
+  $('gdStats').innerHTML = `<span class="chip">育てた星系 ${act.length}</span><span class="chip good">✦ 奇跡の星 ${mir}</span><span class="chip gold">文明の星 ${civ.length}</span>`;
+  $('gdList').innerHTML = civ.map(([p, sy]) => `<div>✦ ${esc(p.name)}<small>${esc(sy.home.name)}</small></div>`).join('');
+  $('gdConfirm').style.display = 'none'; $('gdNext').textContent = '次の銀河へ'; gdArm = false;
+  $('galDone').style.display = 'flex';
+  if (first) { flashT = 0.5; chime([392, 523.25, 659.25, 783.99, 1046.5, 1318.5], 0.06, 6, 0.2); }
+}
+let gdArm = false;
+function closeGalDone() { $('galDone').style.display = 'none'; if (view === 'galaxy') renderGalaxyInfo(); }
+// 前の銀河のまとめ（地図を描けるだけの位置と、星の行く末）
+function planetEnd(p) {
+  if (p.gas) return 'ガスの巨星';
+  if (p.state !== 'done' || !p.fate) return '眠りについた星';
+  return p.fate.life ? (p.fate.short ? '短い奇跡の星' : p.fate.civ ? '文明の星' : '奇跡の惑星') : (FATES[p.fate.kind] || {}).name || '星';
+}
+function galSummary() {
+  const act = allSystems();
+  return { gi: galaxy.gi || 0, name: galaxy.name, fin: galaxy.fin, left: new Date().toISOString().slice(0, 10),
+    civ: galCiv(), mir: act.reduce((a, sy) => a + sy.planets.filter(p => p.fate && p.fate.life).length, 0),
+    systems: galaxy.systems.map(e => ({ n: e.name, st: e.sys ? e.sys.star : e.star, x: +e.x.toFixed(3), y: +e.y.toFixed(3), neb: isNebula(e.sys) ? 1 : 0,
+      pl: e.sys ? e.sys.planets.map(p => ({ n: p.name, t: planetEnd(p), c: isCivDone(p) ? 1 : 0, l: p.fate && p.fate.life ? 1 : 0 })) : null })) };
+}
+function nextGalaxy() {
+  const past = store.get('kiseki-past-v1', []); past.push(galSummary()); store.set('kiseki-past-v1', past);
+  const gi = (galaxy.gi || 0) + 1;
+  // 銀河ごとのもの（超新星・星雲・船の着いた星系・最後の星系）は新しくする。位・図鑑・装置・保管庫・かけら・依頼は持っていく
+  player.sn = null; player.nebulae = []; player.boons = {}; player.lastSys = null;
+  galaxy = makeGalaxy(Math.floor(Math.random() * 1e9), gi); inbox = [];
+  $('galDone').style.display = 'none';
+  save(); updateBadge(); openGalaxy();
+  flashT = 0.6; chime([261.63, 392, 523.25, 783.99], 0.05, 6, 0.18);
+  showMoment('新しい銀河が広がった', `${galaxy.name}。まだ命のある星は、ひとつもない`, 6);
+}
+const galDefName = gi => GAL_DEFS[gi % GAL_DEFS.length] + (gi >= GAL_DEFS.length ? ' ' + (Math.floor(gi / GAL_DEFS.length) + 1) : '');
 function applyNames(n) {
   if (!n) return;
   if (n.gal) galaxy.name = n.gal;
@@ -1214,14 +1303,14 @@ function serNames() {
   const sysN = {};
   for (const e of galaxy.systems) if (e.name !== e.defName) sysN[e.id] = e.name;
   const n = {};
-  if (galaxy.name !== GAL_DEFAULT) n.gal = galaxy.name;
+  if (galaxy.name !== galaxy.defName) n.gal = galaxy.name;
   if (Object.keys(sysN).length) n.sys = sysN;
   return Object.keys(n).length ? n : undefined;
 }
 let renaming = null;   // { kind: 'gal' | 'sys', e }
 function openRename(kind, e) {
   renaming = { kind, e };
-  const cur = kind === 'gal' ? galaxy.name : e.name, def = kind === 'gal' ? GAL_DEFAULT : kind === 'planet' ? e.rock.name : e.defName;
+  const cur = kind === 'gal' ? galaxy.name : e.name, def = kind === 'gal' ? galaxy.defName : kind === 'planet' ? e.rock.name : e.defName;
   $('rnTitle').textContent = kind === 'gal' ? 'この銀河に名前をつける' : kind === 'planet' ? 'この星に名前をつける' : 'この星系に名前をつける';
   $('rnInput').value = cur; $('rnInput').placeholder = def;
   $('rnNote').textContent = `14文字まで。もとの名前は「${def}」`;
@@ -1232,7 +1321,7 @@ function openRename(kind, e) {
 function closeRename() { $('rename').style.display = 'none'; $('rnInput').blur(); renaming = null; }
 function setName(name) {
   if (!renaming) return;
-  const { kind, e } = renaming, def = kind === 'gal' ? GAL_DEFAULT : kind === 'planet' ? e.rock.name : e.defName;
+  const { kind, e } = renaming, def = kind === 'gal' ? galaxy.defName : kind === 'planet' ? e.rock.name : e.defName;
   const v = (name || '').replace(/\s+/g, ' ').trim().slice(0, 14) || def;
   if (kind === 'planet') {
     // 星の名前を変えたら、知らせと記録の名前もそろえる（知らせから星へ飛べるように）
@@ -1273,13 +1362,14 @@ function deserSys(entry, d) {
 function save() {
   if (!galaxy || skipSave) return;
   savePlayer();
-  store.set('kiseki-galaxy-v5', { seed: galaxy.seed, savedAt: Date.now(), inbox, systems: galaxy.systems.map(e => e.sys ? serSys(e.sys) : null), names: serNames() });
+  store.set('kiseki-galaxy-v5', { seed: galaxy.seed, gi: galaxy.gi || undefined, fin: galaxy.fin || undefined, finSeen: galaxy.finSeen || undefined, savedAt: Date.now(), inbox, systems: galaxy.systems.map(e => e.sys ? serSys(e.sys) : null), names: serNames() });
 }
 function allSystems() { return galaxy ? galaxy.systems.filter(e => e.sys).map(e => e.sys) : []; }
 function load() {
   vault = (player.vault || []).map((sv, i) => makeRock(i, sv.seed, sv));
   const d = store.get('kiseki-galaxy-v5', null);
-  galaxy = makeGalaxy(d ? d.seed : Math.floor(Math.random() * 1e9));
+  galaxy = makeGalaxy(d ? d.seed : Math.floor(Math.random() * 1e9), d && d.gi || 0);   // gi・fin がなければ、1つ目の銀河（前のデータもそのまま）
+  if (d && d.fin) { galaxy.fin = d.fin; galaxy.finSeen = !!d.finSeen; }
   applyNames(d && d.names);   // 名前を変えていなければ names はない（前のデータもそのまま読める）
   let savedAt = d ? d.savedAt : Date.now();
   inbox = d && d.inbox ? d.inbox : [];
@@ -1428,7 +1518,7 @@ $('mpFull').addEventListener('click', async () => {
   try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
   catch (err) { $('mpFull').textContent = 'この画面ではできない'; }
 });
-const SAVE_KEYS = ['kiseki-galaxy-v5', 'kiseki-player-v5', 'kiseki-records-v4', 'kiseki-speed'];
+const SAVE_KEYS = ['kiseki-galaxy-v5', 'kiseki-player-v5', 'kiseki-records-v4', 'kiseki-speed', 'kiseki-past-v1'];
 $('mpExport').addEventListener('click', async () => {
   save(); const data = {}; for (const k of SAVE_KEYS) { try { data[k] = localStorage.getItem(k); } catch (err) {} }
   const txt = 'KISEKI1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
@@ -1584,7 +1674,7 @@ $('inboxList').addEventListener('click', e => {
   const x = inbox[+b.dataset.k]; if (!x) return;
   inbox.forEach(y => { if (y.s === x.s && y.n === x.n) y.read = true; });   // まとめた知らせは、いっしょに読んだことにする
   updateBadge(); $('inbox').style.display = 'none';
-  if (x.s === -3) { $('inbox').style.display = 'none'; openGalaxy(); return; }
+  if (x.s === -3) { $('inbox').style.display = 'none'; openGalaxy(); if (x.title === '銀河が満ちた' && galaxy.fin) openGalDone(false); return; }
   if (x.s === -2) { recTab = 'log'; renderRecords(); $('records').style.display = 'block'; return; }
   if (x.s === -1) { recTab = 'quest'; renderRecords(); $('records').style.display = 'block'; return; }
   const ent = galaxy.systems[x.s]; if (!ent || !ent.sys) return;
@@ -1629,12 +1719,15 @@ function openGalaxy() {
 }
 function renderGalaxyInfo() {
   const act = allSystems(), mir = act.reduce((a, sy) => a + sy.planets.filter(p => p.fate && p.fate.life).length, 0);
-  $('info').innerHTML = `<b class="rn" data-rn="gal">${esc(galaxy.name)}<span class="rnIco">✎</span></b><br><span class="tp" ${tipAttr(`${rankName()}<br>育てている星系 ${act.length}・奇跡の星 ${mir}`)}>${rankName()}${mir ? `　✦ 奇跡の星 ${mir}` : ''}</span>`;
+  $('info').innerHTML = `<b class="rn" data-rn="gal">${esc(galaxy.name)}<span class="rnIco">✎</span></b><br><span class="tp" ${tipAttr(`${rankName()}<br>育てている星系 ${act.length}・奇跡の星 ${mir}`)}>${rankName()}${mir ? `　✦ 奇跡の星 ${mir}` : ''}</span>` + (galaxy.fin
+    ? `<br><span class="galFin">✦ 満ちた銀河 ›</span>`
+    : `<br><span class="tp galGoal" ${tipAttr(`文明の星が${GOAL_CIV}つ育つと、この銀河は満ちる。満ちたら、次の銀河へ旅立てる`)}>文明の星 ${galCiv()}/${GOAL_CIV}</span>`);
 }
 function renderSystemInfo() {
   $('info').innerHTML = `<b class="rn" data-rn="sys">${esc(sys.home.name)}<span class="rnIco">✎</span></b><br>${isNebula(sys) ? `☁ 星雲・新しい恒星まで 約${fmtLeft(Math.max(0, sys.sl.left))}` : sys.sl && sys.sl.phase === 'live' ? `<span style="color:${starLeft(sys) <= STAR_WARN ? '#ffb07a' : '#e8d9a8'}">⏳ 寿命 あと${fmtLeft(starLeft(sys))}</span>・星 ${sys.planets.length}/3` : `${esc(sys.S.name)}・星 ${sys.planets.length}/3`}`;
 }
 $('info').addEventListener('click', ev => {
+  if (ev.target.closest('.galFin')) { openGalDone(false); return; }
   const t = ev.target.closest('.rn'); if (!t) return;
   if (t.dataset.rn === 'gal' && view === 'galaxy') openRename('gal');
   else if (t.dataset.rn === 'sys' && view === 'system' && sys) openRename('sys', sys.home);
@@ -2371,7 +2464,7 @@ function record(p) {
     const fresh = tr.filter(id => !player.traits.includes(id));
     if (fresh.length) { player.traits.push(...fresh); note(p, '図鑑に新しい特徴', fresh.map(id => TRAITS.find(t => t.id === id).name).join('・'), true); }
   }
-  checkQuests(p); checkRank();
+  checkQuests(p); checkRank(); checkGalFin();
   if (sightLv() > lvBefore) {
     const lv = sightLv(), msgs = ['', '命の帯が、うっすら見えてきた', '命の帯の位置が、かなり正確にわかる', '命の帯の縁まで、はっきり見える', '原石ごとの帯まで見極められる（組成がわかった原石を置くとき）'];
     note(p, `星読みの目が冴えた — Lv${lv}`, msgs[lv], true);
@@ -3956,7 +4049,7 @@ function loop(now) {
     if (now - lastTouch > 1500) rotate(dt * (view === 'planet' && cur && cur.state === 'running' ? 0.12 + Math.min(1.2, speed / 900) : 0.12), 0);
     if (frameN % 60 === 0) orthonormalize();
   }
-  uiT += dt; if (uiT > 0.5) { uiT = 0; if (view === 'planet' && cur && cur.state !== 'done') { updatePanel(); setInfo(cur); } if (view === 'system') { renderTrayLite(); if (sys && sys.sl) renderSystemInfo(); } if (view === 'galaxy' && selSys) setHTML($('giStatus'), giStatusHTML(selSys)); if (view === 'lab') { $('labAp').querySelector('i').style.width = (player.apPower * 100) + '%'; $('labApPct').textContent = Math.round(player.apPower * 100) + '%'; } }
+  uiT += dt; if (uiT > 0.5) { uiT = 0; if (view === 'planet' && cur && cur.state !== 'done') { updatePanel(); setInfo(cur); } if (view === 'system') { renderTrayLite(); if (sys && sys.sl) renderSystemInfo(); } if (view === 'galaxy' && selSys) setHTML($('giStatus'), giStatusHTML(selSys)); galFinTick(); if (view === 'lab') { $('labAp').querySelector('i').style.width = (player.apPower * 100) + '%'; $('labApPct').textContent = Math.round(player.apPower * 100) + '%'; } }
   saveT += dt; if (saveT > 3) { saveT = 0; save(); }
   for (let i = comets.length - 1; i >= 0; i--) { const c = comets[i]; c.t += dt; if (c.t >= c.d) { c.done(); comets.splice(i, 1); } }
   for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t > p.life) particles.splice(i, 1); }
@@ -4009,6 +4102,26 @@ function ballCSS(look) {
   const land = look.green ? lerp3(look.land, GREEN, 0.55).map(v => v | 0) : look.land, sea = look.sea;
   return `background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 40%),radial-gradient(circle at 62% 58%,rgb(${land.join(',')}) 0 22%,transparent 24%),radial-gradient(circle at 30% 65%,rgb(${land.join(',')}) 0 15%,transparent 17%),radial-gradient(circle at 50% 50%,rgb(${sea.join(',')}),rgb(${sea.map(v => v * 0.45 | 0).join(',')}));box-shadow:0 0 12px rgba(120,190,255,.35)${look.civ ? ',inset -6px -4px 10px rgba(255,200,110,.35)' : ''}`;
 }
+// 記録の「銀河」：いまの銀河の歩みと、これまでの銀河（第35版）
+const STAR_DOT = { yellow: '#f2c04a', red: '#e8866a', blue: '#a9c8ff', binary: '#ffd9a8' };
+function pastMap(g) {
+  const dots = g.systems.map(e => {
+    const grown = e.pl && e.pl.length, civ = grown ? e.pl.filter(p => p.c).length : 0, x = (e.x * 100).toFixed(1), y = (e.y * 100).toFixed(1);
+    return (e.neb ? `<circle cx="${x}" cy="${y}" r="7" fill="rgba(255,140,200,.25)"/>` : '') + `<circle cx="${x}" cy="${y}" r="${grown ? 3.6 : 2.4}" fill="${e.neb ? '#f3d6e6' : STAR_DOT[e.st] || '#fff'}" opacity="${grown ? 1 : .55}"/>`
+      + (grown ? `<circle cx="${x}" cy="${y}" r="6.5" fill="none" stroke="${civ ? '#f0d78c' : 'rgba(232,217,168,.5)'}" stroke-width="${civ ? 1.4 : .8}"/>` : '');
+  }).join('');
+  return `<svg viewBox="-112 -98 224 196"><defs><radialGradient id="pgC"><stop offset="0" stop-color="rgba(255,235,205,.35)"/><stop offset="1" stop-color="rgba(255,235,205,0)"/></radialGradient></defs><ellipse cx="0" cy="0" rx="48" ry="40" fill="url(#pgC)"/>${dots}</svg>`;
+}
+function renderPastGal(sum, zk) {
+  const past = store.get('kiseki-past-v1', []), c = galCiv();
+  sum.innerHTML = `これまでに旅した銀河 ${past.length + 1}`;
+  const now = `<div class="pgNow"><span style="color:#f0e2b8">${esc(galaxy.name)}</span>（いまの銀河）<br>`
+    + (galaxy.fin ? `<span class="galFin" data-gd="1">✦ 満ちた銀河　次の銀河へ ›</span>` : `文明の星 ${c}/${GOAL_CIV}<div class="pgBar"><i style="width:${Math.min(100, c / GOAL_CIV * 100)}%"></i></div><small style="opacity:.6">文明の星が${GOAL_CIV}つ育つと、この銀河は満ちる</small>`) + '</div>';
+  const cards = past.slice().reverse().map(g => `<div class="pgCard"><h4>${esc(g.name)}</h4><div class="pgSub">${g.fin ? `${g.fin} に満ちた　` : ''}✦ 文明の星 ${g.civ}・✧ 奇跡の星 ${g.mir}</div>${pastMap(g)}`
+    + g.systems.filter(e => e.pl && e.pl.length).map(e => `<div class="pgSys"><b>${esc(e.n)}</b>${e.pl.map(p => `${p.c ? '✦' : p.l ? '✧' : '・'}${esc(p.n)}${p.c ? '' : `<span style="opacity:.55;font-size:11px">（${esc(p.t)}）</span>`}`).join(' ')}</div>`).join('') + '</div>').join('');
+  zk.innerHTML = now + (cards || '<div style="text-align:center;opacity:.55;font-size:12.5px;line-height:1.8">旅立った銀河は、ここに残っていく</div>');
+}
+$('zukan').addEventListener('click', ev => { if (ev.target.closest('[data-gd]')) { $('records').style.display = 'none'; navSync(); openGalDone(false); } });
 function renderRecords() {
   document.querySelectorAll('#recTabs button').forEach(b => b.classList.toggle('on', b.dataset.rt === recTab));
   const ul = $('records').querySelector('ul'), zk = $('zukan'), sum = $('records').querySelector('.sum');
@@ -4021,6 +4134,7 @@ function renderRecords() {
         : '<div style="text-align:center;opacity:.6;font-size:13px">まだ奇跡の星はない</div>');
     return;
   }
+  if (recTab === 'gal') { renderPastGal(sum, zk); return; }
   if (recTab === 'quest') {
     questFill();
     const qs = (player.quests || []).map(id => QUESTS.find(q => q.id === id)).filter(Boolean);
@@ -4039,6 +4153,11 @@ function renderRecords() {
     : '<li style="text-align:center;opacity:.6;line-height:1.9">まだ記録はない<br><small>星の時が流れきると、ここに残っていく</small></li>';
 }
 $('btnRec').addEventListener('click', () => { renderRecords(); $('records').style.display = 'block'; });
+$('gdStay').addEventListener('click', closeGalDone);
+$('gdNext').addEventListener('click', () => {
+  if (!gdArm) { gdArm = true; $('gdConfirm').style.display = 'block'; $('gdNext').textContent = '旅立つ'; return; }
+  nextGalaxy();
+});
 $('btnRecClose').addEventListener('click', () => { $('records').style.display = 'none'; navSync(); });
 
 // ---------- はじまり ----------
