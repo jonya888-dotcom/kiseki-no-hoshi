@@ -91,7 +91,7 @@
   #tbDots{display:flex;gap:5px;justify-content:center;margin:0 0 12px}
   #tbDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.22)}
   #tbDots i.on{background:#f4d68c}
-  #rename h3{font-weight:400;font-size:15px;letter-spacing:.15em;margin:0 0 12px}
+  #rename h3,#pickSys h3{font-weight:400;font-size:15px;letter-spacing:.15em;margin:0 0 12px}
   #rnInput{width:100%;box-sizing:border-box;background:rgba(0,0,0,.35);color:inherit;border:1px solid rgba(255,255,255,.2);border-radius:12px;font-size:16px;padding:10px 12px;font-family:inherit}
   #rnNote{font-size:12px;opacity:.6;margin:6px 0 14px}
   #rnReset{width:100%;margin-top:8px;font-size:13px;min-height:38px}
@@ -135,7 +135,7 @@
   :root.vpcut{--navPad:0px}
   /* 下が削られているときは、メニューの帯の色を削られた側までのばしておく（描かれるなら、すき間が帯の色になる） */
   #nav::after{content:'';position:absolute;left:-1px;right:-1px;top:100%;height:var(--cut,0px);background:rgba(10,12,26,.98);pointer-events:none}
-  #nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  #nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
     height:var(--navTop);box-sizing:border-box;padding:0 4px var(--navPad);border-radius:22px 22px 0 0;background:linear-gradient(180deg,rgba(26,28,52,.78),rgba(10,12,26,.9));
     border:1px solid rgba(255,255,255,.09);border-bottom:0;box-shadow:0 -8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);
     -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);z-index:9;max-width:520px;margin:0 auto}
@@ -149,7 +149,7 @@
   #nav .dot2{position:absolute;top:9px;right:calc(50% - 17px);min-width:8px;height:8px;border-radius:4px;background:#ffb36b;box-shadow:0 0 6px #ffb36b}
   .sheet{bottom:calc(var(--navTop) + 10px)!important}
   #peek{bottom:calc(var(--navTop) + 12px)!important}
-  #records,#mypage,#inbox{padding-bottom:calc(var(--navTop) + 28px)!important}
+  #records,#mypage,#inbox,#starsPage{padding-bottom:calc(var(--navTop) + 28px)!important}
   body.giOpen #hint{opacity:0!important}   /* 星系の説明を開いている間は、上の案内の文字を隠して銀河を見やすく */
   .sheet{transition:transform .38s cubic-bezier(.3,.7,.3,1),opacity .3s}
   #nav{transition:transform .38s cubic-bezier(.3,.7,.3,1),opacity .3s}
@@ -398,6 +398,30 @@
   #mpImportTxt{width:100%;box-sizing:border-box;background:rgba(0,0,0,.3);color:inherit;border:1px solid rgba(255,255,255,.15);border-radius:10px;font-size:16px;padding:8px}
   #records{position:fixed;inset:0;z-index:8;background:rgba(5,6,13,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;overflow:auto;
     padding:calc(48px + env(safe-area-inset-top)) 20px 32px;box-sizing:border-box}
+  #starsPage{position:fixed;inset:0;z-index:8;background:rgba(5,6,13,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;overflow:auto;
+    padding:calc(48px + env(safe-area-inset-top)) 18px 32px;box-sizing:border-box}
+  #starsPage h2{font-weight:400;letter-spacing:.3em;font-size:18px;margin:0 0 4px;text-align:center}
+  #starsPage .sum{text-align:center;font-size:12px;opacity:.7;margin-bottom:16px;letter-spacing:.1em}
+  #spList{max-width:440px;margin:0 auto}
+  #spList h4{font-weight:400;font-size:12px;letter-spacing:.2em;opacity:.6;margin:14px 2px 6px}
+  #spList .spRow{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;border-radius:12px;min-height:54px}
+  #spList .spRow i{width:10px;height:10px;border-radius:50%;grid-row:span 2}
+  #spList .spRow b{font-weight:400;font-size:14.5px}
+  #spList .spRow small{grid-column:2;font-size:11.5px;opacity:.6}
+  #spList .spRow .st{grid-column:3;grid-row:1 / span 2;text-align:right;font-size:12px;line-height:1.6}
+  #spList .spRow.care{border-color:rgba(255,170,100,.55)}
+  #spList .spRow.await{border-color:rgba(240,215,140,.55)}
+  #spList details{margin-top:10px} #spList summary{font-size:12px;opacity:.6;cursor:pointer;padding:6px 2px}
+  #pickSys{z-index:20;background:rgba(5,6,13,.82);display:none}
+  #pickSys .rnCard{width:100%;max-width:360px;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;background:rgba(16,18,36,.96);text-align:left;max-height:80vh;overflow:auto}
+  #psList button{display:block;width:100%;text-align:left;margin-bottom:6px;padding:10px 12px}
+  #psList small{display:block;font-size:11.5px;opacity:.6;margin-top:2px}
+  #psList h4{font-weight:400;font-size:12px;opacity:.6;margin:10px 2px 6px;letter-spacing:.15em}
+  .pNav{position:fixed;z-index:4;display:none;width:40px;min-height:52px;padding:4px 0;border-radius:14px;font-size:24px;line-height:1;background:rgba(10,12,26,.55);transform:translateY(-50%)}
+  .pNav small{display:block;font-size:9.5px;opacity:.65;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40px}
+  #pPrev{left:6px} #pNext{right:6px}
+  #btnBack .cr{opacity:.65} #btnBack .cr[data-cr]{opacity:1;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
+  #btnBack .crNow{display:inline-block;max-width:7em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;opacity:.65}
   #records h2{font-weight:400;letter-spacing:.3em;font-size:18px;margin:0 0 4px;text-align:center}
   #records .sum{text-align:center;font-size:12px;opacity:.7;margin-bottom:20px;letter-spacing:.1em}
   #records ul{list-style:none;padding:0;margin:0 auto;max-width:420px}
@@ -409,7 +433,7 @@
   #records li.withBall{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center}
   #records li .ball{width:34px;height:34px;border-radius:50%;position:relative;box-shadow:0 0 10px rgba(160,200,255,.15)}
   #records li .ball i{position:absolute;width:7px;height:7px;border-radius:50%;right:-5px;top:-2px;background:#d9dbe4}
-  #records .close{display:block;margin:24px auto 0}
+  #records .close,#starsPage .close{display:block;margin:24px auto 0}
   #replayCap{position:fixed;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom));text-align:center;display:none;z-index:3;pointer-events:none;text-shadow:0 0 12px #000}
   #rcYear{font-size:22px;letter-spacing:.25em;color:#e8d9a8}
   #rcText{font-size:14px;letter-spacing:.12em;margin-top:6px;min-height:20px;transition:opacity .4s}
@@ -550,6 +574,7 @@
 <button id="peek">︿ メニュー</button>
 <nav id="nav">
   <button data-nav="galaxy" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.7"/><path d="M12 5.2c4.1 0 6.8 2.7 6.8 6 0 3.1-2.5 5.4-5.5 5.4-2.5 0-4.4-1.8-4.4-4 0-1.9 1.5-3.2 3.2-3.2"/><path d="M12 18.8c-4.1 0-6.8-2.7-6.8-6"/></svg><span>銀河</span></button>
+  <button data-nav="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M4 15.2c-1.4 1.6-1.6 2.9-.8 3.5 1.5 1.1 6.6-1.4 11.3-5.6S21.9 5.6 20.8 4.5c-.6-.6-1.9-.4-3.5.6"/><circle cx="19.2" cy="18.6" r="1.1"/></svg><span>星たち</span></button>
   <button data-nav="vault"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 9.2 9.4 5h5.2l3.2 4.2L12 19.5z"/><path d="M6.2 9.2h11.6M9.4 5 12 9.2 14.6 5M12 9.2v10.3"/></svg><span>保管庫</span></button>
   <button data-nav="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 3.5h4.8M10.4 3.5v5.3L5.6 17.6a1.7 1.7 0 0 0 1.5 2.5h9.8a1.7 1.7 0 0 0 1.5-2.5l-4.8-8.8V3.5"/><path d="M7.6 14.2h8.8"/></svg><span>ラボ</span></button>
   <button data-nav="rec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.6A1.6 1.6 0 0 1 7.1 4h11.4v13.6H7.1a1.6 1.6 0 0 0-1.6 1.6z"/><path d="M5.5 19.2a1.6 1.6 0 0 0 1.6 1.6h11.4v-3.2"/><path d="M9.2 8h5.6M9.2 11h3.8"/></svg><span>記録</span></button>
@@ -559,7 +584,7 @@
 <div id="vaultSheet" class="sheet">
   <h3><span id="vsHead">保管庫</span><span id="vsPower"></span></h3>
   <div id="vsRocks" class="labgrid" style="max-height:260px"></div>
-  <div style="font-size:12.5px;opacity:.7;margin-top:8px;line-height:1.6">原石を置くのは、星系に入ってから。ここでは鑑定とラボができる</div>
+  <div style="font-size:12.5px;opacity:.7;margin-top:8px;line-height:1.6">原石をタップして鑑定。「この原石を置く」で、置き先の星系を選べる</div>
 </div>
 
 <div id="groundBar" class="sheet" style="text-align:center">
@@ -647,6 +672,18 @@
   <div class="row2"><button id="wcClose">閉じる</button><button id="wcInbox" class="primary">知らせを見る</button></div>
 </div>
 
+<div id="starsPage">
+  <h2>星たち</h2>
+  <div class="sum"></div>
+  <div id="spList"></div>
+  <button class="close" id="btnStarsClose">閉じる</button>
+</div>
+<div id="pickSys" class="overlay"><div class="rnCard">
+  <h3 id="psTitle">どの星系に置く？</h3>
+  <div id="psList"></div>
+  <div class="row2" style="grid-template-columns:1fr"><button id="psCancel">やめる</button></div>
+</div></div>
+<button id="pPrev" class="pNav" aria-label="前の星">‹<small></small></button><button id="pNext" class="pNav" aria-label="次の星">›<small></small></button>
 <div id="records">
   <h2>創世の記録</h2>
   <div id="recTabs"><button data-rt="log" class="on">記録</button><button data-rt="zukan">図鑑</button><button data-rt="quest">依頼</button><button data-rt="gal">銀河</button></div>
@@ -712,6 +749,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 36, d: '2026-12-07', s: '下のタブに「星たち」を足した。育てている星へ、どこからでも直接行ける。星の画面の ‹ › でとなりの星へ、保管庫からは置き先の星系を選んでそのまま置ける。上の道しるべで、銀河や星系へひと押しで戻れる' },
   { v: 35, d: '2026-12-06', s: '文明の星が5つ育つと、銀河が満ちるようにした。満ちたら、次の銀河へ旅立てる。旅した銀河は、記録の「銀河」に残る' },
   { v: 34, d: '2026-12-06', s: '寿命の短い恒星は、やがて超新星になるようにした。星たちは光にのまれて「名残の石」になり、星雲からまた新しい恒星が生まれる' },
   { v: 33, d: '2026-12-06', s: '寿命の短い恒星を、置く前にはっきり伝えるようにした。時の書き方を「誕生から○億年」にそろえた。「ようす」のいちばん上に「いまの一手」を出し、短くした。星系がいっぱいのとき、どうすればいいかを添えた' },
@@ -1252,7 +1290,7 @@ function checkGalFin() {
 // 完成の場面は、銀河か星系の画面で、ほかに何も開いていないときに1回だけ出す
 function galFinTick() {
   if (!galaxy || !galaxy.fin || galaxy.finSeen || !['galaxy', 'system'].includes(view) || momentT || momentQ.length || placing || searching || player.tut >= 0) return;
-  if (['welcome', 'inbox', 'records', 'mypage', 'rename', 'tutBook', 'chron', 'galDone'].some(id => { const d = $(id).style.display; return d && d !== 'none'; })) return;
+  if (['welcome', 'inbox', 'records', 'mypage', 'starsPage', 'pickSys', 'rename', 'tutBook', 'chron', 'galDone'].some(id => { const d = $(id).style.display; return d && d !== 'none'; })) return;
   openGalDone(true);
 }
 function openGalDone(first) {
@@ -1414,7 +1452,7 @@ addEventListener('pagehide', save);
 function setNav(on, active) { navSync(active); }
 // 今いる場所に合わせて、下のタブの光る位置を決める
 function navSync(force) {
-  const k = force && force !== 'dev' ? force : $('mypage').style.display === 'block' ? 'me' : $('records').style.display === 'block' ? 'rec' :
+  const k = force && force !== 'dev' ? force : $('mypage').style.display === 'block' ? 'me' : $('records').style.display === 'block' ? 'rec' : $('starsPage').style.display === 'block' ? 'stars' :
     view === 'lab' ? 'lab' : $('vaultSheet').style.display === 'block' || (view === 'appraise' && returnTo === 'galaxy') ? 'vault' : 'galaxy';
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.nav === k));
   const dot = $('nav').querySelector('[data-nav=rec] .dot2'); const needQ = (player.quests || []).length && !player.questSeen;
@@ -1605,7 +1643,88 @@ $('tbPrev').addEventListener('click', () => { if (tbI > 0) { tbI--; renderTutBoo
 $('tbNext').addEventListener('click', () => { if (tbI < TUT.length - 1) { tbI++; renderTutBook(); } else closeTutBook(); });
 $('tbClose').addEventListener('click', closeTutBook);
 $('tutBook').addEventListener('click', e => { if (e.target.id === 'tutBook') closeTutBook(); });
-function closeOverlays() { $('records').style.display = 'none'; $('mypage').style.display = 'none'; }
+// ---------- 星たち：育てている星を、星系をまたいで1枚に（第36版） ----------
+// 銀河→星系→星とたどらずに、どの星へも直接行ける。星の画面の ‹ › も、この順で回る
+const starOrder = () => allSystems().flatMap(sy => sy.planets.filter(p => p.state !== 'done' || awaits(p)));
+// 手当てが必要なわけを、ひとことで
+function careText(p) {
+  const he = p.events.find(e => e.harm !== false);
+  if (he) return '⚠ ' + he.name.replace(/が(始まった|続いている)$/, '');
+  if (p.fate && p.fate.life) return '⚠ 命が弱っている';
+  return `△ ほどよい気配 ${goodCount(p).g}/5`;
+}
+function spRow(p) {
+  const care = needsCare(p), aw = awaits(p), col = care ? '255,170,100' : aw ? '240,215,140' : MOOD_COL[mood(p)] || '170,180,210';
+  const pw = !p.gas && p.state !== 'done' ? `<span style="color:#e8d9a8">◆${p.power}/${POWER_MAX}</span>` : '';
+  const st = care ? careText(p) : shortStatus(p);
+  return `<button class="spRow ${care ? 'care' : aw ? 'await' : ''}" data-sp="${p.sy.home.id}|${p.sy.planets.indexOf(p)}"><i style="background:rgb(${col});box-shadow:0 0 8px rgba(${col},.7)"></i>`
+    + `<b>${esc(p.name)}</b><span class="st">${esc(st)}${pw ? '<br>' + pw : ''}</span><small>${esc(p.sy.home.name)}</small></button>`;
+}
+function renderStars() {
+  const all = allSystems().flatMap(sy => sy.planets);
+  const care = all.filter(needsCare), aw = all.filter(p => !needsCare(p) && awaits(p));
+  const grow = all.filter(p => p.state !== 'done' && !needsCare(p)), done = all.filter(p => p.state === 'done' && !awaits(p));
+  $('starsPage').querySelector('.sum').textContent = `育てている星 ${grow.length + care.length}　結果が出た星 ${done.length + aw.length}`;
+  const sec = (h, l) => l.length ? `<h4>${h}</h4>` + l.map(spRow).join('') : '';
+  $('spList').innerHTML = all.length
+    ? sec('⚠ 手当てが必要', care) + sec('✧ 祈りや問いが待っている', aw) + sec('育っている星', grow)
+      + (done.length ? `<details><summary>結果が出た星 ${done.length}</summary>${done.map(spRow).join('')}</details>` : '')
+    : '<div style="text-align:center;opacity:.6;font-size:13px;line-height:1.9;margin-top:30px">まだ星はない。<br>銀河で星系を選んで、原石を置こう</div>';
+}
+function openStars() { renderStars(); $('starsPage').style.display = 'block'; $('starsPage').scrollTop = 0; navSync('stars'); }
+$('spList').addEventListener('click', e => {
+  const b = e.target.closest('[data-sp]'); if (!b) return;
+  const [sid, i] = b.dataset.sp.split('|').map(Number), ent = galaxy.systems[sid], p = ent && ent.sys && ent.sys.planets[i]; if (!p) return;
+  $('starsPage').style.display = 'none'; sys = p.sy; openPlanet(p); navSync();
+});
+$('btnStarsClose').addEventListener('click', () => { $('starsPage').style.display = 'none'; navSync(); });
+// 星の画面の ‹ ›：となりの星へ、星系に戻らずに移る
+let pNavT = null;
+function planetNav() {
+  const list = view === 'planet' && cur && !replay && !(player.tut >= 0) ? starOrder() : [];
+  const n = list.length, i = list.indexOf(cur), show = n > (i >= 0 ? 1 : 0);
+  for (const id of ['pPrev', 'pNext']) { const d = show ? 'block' : 'none'; if ($(id).style.display !== d) $(id).style.display = d; }
+  if (!show) { pNavT = null; return; }
+  const prev = i >= 0 ? list[(i - 1 + n) % n] : list[n - 1], next = i >= 0 ? list[(i + 1) % n] : list[0];
+  pNavT = { prev, next };
+  const top = Math.round(CY) + 'px';
+  for (const [id, q] of [['pPrev', prev], ['pNext', next]]) { const b = $(id); if (b.style.top !== top) b.style.top = top; const sm = b.querySelector('small'); if (sm.textContent !== q.name) sm.textContent = q.name; }
+}
+for (const [id, k] of [['pPrev', 'prev'], ['pNext', 'next']]) $(id).addEventListener('click', () => { const q = pNavT && pNavT[k]; if (!q) return; save(); sys = q.sy; openPlanet(q); planetNav(); });
+// 保管庫から、置き先の星系を選んで置く（星系までたどらなくてよい）
+let pickRock = null;
+function openPickSys(r) {
+  pickRock = r;
+  const ok = e => e.sys ? e.sys.planets.length < 3 && !isNebula(e.sys) : !(e.star === 'binary' && rankLv() < 2);
+  const grown = galaxy.systems.filter(e => e.sys && ok(e)), fresh = galaxy.systems.filter(e => !e.sys && ok(e));
+  const row = e => { const S = STARS[e.sys ? e.sys.star : e.star]; return `<button data-ps="${e.id}">${esc(e.name)}<small>${S.name}${e.sys ? `・星 ${e.sys.planets.length}/3` : ''}${S.short ? '・⏳ 寿命が短い' : ''}</small></button>`; };
+  $('psTitle').textContent = `${r.label}を、どの星系に置く？`;
+  $('psList').innerHTML = (grown.length ? '<h4>育てている星系</h4>' + grown.map(row).join('') : '')
+    + (fresh.length ? `<details ${grown.length ? '' : 'open'}><summary style="font-size:12px;opacity:.7;padding:6px 2px">まだ育てていない星系 ${fresh.length}</summary>${fresh.map(row).join('')}</details>` : '')
+    + (!grown.length && !fresh.length ? '<div style="font-size:13px;opacity:.7;line-height:1.8">いま置ける星系がない。星系がいっぱいか、星雲の中</div>' : '');
+  $('pickSys').style.display = 'flex';
+}
+$('psCancel').addEventListener('click', () => { $('pickSys').style.display = 'none'; });
+$('pickSys').addEventListener('click', e => {
+  if (e.target.id === 'pickSys') { $('pickSys').style.display = 'none'; return; }
+  const b = e.target.closest('[data-ps]'); if (!b) return;
+  const ent = galaxy.systems[+b.dataset.ps], r = pickRock; $('pickSys').style.display = 'none';
+  if (ent.sys) { sys = ent.sys; save(); showSystem(); } else newSystem(ent);
+  if (r && vault.includes(r)) startPlacing(r);
+});
+// 道しるべ：銀河 › 星系 › 星 › 地上。押したところへ戻れる
+function setCrumb(level) {
+  const sy = sys || (cur && cur.sy), b = $('btnBack'); if (!sy) return;
+  const seg = ['<span class="cr" data-cr="galaxy">銀河</span>'];
+  if (level === 'system') seg.push(`<span class="crNow">${esc(sy.home.name)}</span>`);
+  else {
+    seg.push(`<span class="cr" data-cr="system">${esc(sy.home.name)}</span>`);
+    seg.push(level === 'planet' ? `<span class="crNow">${esc(cur.name)}</span>` : `<span class="cr crNow" data-cr="planet">${esc(cur.name)}</span>`);
+    if (level === 'ground') seg.push('<span class="crNow">地上</span>');
+  }
+  b.innerHTML = seg.join(' › '); b.style.display = 'inline-block';
+}
+function closeOverlays() { $('records').style.display = 'none'; $('mypage').style.display = 'none'; $('starsPage').style.display = 'none'; }
 function openVault() {
   hideSheets(); setNav(true, 'vault'); selSys = null;
   $('vsHead').textContent = `保管庫 ${vault.length}/${vaultCap()}`;
@@ -1627,6 +1746,7 @@ $('nav').addEventListener('click', e => {
   if (k === 'lab') { if (view !== 'lab') openLab(); else { hideSheets(); renderLab(); $('lab').style.display = 'block'; } }
   if (k === 'rec') { player.questSeen = true; renderRecords(); $('records').style.display = 'block'; }
   if (k === 'me') openMyPage();
+  if (k === 'stars') openStars();
   navSync();
 });
 let awayHours = 0;
@@ -1817,7 +1937,7 @@ const tempAt = r => tempAtS(sys.S, r);
 function showSystem() {
   if (sys && sys.home) { player.lastSys = sys.home.id; }
   view = 'system'; cur = null; curRock = null; placing = null; searching = false; trayTab = null; layout(); setNav(false);
-  hideSheets(); $('tray').style.display = 'block'; $('btnBack').style.display = 'inline-block'; $('btnBack').textContent = '← 銀河へ';
+  hideSheets(); $('tray').style.display = 'block'; setCrumb('system');
   renderSystemInfo();
   searching = false;
   showHint(records.length === 0 && sys.planets.length === 0 ? (vault.length ? '原石を鑑定して、置く場所を決めよう' : '「原石を探す」で見つけよう') : '');
@@ -2010,7 +2130,7 @@ function place(rr) {
 // ---------- 鑑定 ----------
 function openAppraise(r) {
   if (view === 'galaxy') { returnTo = 'galaxy'; returnVault = $('vaultSheet').style.display === 'block'; } else if (view !== 'appraise') { returnTo = 'system'; returnVault = false; }
-  $('apPlace').disabled = returnTo === 'galaxy'; $('apPlace').textContent = returnTo === 'galaxy' ? '置くのは星系で' : 'この原石を置く';
+  $('apPlace').disabled = false; $('apPlace').textContent = 'この原石を置く';   // 銀河の保管庫からでも、置き先の星系を選んで置ける（第36版）
   setNav(false); view = 'appraise'; curRock = r; scale = 0; scaleTarget = 1; layout();
   hideSheets(); $('appraise').style.display = 'block';
   $('info').innerHTML = `<b>${r.label}を鑑定する</b><br>${COMPS[r.main].look}原石`;
@@ -2034,7 +2154,7 @@ function updateAppraise() {
 }
 function refreshAp() { if (view === 'lab') renderLab(); else updateAppraise(); }
 $('apBack').addEventListener('click', goBack);
-$('apPlace').addEventListener('click', () => { const r = curRock; save(); showSystem(); startPlacing(r); });
+$('apPlace').addEventListener('click', () => { const r = curRock; save(); if (returnTo === 'galaxy' || !sys) { openPickSys(r); return; } showSystem(); startPlacing(r); });
 // 鑑定：研磨パッドで撫でると「研磨ゲージ」がたまり、満タンになると観測装置がスキャンする。
 // 鑑定の力はスキャンのときだけ使う（軽く触れただけでは減らない）
 let apStroke = 0, apScan = 0, pad = null, warnT = 0;
@@ -2479,7 +2599,7 @@ function record(p) {
 // ---------- 星の画面 ----------
 function openPlanet(p) {
   view = 'planet'; cur = p; scale = 0; scaleTarget = 1; layout();
-  hideSheets(); $('btnBack').style.display = 'inline-block'; $('btnBack').textContent = '← 星系へ';
+  hideSheets(); setCrumb('planet');
   showMsg('');
   setInfo(p);
   if (p.state === 'done') { showHint(''); showCard(p); return; }
@@ -2518,7 +2638,12 @@ document.querySelectorAll('.sheet').forEach(sh => {
   sh.prepend(g);
 });
 setInterval(() => { if (minimized) updatePeek(); }, 1000);
-$('btnBack').addEventListener('click', () => { save(); if (view === 'system') openGalaxy(); else if (view === 'ground') openPlanet(cur); else showSystem(); });
+$('btnBack').addEventListener('click', ev => {
+  const c = ev.target.closest('[data-cr]'); if (!c && ev.target.closest('.crNow')) return;   // いまいる所は押しても動かない
+  const to = c ? c.dataset.cr : view === 'system' ? 'galaxy' : view === 'ground' ? 'planet' : 'system';
+  save();
+  if (to === 'galaxy') openGalaxy(); else if (to === 'planet') openPlanet(cur); else { sys = sys || (cur && cur.sy); showSystem(); }
+});
 function setTab(t) {
   tab = t;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
@@ -2991,7 +3116,7 @@ function openGround(p, i) {
     animals: Array.from({ length: 5 }, () => ({ x: rand(), v: (rand() - 0.5) * 0.012, s: 0.7 + rand() * 0.6 })),
     blds: Array.from({ length: 34 }, () => ({ x: rand(), w: 0.012 + rand() * 0.02, h: 0.03 + rand() * 0.09, win: rand() })),
     lanterns: Array.from({ length: 24 }, () => ({ x: rand(), d: rand(), s: rand() })) };
-  $('btnBack').style.display = 'inline-block'; $('btnBack').textContent = '← 星へ';
+  setCrumb('ground');
   fillPlanet(p); groundText();
   $('groundBar').style.display = 'block';
 }
@@ -3234,7 +3359,7 @@ $('siClose').addEventListener('click', () => { $('starInfo').style.display = 'no
 function showHint(html) { $('hint').innerHTML = html; $('hint').style.opacity = html ? .85 : 0; }
 let msgTimer = null;
 const msgTall = () => [...document.querySelectorAll('.sheet')].some(e => e.style.display === 'block' && !minimized && e.getBoundingClientRect().top < 250)
-  || ['mypage', 'records', 'inbox'].some(id => $(id).style.display === 'block');
+  || ['mypage', 'records', 'inbox', 'starsPage'].some(id => $(id).style.display === 'block');
 // パネルが高くなったとき（タブの切りかえなど）、出ている知らせを上の小さな札に移す
 function refitMsg() { const m = $('msg'); if (m.style.opacity === '1' && !m.classList.contains('toast') && msgTall()) m.classList.add('toast'); }
 function showMsg(h, sub, secs, force) {
@@ -4030,6 +4155,7 @@ function loop(now) {
   const dt = Math.min(0.1, (now - prev) / 1000); prev = now; frameN++;
   if (minimized && frameN % 30 === 0) updatePeek();   // ︿ の文字を、今の画面と状態に合わせる
   if (frameN % 15 === 0) updateLastSys();
+  if (frameN % 10 === 0) planetNav();
   scale += (scaleTarget - scale) * Math.min(1, dt * 2.4);
   auroraT = Math.max(0, auroraT - dt); flashT = Math.max(0, flashT - dt); if (labAnim > 0) labAnim = Math.max(0, labAnim - dt); apScan = Math.max(0, apScan - dt / 0.8);
   for (const sy of allSystems()) tickSystem(sy, dt / 3600 * speed);
@@ -4061,7 +4187,7 @@ function loop(now) {
 function updateLastSys() {
   const e = galaxy && player.lastSys != null ? galaxy.systems[player.lastSys] : null;
   const show = view === 'galaxy' && e && e.sys && !minimized && ![...document.querySelectorAll('.sheet')].some(x => x.style.display === 'block')
-    && !['mypage', 'records', 'inbox'].some(id => $(id).style.display === 'block') && !(player.tut >= 0);
+    && !['mypage', 'records', 'inbox', 'starsPage'].some(id => $(id).style.display === 'block') && !(player.tut >= 0);
   const b = $('btnLastSys');
   if (show) { const t = `↩ ${e.name}へ戻る`; if (b.textContent !== t) b.textContent = t; }
   if ((b.style.display === 'block') !== !!show) b.style.display = show ? 'block' : 'none';
