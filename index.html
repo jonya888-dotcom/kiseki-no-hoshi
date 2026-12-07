@@ -752,6 +752,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 38, d: '2026-12-08', s: '「星たち」で、時を終えた星をたたまずに並べるようにした。文明にたどり着いた星は、それだけでまとめて見せる。育っている星には、命の歩みがいまどこまで来たか（海・空・陸・動物・文明）も出す' },
   { v: 37, d: '2026-12-07', s: '「星たち」の一覧で、それぞれの星にどれくらい時が流れたか（誕生から○億年と、46億年までの細い帯）が見えるようにした' },
   { v: 36, d: '2026-12-07', s: '下のタブに「星たち」を足した。育てている星へ、どこからでも直接行ける。星の画面の ‹ › でとなりの星へ、保管庫からは置き先の星系を選んでそのまま置ける。上の道しるべで、銀河や星系へひと押しで戻れる' },
   { v: 35, d: '2026-12-06', s: '文明の星が5つ育つと、銀河が満ちるようにした。満ちたら、次の銀河へ旅立てる。旅した銀河は、記録の「銀河」に残る' },
@@ -1663,23 +1664,34 @@ function spAge(p) {
   if (p.state === 'done') return p.t >= TOTAL - 0.01 ? '46億年の時が流れた' : `誕生から${yr(p.t)}で時を終えた`;
   return `誕生から${yr(p.t)}`;
 }
+// 命の歩みが、どこまで来たか（第38版）：-1 判定前・0 判定（命なし）・1 海 … 5 文明
+const STEP_W = ['', '海に命', '空が澄んだ', '陸に緑', '動物が歩く', '文明'];
+function lifeStep(p) {
+  if (!p.fate || p.gas) return -1; if (!p.fate.life) return 0;
+  const lp = p.state === 'done' ? (p.fate.short ? 0.38 : 1) : lifeProg(p);
+  let s = 0; for (let i = 0; i < 5; i++) if (lp >= LIFE_ST[i].at && !(i === 4 && !p.fate.civ)) s = i + 1;
+  return s;
+}
 function spRow(p) {
-  const care = needsCare(p), aw = awaits(p), col = care ? '255,170,100' : aw ? '240,215,140' : MOOD_COL[mood(p)] || '170,180,210';
+  const care = needsCare(p), aw = awaits(p), col = care ? '255,170,100' : aw || isCivDone(p) ? '240,215,140' : MOOD_COL[mood(p)] || '170,180,210';
   const pw = !p.gas && p.state !== 'done' ? `<span style="color:#e8d9a8">◆${p.power}/${POWER_MAX}</span>` : '';
   const st = care ? careText(p) : shortStatus(p);
   return `<button class="spRow ${care ? 'care' : aw ? 'await' : ''}" data-sp="${p.sy.home.id}|${p.sy.planets.indexOf(p)}"><i style="background:rgb(${col});box-shadow:0 0 8px rgba(${col},.7)"></i>`
-    + `<b>${esc(p.name)}</b><span class="st">${esc(st)}${pw ? '<br>' + pw : ''}</span><small>${esc(p.sy.home.name)}・${spAge(p)}</small>`
+    + `<b>${esc(p.name)}</b><span class="st">${esc(st)}${pw ? '<br>' + pw : ''}</span><small>${esc(p.sy.home.name)}・${spAge(p)}${p.state === 'running' && lifeStep(p) > 0 ? '・' + STEP_W[lifeStep(p)] : ''}</small>`
     + (p.state === 'creating' ? '' : `<em class="spBar" ${tipAttr(`誕生から${yr(p.t)}／46億年${p.state === 'running' ? `<br>46億年まで、あと約${fmtLeft(Math.max(0, TOTAL - p.t))}` : ''}`)}><u style="width:${Math.min(100, p.t / TOTAL * 100).toFixed(1)}%"></u></em>`) + '</button>';
 }
 function renderStars() {
   const all = allSystems().flatMap(sy => sy.planets);
   const care = all.filter(needsCare), aw = all.filter(p => !needsCare(p) && awaits(p));
+  // 命が生まれても、文明までが歩み。終わった星もたたまずに並べる（第38版）
   const grow = all.filter(p => p.state !== 'done' && !needsCare(p)), done = all.filter(p => p.state === 'done' && !awaits(p));
-  $('starsPage').querySelector('.sum').textContent = `育てている星 ${grow.length + care.length}　結果が出た星 ${done.length + aw.length}`;
+  const civ = done.filter(isCivDone), end = done.filter(p => !isCivDone(p));
+  const nCiv = all.filter(isCivDone).length;
+  $('starsPage').querySelector('.sum').textContent = `育っている星 ${grow.length + care.length}　文明の星 ${nCiv}/${GOAL_CIV}`;
   const sec = (h, l) => l.length ? `<h4>${h}</h4>` + l.map(spRow).join('') : '';
   $('spList').innerHTML = all.length
     ? sec('⚠ 手当てが必要', care) + sec('✧ 祈りや問いが待っている', aw) + sec('育っている星', grow)
-      + (done.length ? `<details><summary>結果が出た星 ${done.length}</summary>${done.map(spRow).join('')}</details>` : '')
+      + sec('✦ 文明にたどり着いた星', civ) + sec('歩みを終えた星', end)
     : '<div style="text-align:center;opacity:.6;font-size:13px;line-height:1.9;margin-top:30px">まだ星はない。<br>銀河で星系を選んで、原石を置こう</div>';
 }
 function openStars() { renderStars(); $('starsPage').style.display = 'block'; $('starsPage').scrollTop = 0; navSync('stars'); }
