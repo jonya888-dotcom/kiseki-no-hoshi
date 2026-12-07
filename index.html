@@ -411,7 +411,21 @@
   #spList .spRow small{grid-column:2;font-size:11.5px;opacity:.6}
   #spList .spRow .st{grid-column:3;grid-row:1 / span 2;text-align:right;font-size:12px;line-height:1.6}
   #spList .spRow{position:relative;overflow:hidden}
-  #spList .spBar{position:absolute;left:12px;right:12px;bottom:5px;height:2px;border-radius:1px;background:rgba(255,255,255,.08);font-style:normal}
+  #spList .spG{grid-column:1 / -1;display:grid;grid-template-columns:auto 1fr;gap:5px 8px;align-items:center;margin:8px 2px 0}
+  #spList .spG .gl{font-size:9.5px;opacity:.45;letter-spacing:0}
+  #spList .spBar{position:relative;height:3px;margin-right:6px;border-radius:2px;background:rgba(255,255,255,.08);font-style:normal}
+  #spList .spLife{position:relative;height:3px;margin:4px 6px 15px 0;border-radius:2px;background:rgba(255,255,255,.08);font-style:normal}
+  #spList .spLife u{position:absolute;left:0;top:0;height:100%;border-radius:2px;background:linear-gradient(90deg,rgba(120,200,190,.7),rgba(170,220,150,.8),rgba(240,215,140,.95))}
+  #spList .spLife i{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#11131f;border:1px solid rgba(255,255,255,.3);grid-row:auto;box-shadow:none}
+  #spList .spLife i.on{background:#cfe8c8;border-color:#cfe8c8}
+  #spList .spLife i:last-of-type.on{background:#f0d78c;border-color:#f0d78c;box-shadow:0 0 6px rgba(240,215,140,.8)}
+  #spList .spLife i.no{border-style:dashed;opacity:.35}
+  #spList .spLife span{position:absolute;top:7px;transform:translateX(-50%);font-size:9.5px;opacity:.4;white-space:nowrap}
+  #spList .spLife span:last-of-type{transform:translateX(-80%)}
+  #spList .spLife span.on{opacity:.85}
+  #spList .spLife span.no{opacity:.2;text-decoration:line-through}
+  #spList .spLife.dead u{background:rgba(170,175,195,.35)}
+  #spList .spLife.dead i.on{background:#8a8fa3;border-color:#8a8fa3}
   #spList .spBar u{display:block;height:100%;border-radius:1px;background:linear-gradient(90deg,rgba(150,200,240,.6),rgba(240,215,140,.85))}
   #spList .spRow.care{border-color:rgba(255,170,100,.55)}
   #spList .spRow.await{border-color:rgba(240,215,140,.55)}
@@ -754,6 +768,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 41, d: '2026-12-08', s: '「星たち」に、ふたつのゲージを並べた。上は46億年までの時、下は命の歩み（命・空・陸・動物・文明）。いまどの節にいて、次はどこか、届かない節はどれかが、ひと目でわかる' },
   { v: 40, d: '2026-12-08', s: '命が空気をつくるようになった。命が生まれた星では、薄い大気が少しずつ満ちていく。空が澄むころからは、もっと速く' },
   { v: 39, d: '2026-12-08', s: '確かめるための「見本の銀河」を足した（URL の最後に #sample）。命を待つ星から文明の星、超新星の星雲まで、いろいろな星のようすを一度に見られる。あなたの銀河とは別に保存されるので、遊んだデータには触れない' },
   { v: 38, d: '2026-12-08', s: '「星たち」で、時を終えた星をたたまずに並べるようにした。文明にたどり着いた星は、それだけでまとめて見せる。育っている星には、命の歩みがいまどこまで来たか（海・空・陸・動物・文明）も出す' },
@@ -1760,7 +1775,32 @@ function spRow(p) {
   const st = care ? careText(p) : shortStatus(p);
   return `<button class="spRow ${care ? 'care' : aw ? 'await' : ''}" data-sp="${p.sy.home.id}|${p.sy.planets.indexOf(p)}"><i style="background:rgb(${col});box-shadow:0 0 8px rgba(${col},.7)"></i>`
     + `<b>${esc(p.name)}</b><span class="st">${esc(st)}${pw ? '<br>' + pw : ''}</span><small>${esc(p.sy.home.name)}${p.gas ? '' : '・' + spAge(p)}${p.state === 'running' && lifeStep(p) > 0 ? '・' + STEP_W[lifeStep(p)] : ''}</small>`
-    + (p.state === 'creating' || p.gas ? '' : `<em class="spBar" ${tipAttr(`誕生から${yr(p.t)}／46億年${p.state === 'running' ? `<br>46億年まで、あと約${fmtLeft(Math.max(0, TOTAL - p.t))}` : ''}`)}><u style="width:${Math.min(100, p.t / TOTAL * 100).toFixed(1)}%"></u></em>`) + '</button>';
+    + (p.gas ? '' : `<div class="spG"><span class="gl">時</span><em class="spBar" ${tipAttr(`誕生から${yr(p.t)}／46億年${p.state === 'running' ? `<br>46億年まで、あと約${fmtLeft(Math.max(0, TOTAL - p.t))}` : ''}`)}><u style="width:${Math.min(100, p.t / TOTAL * 100).toFixed(1)}%"></u></em>`
+      + `<span class="gl">歩み</span>${lifeGauge(p)}</div>`) + '</button>';
+}
+// 命の歩みのゲージ（第41版）：誕生→命→空→陸→動物→文明 を等しい間隔の節で見せる。届かない節は薄く、×をつける
+const LG_N = ['命', '空', '陸', '動物', '文明'], LG_W = ['命が生まれる', '空が澄む', '陸に緑', '動物が歩く', '文明'];
+function lifeGauge(p) {
+  const at = LIFE_ST.map(x => x.at), F = p.fate, ck = ckOf(p), gp = p.pace ? p.pace.g : 1;
+  let f = 0, cap = 5, dead = false, tip;
+  if (!F) { f = p.state === 'creating' ? 0 : Math.min(0.97, p.t / ck); tip = p.state === 'creating' ? '時を流すと、命の歩みがはじまる' : `命の判定まで、あと約${fmtLeft(Math.max(0, ck - p.t))}`; }
+  else if (!F.life) {
+    dead = true;
+    if (F.kind === 'extinct') { f = 1 + Math.max(0, F.stage || 0); cap = f; tip = `命は${LG_N[Math.min(4, f - 1)]}までたどり着き、途絶えた`; }
+    else { f = 1; cap = 0; tip = '命は生まれなかった'; }
+  } else {
+    const lp = p.state === 'done' ? (F.short ? at[1] : 1) : lifeProg(p);
+    f = lp >= at[4] ? 5 : 1; for (let i = 0; i < 4; i++) if (lp >= at[i] && lp < at[i + 1]) f = 1 + i + (lp - at[i]) / (at[i + 1] - at[i]);
+    if (F.short) cap = 2; if (F.civ === false) cap = 4;
+    f = Math.min(f, cap);
+    const now = LG_W[Math.max(0, Math.floor(f) - 1)].replace('生まれる', '生まれた').replace('澄む', '澄んだ');
+    let nx = '';
+    if (p.state === 'running' && Math.floor(f) < cap) { const i = Math.floor(f); const t = ck + at[i] * (TOTAL - ck) / gp; if (t < TOTAL) nx = `<br>次は「${LG_W[i]}」、あと約${fmtLeft(Math.max(0, t - p.t))}`; }
+    tip = (f >= 5 ? '文明にたどり着いた' : `いまは「${now}」`) + nx + (cap < 5 ? `<br>${cap === 2 ? '恒星の寿命が短く、空が澄むところまで' : '気配が足りず、文明には届かない'}` : '');
+  }
+  const nodes = [0, 1, 2, 3, 4, 5].map(k => `<i class="${k > cap ? 'no' : k <= f ? 'on' : ''}" style="left:${k * 20}%"></i>`).join('');
+  const labs = LG_N.map((n, j) => `<span class="${j + 1 > cap ? 'no' : j + 1 <= f ? 'on' : ''}" style="left:${(j + 1) * 20}%">${n}</span>`).join('');
+  return `<em class="spLife${dead ? ' dead' : ''}" ${tipAttr('命の歩み<br>' + tip)}><u style="width:${(f * 20).toFixed(1)}%"></u>${nodes}${labs}</em>`;
 }
 function renderStars() {
   const all = allSystems().flatMap(sy => sy.planets);
