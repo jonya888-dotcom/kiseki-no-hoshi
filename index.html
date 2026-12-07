@@ -398,6 +398,7 @@
   #mpImportTxt{width:100%;box-sizing:border-box;background:rgba(0,0,0,.3);color:inherit;border:1px solid rgba(255,255,255,.15);border-radius:10px;font-size:16px;padding:8px}
   #records{position:fixed;inset:0;z-index:8;background:rgba(5,6,13,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;overflow:auto;
     padding:calc(48px + env(safe-area-inset-top)) 20px 32px;box-sizing:border-box}
+  #sampleTag{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 56px);z-index:30;pointer-events:none;font-size:10.5px;letter-spacing:.2em;padding:2px 10px;border-radius:10px;background:rgba(240,215,140,.16);color:#f0d78c;border:1px solid rgba(240,215,140,.35)}
   #starsPage{position:fixed;inset:0;z-index:8;background:rgba(5,6,13,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;overflow:auto;
     padding:calc(48px + env(safe-area-inset-top)) 18px 32px;box-sizing:border-box}
   #starsPage h2{font-weight:400;letter-spacing:.3em;font-size:18px;margin:0 0 4px;text-align:center}
@@ -724,6 +725,7 @@
     <details><summary>星のかけら</summary><p>星の結果が出たとき、ラボで原石を砕いたとき、依頼を果たしたとき、祈りを受け取ったときに手に入る。装置の強化に使う</p></details>
     <details><summary>神の位と星読み</summary><p>星を育て、依頼を果たすと経験がたまる。位が上がると環や連星が使えるようになり、星読みが冴えると命の帯がはっきり見えてくる</p></details>
     <button id="mpTut" class="sm" style="margin-top:10px">はじめの案内をもう一度見る</button>
+    <button id="mpSample" class="sm" style="margin-top:10px;display:none">見本の銀河を、はじめからつくり直す</button>
   </div>
   <h4>データ<i class="ii" data-tip="データはこの端末のブラウザにだけ保存されている。別の端末に移すときや、念のための控えに使える">?</i></h4>
   <div class="mpCard mpHelp">
@@ -752,6 +754,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 39, d: '2026-12-08', s: '確かめるための「見本の銀河」を足した（URL の最後に #sample）。命を待つ星から文明の星、超新星の星雲まで、いろいろな星のようすを一度に見られる。あなたの銀河とは別に保存されるので、遊んだデータには触れない' },
   { v: 38, d: '2026-12-08', s: '「星たち」で、時を終えた星をたたまずに並べるようにした。文明にたどり着いた星は、それだけでまとめて見せる。育っている星には、命の歩みがいまどこまで来たか（海・空・陸・動物・文明）も出す' },
   { v: 37, d: '2026-12-07', s: '「星たち」の一覧で、それぞれの星にどれくらい時が流れたか（誕生から○億年と、46億年までの細い帯）が見えるようにした' },
   { v: 36, d: '2026-12-07', s: '下のタブに「星たち」を足した。育てている星へ、どこからでも直接行ける。星の画面の ‹ › でとなりの星へ、保管庫からは置き先の星系を選んでそのまま置ける。上の道しるべで、銀河や星系へひと押しで戻れる' },
@@ -1044,9 +1047,12 @@ function planetName(rand) {
   if (rand() < 0.3) s += 'ー' + SYL[Math.floor(rand() * SYL.length)];
   return s;
 }
+// 見本の銀河（開発用、第39版）：URL の最後に #sample。保存は kiseki-sample: のついた別のキーに入り、遊んだデータには触れない
+const SAMPLE = location.hash === '#sample';
+const SK = k => SAMPLE ? 'kiseki-sample:' + k : k;
 const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  get(k, d) { try { const v = localStorage.getItem(SK(k)); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(SK(k), JSON.stringify(v)); } catch (e) {} },
 };
 // 音の大きさ（0〜100）。70 がもとの大きさ。2026-12-05 に足した新しいキー（ほかの保存データには触れない）
 const vol = Object.assign({ m: 70, s: 70 }, store.get('kiseki-vol', {}));
@@ -1411,11 +1417,12 @@ function allSystems() { return galaxy ? galaxy.systems.filter(e => e.sys).map(e 
 function load() {
   vault = (player.vault || []).map((sv, i) => makeRock(i, sv.seed, sv));
   const d = store.get('kiseki-galaxy-v5', null);
-  galaxy = makeGalaxy(d ? d.seed : Math.floor(Math.random() * 1e9), d && d.gi || 0);   // gi・fin がなければ、1つ目の銀河（前のデータもそのまま）
+  galaxy = makeGalaxy(d ? d.seed : SAMPLE ? 20261208 : Math.floor(Math.random() * 1e9), d && d.gi || 0);   // gi・fin がなければ、1つ目の銀河（前のデータもそのまま）
   if (d && d.fin) { galaxy.fin = d.fin; galaxy.finSeen = !!d.finSeen; }
   applyNames(d && d.names);   // 名前を変えていなければ names はない（前のデータもそのまま読める）
   let savedAt = d ? d.savedAt : Date.now();
   inbox = d && d.inbox ? d.inbox : [];
+  if (!d && SAMPLE) { buildSample(); savedAt = Date.now(); }
   if (d) d.systems.forEach((sd, i) => { if (sd && galaxy.systems[i]) galaxy.systems[i].sys = deserSys(galaxy.systems[i], sd); });
   else {
     // 前の試作の星系を、同じ種類の恒星の星系に引き継ぐ
@@ -1428,6 +1435,80 @@ function load() {
   catchUp(Math.max(0, (Date.now() - savedAt) / 3600000));
   save();
   return allSystems().length > 0;
+}
+// 見本の銀河をつくる（第39版）。星の状態を一通りそろえて、確かめやすくする。乱数は種から決まるので、毎回同じになる
+let noEv = false;   // 見本をつくる間は、たまたまの出来事を起こさない
+function buildSample() {
+  const R0 = Math.random, rs = mulberry(20261208), wasLive = live;
+  Math.random = () => rs(); live = false; noEv = true;
+  player.tut = -1; player.shards = Math.max(player.shards, 200);
+  const good = { temp: 0.52, water: 0.5, air: 0.5 };
+  const mkSys = (i, star, name) => {
+    const e = galaxy.systems[i]; e.star = star; e.name = name;
+    const sy = e.sys = { home: e, star, S: STARS[star], rocks: [], planets: [], power: 1, signals: [], respawn: [] };
+    for (let k = 0; k < 6; k++) sy.signals.push(makeSignal());
+    return sy;
+  };
+  const mkP = (sy, name, env, size) => {
+    const r = makeRock(sy.rocks.length, Math.floor(rs() * 1e9), { size: size || 'm' });
+    r.clarity = 1; r.known = true; r.placed = true; sy.rocks.push(r);
+    const p = makePlanet(r, sy.S.hz + (sy.planets.length - 1) * 0.12, null, sy); p.name = name;   // nm として保存される
+    if (!p.gas) { Object.assign(p.envT, good, env || {}); Object.assign(p.env, p.envT); p.mag = 0.7; p.tilt = 0.28; p.spin = 0.6; p.sea = seaLevel(p); }
+    sy.planets.push(p); return p;
+  };
+  // h 時間まで育てる。life：true 命が生まれる／false 生まれない
+  const grow = (p, h, life) => {
+    startTime(p); p.pace = { c: 1, g: 1 };
+    simulate(p, Math.min(h, CHECK - 0.01));
+    if (h >= CHECK && !p.fate) { Math.random = () => life ? 0 : 0.999; decide(p); Math.random = () => rs(); }
+    if (p.state === 'running' && h > p.t) simulate(p, h - p.t);
+    return p;
+  };
+  const env = (p, e) => { Object.assign(p.envT, e); Object.assign(p.env, e); };
+  const civDone = (p, cv) => { grow(p, TOTAL + 0.5, true); p.cv = Object.assign({ sky: 0, earth: 0, n: 0, q: -1, qT: 0, ship: null, fate: '' }, cv); return p; };
+  let sy = mkSys(0, 'yellow', '見本・はじまり');
+  mkP(sy, 'まだ時を待つ星');
+  grow(mkP(sy, '判定を待つ星'), 6);
+  const thin = mkP(sy, '見込みの薄い星', { temp: 0.2, water: 0.12, air: 0.2 }); thin.mag = 0.2; grow(thin, 6);
+  sy = mkSys(1, 'yellow', '見本・命');
+  grow(mkP(sy, '海に命の星'), 22, true);
+  const ice = grow(mkP(sy, '氷河期の星'), 30, true); ice.events.push({ id: 'ice', name: '氷河期が始まった', sub: '温度が下がり続けている', left: 4, drift: { temp: -0.06 }, harm: true }); note(ice, '氷河期が始まった', '温度が下がり続けている', true);
+  const weak = grow(mkP(sy, '弱った星'), 35, true); env(weak, { temp: 0.22, water: 0.2 }); simulate(weak, 5); weak.health = 0.3;
+  sy = mkSys(2, 'yellow', '見本・文明へ');
+  grow(mkP(sy, '動物の歩く星'), 50, true);
+  grow(mkP(sy, '文明が灯る星'), 57, true);
+  const stop = grow(mkP(sy, '命はここまでの星'), 40, true); env(stop, { water: 0.2, air: 0.2 }); simulate(stop, 15);
+  sy = mkSys(3, 'yellow', '見本・祈りと問い');
+  civDone(mkP(sy, '祈りの届いた星'), { qT: 2 }).prayers = 2;
+  const qp = civDone(mkP(sy, '問いの届いた星'), { q: 0 }); note(qp, '住人から問いが届いた', `「${CIV_Q[0].q}」`, true);
+  civDone(mkP(sy, '星の海へ漕ぎ出した星'), { sky: 3, n: CIV_Q.length, fate: 'sky', ans: [0, 0, 0], ship: { to: 9, left: SHIP_H / 2, total: SHIP_H } });
+  sy = mkSys(4, 'yellow', '見本・終わり');
+  civDone(mkP(sy, '大地の都の星'), { earth: 3, n: CIV_Q.length, fate: 'earth', ans: [1, 1, 1] });
+  grow(mkP(sy, '氷に閉ざされた星', { temp: 0.15 }), 16, false);
+  const ex = grow(mkP(sy, '命の途絶えた星'), 30, true); env(ex, { temp: 0.1, water: 0.1, air: 0.1 }); ex.health = 0.05; ex.fate.first = false; simulate(ex, 3);
+  sy = mkSys(5, 'yellow', '見本・ガスの巨星');
+  mkP(sy, '衛星に命のある巨星', null, 'g').gm = { t: 20, life: true };
+  mkP(sy, '衛星を見守る巨星', null, 'g').gm = { t: 5, life: null };
+  grow(mkP(sy, '眠り続ける星'), 16, false);
+  sy = mkSys(6, 'blue', '見本・青い恒星');
+  grow(mkP(sy, '短い奇跡の星'), 24, true);
+  grow(mkP(sy, '青い光の判定を待つ星'), 6);
+  sy.sl = { phase: 'live', age: STAR_LIFE - 3, warned: true };
+  note(sy.planets[0], '恒星が膨らみはじめた', '恒星の寿命が近い。星系の星たちは、最後の時を過ごしている', true);
+  sy = mkSys(7, 'blue', '見本・星雲');
+  grow(mkP(sy, '光にのまれた星'), 10); grow(mkP(sy, '眠りについた星'), 24, true);
+  sy.sl = { phase: 'live', age: STAR_LIFE }; starDeath(sy); sy.sl.left = NEB_H / 2;
+  sy = mkSys(8, 'binary', '見本・連星');
+  grow(mkP(sy, '二つの太陽の星'), 26, true);
+  for (const m of inbox) { m.read = true; m.off = false; }
+  Math.random = R0; live = wasLive; noEv = false; offlineNew = 0;
+  savePlayer();
+}
+// 見本を最初からつくり直す（見本の保存だけを消す）
+function resetSample() {
+  if (!SAMPLE) return;
+  for (const k of [...SAVE_KEYS, 'kiseki-vol']) try { localStorage.removeItem(SK(k)); } catch (e) {}
+  skipSave = true; location.reload();
 }
 // 閉じていた（裏に回していた）時間ぶん、×1で時を進めて追いつく
 function catchUp(hours) {
@@ -1563,7 +1644,7 @@ $('mpFull').addEventListener('click', async () => {
 });
 const SAVE_KEYS = ['kiseki-galaxy-v5', 'kiseki-player-v5', 'kiseki-records-v4', 'kiseki-speed', 'kiseki-past-v1'];
 $('mpExport').addEventListener('click', async () => {
-  save(); const data = {}; for (const k of SAVE_KEYS) { try { data[k] = localStorage.getItem(k); } catch (err) {} }
+  save(); const data = {}; for (const k of SAVE_KEYS) { try { data[k] = localStorage.getItem(SK(k)); } catch (err) {} }
   const txt = 'KISEKI1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
   try { await navigator.clipboard.writeText(txt); $('mpDataMsg').textContent = 'コピーした。メモなどに貼りつけて保管しておこう'; }
   catch (err) { $('mpImportBox').style.display = 'block'; $('mpImportTxt').value = txt; $('mpDataMsg').textContent = 'コピーできなかったので、下の欄から手で選んでコピーしてね'; }
@@ -1576,7 +1657,7 @@ $('mpImport').addEventListener('click', () => {
     if (!t.startsWith('KISEKI1:')) throw 0;
     const data = JSON.parse(decodeURIComponent(escape(atob(t.slice(8)))));
     if (!importArm) { importArm = true; $('mpImport').textContent = '本当に上書きする？　もう一度押すと取り込む'; return; }
-    for (const k of SAVE_KEYS) if (data[k] != null) localStorage.setItem(k, data[k]);
+    for (const k of SAVE_KEYS) if (data[k] != null) localStorage.setItem(SK(k), data[k]);
     skipSave = true; location.reload();
   } catch (err) { $('mpDataMsg').textContent = 'データの形がちがうみたい。コピーしたものをそのまま貼りつけてね'; }
 });
@@ -1677,8 +1758,8 @@ function spRow(p) {
   const pw = !p.gas && p.state !== 'done' ? `<span style="color:#e8d9a8">◆${p.power}/${POWER_MAX}</span>` : '';
   const st = care ? careText(p) : shortStatus(p);
   return `<button class="spRow ${care ? 'care' : aw ? 'await' : ''}" data-sp="${p.sy.home.id}|${p.sy.planets.indexOf(p)}"><i style="background:rgb(${col});box-shadow:0 0 8px rgba(${col},.7)"></i>`
-    + `<b>${esc(p.name)}</b><span class="st">${esc(st)}${pw ? '<br>' + pw : ''}</span><small>${esc(p.sy.home.name)}・${spAge(p)}${p.state === 'running' && lifeStep(p) > 0 ? '・' + STEP_W[lifeStep(p)] : ''}</small>`
-    + (p.state === 'creating' ? '' : `<em class="spBar" ${tipAttr(`誕生から${yr(p.t)}／46億年${p.state === 'running' ? `<br>46億年まで、あと約${fmtLeft(Math.max(0, TOTAL - p.t))}` : ''}`)}><u style="width:${Math.min(100, p.t / TOTAL * 100).toFixed(1)}%"></u></em>`) + '</button>';
+    + `<b>${esc(p.name)}</b><span class="st">${esc(st)}${pw ? '<br>' + pw : ''}</span><small>${esc(p.sy.home.name)}${p.gas ? '' : '・' + spAge(p)}${p.state === 'running' && lifeStep(p) > 0 ? '・' + STEP_W[lifeStep(p)] : ''}</small>`
+    + (p.state === 'creating' || p.gas ? '' : `<em class="spBar" ${tipAttr(`誕生から${yr(p.t)}／46億年${p.state === 'running' ? `<br>46億年まで、あと約${fmtLeft(Math.max(0, TOTAL - p.t))}` : ''}`)}><u style="width:${Math.min(100, p.t / TOTAL * 100).toFixed(1)}%"></u></em>`) + '</button>';
 }
 function renderStars() {
   const all = allSystems().flatMap(sy => sy.planets);
@@ -2357,7 +2438,7 @@ function step(p, s) {
   p.powerT += s; while (p.powerT >= REGEN) { p.powerT -= REGEN; if (p.power < POWER_MAX) { p.power++; if (cur === p && live && view === 'planet') updatePanel(); else if (live && view === 'system' && sys === p.sy && !placing && !searching) renderTray(); } }
   if (p.sy && p.sy.S.binary) p.envT.temp = clamp(p.envT.temp + Math.sin(p.t * 0.8) * 0.018 * s);   // 連星：2つの太陽で温度が季節のように揺れる
   // イベント
-  if (Math.random() < s / 7) triggerEvent(p);
+  if (!noEv && Math.random() < s / 7) triggerEvent(p);
   for (const e of p.events) {
     const k = Math.min(s, e.left);
     for (const key in e.drift) p.envT[key] = clamp(p.envT[key] + e.drift[key] * k);
@@ -4310,6 +4391,11 @@ $('gdNext').addEventListener('click', () => {
 $('btnRecClose').addEventListener('click', () => { $('records').style.display = 'none'; navSync(); });
 
 // ---------- はじまり ----------
+if (SAMPLE) {   // 見本の銀河にいることを、いつも小さく示す
+  const t = document.createElement('div'); t.id = 'sampleTag'; t.textContent = '見本の銀河'; document.body.appendChild(t);
+  let arm = false; $('mpSample').style.display = 'block';
+  $('mpSample').addEventListener('click', () => { if (!arm) { arm = true; $('mpSample').textContent = 'もう一度押すと、見本をつくり直す'; return; } resetSample(); });
+}
 setSpeed(speed);
 const resumed = load(); checkRank();
 if (player.tut === undefined) player.tut = resumed || records.length ? -1 : 0;   // はじめて遊ぶ人にだけ、案内を出す
@@ -4326,7 +4412,7 @@ $('intro').addEventListener('click', () => {
   setTimeout(showWelcome, 900);
 });
 updateBadge();
-if (location.hash === "#debug") window.__kiseki = { run: src => eval(src), sky: h => { const sy = sys || (cur && cur.sy); tickStar(sy, h); return sy.sl; }, audio: () => ({ AC, master }), resume: h => { hiddenAt = Date.now() - h * 3600000; document.dispatchEvent(new Event('visibilitychange', { bubbles: true })); }, upd: a => checkUpdate(a), sn: h => galaxyTick(h), snAt: i => { const e = galaxy.systems[i]; player.sn = { phase: 'warn', left: 6, x: e.x + 0.12, y: e.y }; }, snSet: n => { player.sn = { phase: 'idle', next: n, x: 0, y: 0, left: 0 }; }, gset: a => { G.a0 = a; G.t0 = performance.now(); }, fx: src => (new Function('p', 'tickPrayer', 'showCard', 'G', 'openGround', src))(cur, tickPrayer, showCard, G, openGround), mk: (size, w, cl) => { const r = makeRock(vault.length, (Math.random() * 1e9) | 0, { size, w }); r.clarity = cl === undefined ? 1 : cl; vault.push(r); if (view === 'system') renderTray(); }, live: () => sys.planets.map(p => [p.name, p.r, p.gas, p.fate && p.fate.life, stabOf(p)]), away: h => { live = false; for (const sy of allSystems()) for (const p of sy.planets) { simulate(p, h); tickPrayer(p, h); } live = true; awayHours = h; showWelcome(); }, ap: () => [apStroke, apScan, curRock && curRock.clarity, player.apPower, CX, CY, R, view], vault: () => vault.length, shards: () => player.shards, sigs: () => sys.signals.filter(sigVisible).map(sg => [CX + Math.cos(sg.ang) * sg.rr * RS, CY + Math.sin(sg.ang) * sg.rr * RS]), give: n => { player.shards += n; savePlayer(); }, rocks: () => sys.rocks.map(r => ({ l: r.label, pot: r.pot, known: r.known })), gpos: i => galXY(galaxy.systems[i]), nsys: () => allSystems().length, state: () => ({ view, n: records.length, speed, planets: sys ? sys.planets.map(p => ({ n: p.name, r: p.r, state: p.state, t: p.t, env: vals(p), fate: p.fate, health: p.health, ev: p.events.map(e => e.id), log: p.log.map(l => l.s) })) : null }), skip: h => { if (cur) simulate(cur, h); }, pos: i => planetXY(sys.planets[i]) };
+if (location.hash === "#debug" || SAMPLE) window.__kiseki = { run: src => eval(src), sky: h => { const sy = sys || (cur && cur.sy); tickStar(sy, h); return sy.sl; }, audio: () => ({ AC, master }), resume: h => { hiddenAt = Date.now() - h * 3600000; document.dispatchEvent(new Event('visibilitychange', { bubbles: true })); }, upd: a => checkUpdate(a), sn: h => galaxyTick(h), snAt: i => { const e = galaxy.systems[i]; player.sn = { phase: 'warn', left: 6, x: e.x + 0.12, y: e.y }; }, snSet: n => { player.sn = { phase: 'idle', next: n, x: 0, y: 0, left: 0 }; }, gset: a => { G.a0 = a; G.t0 = performance.now(); }, fx: src => (new Function('p', 'tickPrayer', 'showCard', 'G', 'openGround', src))(cur, tickPrayer, showCard, G, openGround), mk: (size, w, cl) => { const r = makeRock(vault.length, (Math.random() * 1e9) | 0, { size, w }); r.clarity = cl === undefined ? 1 : cl; vault.push(r); if (view === 'system') renderTray(); }, live: () => sys.planets.map(p => [p.name, p.r, p.gas, p.fate && p.fate.life, stabOf(p)]), away: h => { live = false; for (const sy of allSystems()) for (const p of sy.planets) { simulate(p, h); tickPrayer(p, h); } live = true; awayHours = h; showWelcome(); }, ap: () => [apStroke, apScan, curRock && curRock.clarity, player.apPower, CX, CY, R, view], vault: () => vault.length, shards: () => player.shards, sigs: () => sys.signals.filter(sigVisible).map(sg => [CX + Math.cos(sg.ang) * sg.rr * RS, CY + Math.sin(sg.ang) * sg.rr * RS]), give: n => { player.shards += n; savePlayer(); }, rocks: () => sys.rocks.map(r => ({ l: r.label, pot: r.pot, known: r.known })), gpos: i => galXY(galaxy.systems[i]), nsys: () => allSystems().length, state: () => ({ view, n: records.length, speed, planets: sys ? sys.planets.map(p => ({ n: p.name, r: p.r, state: p.state, t: p.t, env: vals(p), fate: p.fate, health: p.health, ev: p.events.map(e => e.id), log: p.log.map(l => l.s) })) : null }), skip: h => { if (cur) simulate(cur, h); }, pos: i => planetXY(sys.planets[i]) };
 requestAnimationFrame(loop);
 })();
 </script>
