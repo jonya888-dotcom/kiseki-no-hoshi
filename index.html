@@ -254,7 +254,8 @@
   .stLine span{font-size:11px;opacity:.45;white-space:nowrap;font-style:normal}
   .stLine span.on{opacity:1;color:#e8d9a8}.stLine span.now{opacity:1;color:#fff;text-shadow:0 0 8px rgba(255,240,190,.8)}
   .stLine span.no{opacity:.25;text-decoration:line-through}
-  .stNext{font-size:12px;opacity:.75;margin-bottom:6px}
+  .stNext{font-size:12px;opacity:.75;margin:2px 0 6px}
+  .vSide .ng{color:#ffc79a;font-size:12.5px}.vSide .okL{color:#cfe8b8;font-size:12.5px}
   #tabStatus h5{font-size:11.5px;font-weight:normal;opacity:.55;letter-spacing:.12em;margin:10px 0 4px}
   #tabStatus ul{list-style:none;margin:0;padding:0}
   #tabStatus li{font-size:12.5px;line-height:1.65;padding:1px 0}
@@ -398,6 +399,34 @@
   #mpImportTxt{width:100%;box-sizing:border-box;background:rgba(0,0,0,.3);color:inherit;border:1px solid rgba(255,255,255,.15);border-radius:10px;font-size:16px;padding:8px}
   #records{position:fixed;inset:0;z-index:8;background:rgba(5,6,13,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;overflow:auto;
     padding:calc(48px + env(safe-area-inset-top)) 20px 32px;box-sizing:border-box}
+  .ic{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
+  .penta{display:block;overflow:visible}
+  .penta .pgRim{fill:rgba(255,255,255,.03);stroke:rgba(255,255,255,.12)}
+  .penta .pgBand{fill:rgba(240,215,140,.16)}
+  .penta .pgAx{stroke:rgba(255,255,255,.08)}
+  .penta .pgVal{fill:rgba(200,230,255,.16);stroke:rgba(230,240,255,.85);stroke-width:1.3;stroke-linejoin:round}
+  .penta .pgOk{fill:#cfe8c8}.penta .pgNg{fill:#ffb27a}
+  .penta g{fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  .penta .pgIcOk{stroke:rgba(230,236,245,.7)}.penta .pgIcNg{stroke:#ffb27a}
+  .pentaW{display:inline-block}
+  .kiDots{display:inline-flex;gap:3px;vertical-align:middle}
+  .kiDots i{width:7px;height:7px;border-radius:50%;border:1px solid rgba(255,190,130,.6)}
+  .kiDots i.on{background:#cfe8c8;border-color:#cfe8c8}
+  .kiN{font-size:10px;opacity:.55}
+  .compBar{display:flex;height:14px;border-radius:7px;overflow:hidden;font-size:9.5px;line-height:14px;color:rgba(10,12,20,.8)}
+  .compBar u{display:block;text-decoration:none;text-align:center;white-space:nowrap;overflow:hidden}
+  .szDots{display:inline-flex;gap:5px;align-items:center;vertical-align:middle}
+  .szDots i{border-radius:50%;border:1px solid rgba(255,255,255,.3)}
+  .szDots i.on{background:#e8d9a8;border-color:#e8d9a8}
+  .vRow{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;margin:6px 0 4px}
+  .vSide{display:grid;gap:9px;font-size:12px}
+  .vSide .k{font-size:10.5px;opacity:.5;margin-bottom:3px}
+  .vSide .starDot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+  .civCond{display:flex;gap:14px;align-items:center;font-size:11.5px;opacity:.9}
+  .civCond .k{opacity:.55;font-size:10.5px}
+  .hp{display:inline-block;width:48px;height:4px;border-radius:2px;background:rgba(255,255,255,.1);vertical-align:middle;overflow:hidden}
+  .hp u{display:block;height:100%;background:#cfe8c8}
+  .hp.low u{background:#ffb27a}
   #sampleTag{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 56px);z-index:30;pointer-events:none;font-size:10.5px;letter-spacing:.2em;padding:2px 10px;border-radius:10px;background:rgba(240,215,140,.16);color:#f0d78c;border:1px solid rgba(240,215,140,.35)}
   #starsPage{position:fixed;inset:0;z-index:8;background:rgba(5,6,13,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;overflow:auto;
     padding:calc(48px + env(safe-area-inset-top)) 18px 32px;box-sizing:border-box}
@@ -406,7 +435,7 @@
   #spList{max-width:440px;margin:0 auto}
   #spList h4{font-weight:400;font-size:12px;letter-spacing:.2em;opacity:.6;margin:14px 2px 6px}
   #spList .spRow{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;border-radius:12px;min-height:54px}
-  #spList .spRow i{width:10px;height:10px;border-radius:50%;grid-row:span 2}
+  #spList .spRow .spDot{width:22px;height:22px;border-radius:50%;grid-row:span 2;margin-left:2px}
   #spList .spRow b{font-weight:400;font-size:14.5px}
   #spList .spRow small{grid-column:2;font-size:11.5px;opacity:.6}
   #spList .spRow .st{grid-column:3;grid-row:1 / span 2;text-align:right;font-size:12px;line-height:1.6}
@@ -414,18 +443,18 @@
   #spList .spG{grid-column:1 / -1;display:grid;grid-template-columns:auto 1fr;gap:5px 8px;align-items:center;margin:8px 2px 0}
   #spList .spG .gl{font-size:9.5px;opacity:.45;letter-spacing:0}
   #spList .spBar{position:relative;height:3px;margin-right:6px;border-radius:2px;background:rgba(255,255,255,.08);font-style:normal}
-  #spList .spLife{position:relative;height:3px;margin:4px 6px 15px 0;border-radius:2px;background:rgba(255,255,255,.08);font-style:normal}
-  #spList .spLife u{position:absolute;left:0;top:0;height:100%;border-radius:2px;background:linear-gradient(90deg,rgba(120,200,190,.7),rgba(170,220,150,.8),rgba(240,215,140,.95))}
-  #spList .spLife i{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#11131f;border:1px solid rgba(255,255,255,.3);grid-row:auto;box-shadow:none}
-  #spList .spLife i.on{background:#cfe8c8;border-color:#cfe8c8}
-  #spList .spLife i:last-of-type.on{background:#f0d78c;border-color:#f0d78c;box-shadow:0 0 6px rgba(240,215,140,.8)}
-  #spList .spLife i.no{border-style:dashed;opacity:.35}
-  #spList .spLife span{position:absolute;top:7px;transform:translateX(-50%);font-size:9.5px;opacity:.4;white-space:nowrap}
-  #spList .spLife span:last-of-type{transform:translateX(-80%)}
-  #spList .spLife span.on{opacity:.85}
-  #spList .spLife span.no{opacity:.2;text-decoration:line-through}
-  #spList .spLife.dead u{background:rgba(170,175,195,.35)}
-  #spList .spLife.dead i.on{background:#8a8fa3;border-color:#8a8fa3}
+  .spLife{display:block;position:relative;height:3px;margin:4px 6px 15px 0;border-radius:2px;background:rgba(255,255,255,.08);font-style:normal}
+  .spLife u{position:absolute;left:0;top:0;height:100%;border-radius:2px;background:linear-gradient(90deg,rgba(120,200,190,.7),rgba(170,220,150,.8),rgba(240,215,140,.95))}
+  .spLife i{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#11131f;border:1px solid rgba(255,255,255,.3);grid-row:auto;box-shadow:none}
+  .spLife i.on{background:#cfe8c8;border-color:#cfe8c8}
+  .spLife i:last-of-type.on{background:#f0d78c;border-color:#f0d78c;box-shadow:0 0 6px rgba(240,215,140,.8)}
+  .spLife i.no{border-style:dashed;opacity:.35}
+  .spLife span{position:absolute;top:7px;transform:translateX(-50%);font-size:9.5px;opacity:.4;white-space:nowrap}
+  .spLife span:last-of-type{transform:translateX(-80%)}
+  .spLife span.on{opacity:.85}
+  .spLife span.no{opacity:.2;text-decoration:line-through}
+  .spLife.dead u{background:rgba(170,175,195,.35)}
+  .spLife.dead i.on{background:#8a8fa3;border-color:#8a8fa3}
   #spList .spBar u{display:block;height:100%;border-radius:1px;background:linear-gradient(90deg,rgba(150,200,240,.6),rgba(240,215,140,.85))}
   #spList .spRow.care{border-color:rgba(255,170,100,.55)}
   #spList .spRow.await{border-color:rgba(240,215,140,.55)}
@@ -644,7 +673,7 @@
   <div class="name"></div>
   <div class="type"></div>
   <div id="cardHint" style="display:none;font-size:12.5px;line-height:1.7;border-left:2px solid rgba(232,217,168,.5);padding:2px 0 2px 10px;margin:8px 0 10px;color:#efe4c4"></div>
-  <table></table>
+  <div id="cardVis"></div>
   <div id="cardCiv" style="display:none;border:1px solid rgba(255,214,140,.25);border-radius:12px;padding:10px 12px;margin:6px 0 8px"></div>
   <div id="cardQ" style="display:none;border:1px solid rgba(232,217,168,.35);border-radius:12px;padding:10px 12px;margin:6px 0 8px">
     <div style="font-size:12px;opacity:.7">住人から、問いが届いている</div>
@@ -768,6 +797,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 42, d: '2026-12-09', s: '文字を減らして、絵で見せるようにした。結果のカードとようすに、5つの気配の五角形、組成の色の帯、命の歩みのゲージを入れた。星たちでは、星の小さな絵と、ほどよい気配を5つの点で見せる' },
   { v: 41, d: '2026-12-08', s: '「星たち」に、ふたつのゲージを並べた。上は46億年までの時、下は命の歩み（命・空・陸・動物・文明）。いまどの節にいて、次はどこか、届かない節はどれかが、ひと目でわかる' },
   { v: 40, d: '2026-12-08', s: '命が空気をつくるようになった。命が生まれた星では、薄い大気が少しずつ満ちていく。空が澄むころからは、もっと速く' },
   { v: 39, d: '2026-12-08', s: '確かめるための「見本の銀河」を足した（URL の最後に #sample）。命を待つ星から文明の星、超新星の星雲まで、いろいろな星のようすを一度に見られる。あなたの銀河とは別に保存されるので、遊んだデータには触れない' },
@@ -1745,6 +1775,53 @@ $('tbPrev').addEventListener('click', () => { if (tbI > 0) { tbI--; renderTutBoo
 $('tbNext').addEventListener('click', () => { if (tbI < TUT.length - 1) { tbI++; renderTutBook(); } else closeTutBook(); });
 $('tbClose').addEventListener('click', closeTutBook);
 $('tutBook').addEventListener('click', e => { if (e.target.id === 'tutBook') closeTutBook(); });
+// ---------- 絵で見せる部品（第42版）：文字を減らして、ひと目でわかるように ----------
+// 気配のアイコン（細い線の小さな絵。絵文字は静かな雰囲気に合わないので使わない）
+const ICON_P = {
+  temp: '<path d="M9.4 9.7V3.6a1.4 1.4 0 0 0-2.8 0v6.1a2.9 2.9 0 1 0 2.8 0z"/><path d="M8 8v3.2"/>',
+  water: '<path d="M8 2.3C6.1 5 4.6 7 4.6 9.7a3.4 3.4 0 0 0 6.8 0C11.4 7 9.9 5 8 2.3z"/>',
+  air: '<path d="M2 6.2h7.6a1.9 1.9 0 1 0-1.9-1.9M2 9.4h10.2a1.9 1.9 0 1 1-1.9 1.9M2 12.6h5"/>',
+  mag: '<path d="M3.5 2.8H6v5.4a2 2 0 0 0 4 0V2.8h2.5v5.4a4.5 4.5 0 0 1-9 0z"/><path d="M3.5 5h2.5M10 5h2.5"/>',
+  stab: '<circle cx="8" cy="8" r="2"/><ellipse cx="8" cy="8" rx="6.2" ry="2.7" transform="rotate(-20 8 8)"/>',
+  life: '<path d="M3 13c0-5.6 3.8-9.6 10-10 0 6-4 10-10 10zM3 13l5.5-5.5"/>',
+};
+const icon = (k, c = '') => `<svg class="ic ${c}" viewBox="0 0 16 16" aria-hidden="true">${ICON_P[k]}</svg>`;
+const KI = ['temp', 'water', 'air', 'mag', 'stab'];
+// 5つの気配の五角形。帯（うすい金）がほどよい範囲、白い線が今の星。外れた気配の角は橙
+function pentaSVG(p, size = 120) {
+  const v = vals(p), c = size / 2, R = size / 2 - 17;
+  const pt = (i, r) => { const a = -Math.PI / 2 + i * Math.PI * 2 / 5; return [c + Math.cos(a) * r * R, c + Math.sin(a) * r * R]; };
+  const poly = f => KI.map((k, i) => pt(i, f(k)).map(n => n.toFixed(1)).join(',')).join(' ');
+  const hiOf = k => k === 'mag' || k === 'stab' ? 1 : GOOD_HI;
+  let h = `<svg class="penta" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">`;
+  h += `<polygon points="${poly(() => 1)}" class="pgRim"/>`;
+  h += `<path class="pgBand" fill-rule="evenodd" d="M${poly(hiOf)}Z M${poly(() => GOOD_LO)}Z"/>`;
+  h += KI.map((k, i) => { const [x, y] = pt(i, 1); return `<line x1="${c}" y1="${c}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="pgAx"/>`; }).join('');
+  h += `<polygon points="${poly(k => Math.max(0.04, Math.min(1, v[k])))}" class="pgVal"/>`;
+  h += KI.map((k, i) => { const [x, y] = pt(i, Math.max(0.04, Math.min(1, v[k]))); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" class="${isGood(k, v[k]) ? 'pgOk' : 'pgNg'}"/>`; }).join('');
+  h += KI.map((k, i) => { const [x, y] = pt(i, 1.22); return `<g transform="translate(${(x - 7).toFixed(1)},${(y - 7).toFixed(1)}) scale(.875)" class="${isGood(k, v[k]) ? 'pgIcOk' : 'pgIcNg'}">${ICON_P[k]}</g>`; }).join('');
+  const tip = KI.map(k => `${GNAME[k]}：${word(k, v[k])}${isGood(k, v[k]) ? '' : '（ほどよくない）'}`).join('<br>');
+  return `<span class="pentaW" ${tipAttr('5つの気配<br>' + tip + '<br><span style="opacity:.7">うすい金の帯が、ほどよい範囲</span>')}>${h}</svg></span>`;
+}
+// ほどよい気配の数を、5つの点で（●●●○○）
+const kiDots = p => { const g = goodCount(p).g; return `<span class="kiDots">${[0, 1, 2, 3, 4].map(i => `<i class="${i < g ? 'on' : ''}"></i>`).join('')}</span>`; };   // 左から数える
+// 組成の色の帯
+const COMP_COL = ['176,92,66', '170,205,236', '120,108,140', '196,180,140'];
+function compBar(w) {
+  const segs = w.map((x, i) => [i, x]).sort((a, b) => b[1] - a[1]);
+  return `<span class="compBar" ${tipAttr('組成<br>' + segs.map(([i, x]) => `${COMPS[i].name} ${Math.round(x * 100)}%`).join('<br>'))}>` + segs.map(([i, x]) => `<u style="width:${(x * 100).toFixed(1)}%;background:rgb(${COMP_COL[i]})">${x >= 0.2 ? COMPS[i].name : ''}</u>`).join('') + '</span>';
+}
+// 大きさ：4つの丸のうち、どれか
+const sizeDots = sz => `<span class="szDots" ${tipAttr('大きさ：' + SIZES[sz].name)}>${['s', 'm', 'l', 'g'].map((k, i) => `<i class="${k === sz ? 'on' : ''}" style="width:${5 + i * 3}px;height:${5 + i * 3}px"></i>`).join('')}</span>`;
+// 星の小さな絵（記録の玉と同じ描き方）
+function planetBall(p) {
+  if (p.gas) return recBall({ gas: true });
+  const F = p.fate;
+  if (F && !F.life) return recBall({ type: FATES[F.kind].name });
+  const st = lifeStep(p), land = p.rock.landCol.map(v => v | 0);
+  const sea = p.envT.water < 0.2 ? land.map(v => v * 0.8 | 0) : SHALLOW;
+  return ballCSS({ sea, land, green: st >= 3, moon: !!p.moon, civ: st >= 5 });
+}
 // ---------- 星たち：育てている星を、星系をまたいで1枚に（第36版） ----------
 // 銀河→星系→星とたどらずに、どの星へも直接行ける。星の画面の ‹ › も、この順で回る
 const starOrder = () => allSystems().flatMap(sy => sy.planets.filter(p => p.state !== 'done' || awaits(p)));
@@ -1772,9 +1849,9 @@ function lifeStep(p) {
 function spRow(p) {
   const care = needsCare(p), aw = awaits(p), col = care ? '255,170,100' : aw || isCivDone(p) ? '240,215,140' : MOOD_COL[mood(p)] || '170,180,210';
   const pw = !p.gas && p.state !== 'done' ? `<span style="color:#e8d9a8">◆${p.power}/${POWER_MAX}</span>` : '';
-  const st = care ? careText(p) : shortStatus(p);
-  return `<button class="spRow ${care ? 'care' : aw ? 'await' : ''}" data-sp="${p.sy.home.id}|${p.sy.planets.indexOf(p)}"><i style="background:rgb(${col});box-shadow:0 0 8px rgba(${col},.7)"></i>`
-    + `<b>${esc(p.name)}</b><span class="st">${esc(st)}${pw ? '<br>' + pw : ''}</span><small>${esc(p.sy.home.name)}${p.gas ? '' : '・' + spAge(p)}${p.state === 'running' && lifeStep(p) > 0 ? '・' + STEP_W[lifeStep(p)] : ''}</small>`
+  const st = care ? careText(p) : shortStatus(p), stH = /ほどよい気配/.test(st) ? `${kiDots(p)}<br><span class="kiN">ほどよい気配</span>` : esc(st);
+  return `<button class="spRow ${care ? 'care' : aw ? 'await' : ''}" data-sp="${p.sy.home.id}|${p.sy.planets.indexOf(p)}"><i class="spDot" style="${planetBall(p)};outline:2px solid rgba(${col},.75);outline-offset:2px"></i>`
+    + `<b>${esc(p.name)}</b><span class="st">${stH}${pw ? '<br>' + pw : ''}</span><small>${esc(p.sy.home.name)}${p.gas ? '' : '・' + spAge(p)}${p.state === 'running' && lifeStep(p) > 0 ? '・' + STEP_W[lifeStep(p)] : ''}</small>`
     + (p.gas ? '' : `<div class="spG"><span class="gl">時</span><em class="spBar" ${tipAttr(`誕生から${yr(p.t)}／46億年${p.state === 'running' ? `<br>46億年まで、あと約${fmtLeft(Math.max(0, TOTAL - p.t))}` : ''}`)}><u style="width:${Math.min(100, p.t / TOTAL * 100).toFixed(1)}%"></u></em>`
       + `<span class="gl">歩み</span>${lifeGauge(p)}</div>`) + '</button>';
 }
@@ -1907,7 +1984,7 @@ function fmtAgo(ms) {
 function openInbox() {
   // 手当てが必要な星を先頭に。そのあとは星ごとにまとめて、新しい順に並べる
   const care = [];
-  for (const e of galaxy.systems) if (e.sys) for (const p of e.sys.planets) if (needsCare(p)) care.push(`<li><button class="care" data-care="${e.id}|${esc(p.name)}">⚠ ${esc(p.name)}<span class="w">${esc(e.name)}　${esc(shortStatus(p).replace(/^⚠ /, ''))}</span></button></li>`);
+  for (const e of galaxy.systems) if (e.sys) for (const p of e.sys.planets) if (needsCare(p)) care.push(`<li><button class="care" data-care="${e.id}|${esc(p.name)}">⚠ ${esc(p.name)}<span class="w">${esc(e.name)}　${esc(careText(p).replace(/^[⚠△] /, ''))}</span></button></li>`);
   for (const e of galaxy.systems) if (e.sys) for (const p of e.sys.planets) if (awaits(p)) care.push(`<li><button class="await" data-care="${e.id}|${esc(p.name)}">✧ ${esc(p.name)}<span class="w">${esc(e.name)}　${p.cv && p.cv.q >= 0 ? '住人から問いが届いている。答えると、文明が一段進む' : `祈りが届いている（${p.prayers}）`}</span></button></li>`);
   const groups = new Map();
   for (let i = inbox.length - 1; i >= 0; i--) {
@@ -2927,7 +3004,7 @@ function statusHTML(p) {
     const reached = i => i === 0 ? !!p.fate : life && lp >= LIFE_ST[i - 1].at && !(i === 5 && !p.fate.civ);
     const blocked = i => i > 0 && (p.fate && !life || (life && p.fate.short && i > 2) || (i === 5 && p.fate && p.fate.civ === false));
     let last = -1; for (let i = 0; i < 6; i++) if (reached(i)) last = i;
-    h += '<div class="stLine">' + names.map((n, i) => `${i ? `<i class="${reached(i) ? 'on' : ''}"></i>` : ''}<span class="${blocked(i) ? 'no' : i === last ? 'now' : reached(i) ? 'on' : ''}">${n}</span>`).join('') + '</div>';
+    h += `<h5>命の歩み</h5>${lifeGauge(p)}`;   // 第42版：文字の線を、星たちと同じゲージに
     if (!done) {
       let nx = '';
       if (!p.fate) nx = `次：命の判定　あと ${fmtLeft(ck - p.t)}`;
@@ -2942,20 +3019,18 @@ function statusHTML(p) {
   }
   // 気がかり
   if (!done && !(p.fate && !life)) {
-    const L = [];
-    for (const k of ['temp', 'water', 'air', 'mag', 'stab']) {
-      const x = v[k]; if (isGood(k, x)) continue;
-      const key = k + (x < GOOD_LO ? 'Low' : 'High');
-      const LOW = { temp: '低い', water: '少ない', air: '薄い', mag: '弱い', stab: '不安定' }, HIGH = { temp: '高い', water: '多い', air: '濃い' };
-      L.push(`<li><b>${GNAME[k]}が${x < GOOD_LO ? LOW[k] : HIGH[k]}</b>　<em>${FIX[key] || ''}</em></li>`);
-    }
-    { const ll = lifeLeft(p); if (ll != null && p.health >= 0.4) L.unshift(`<li><b style="color:#ffb27a">⚠ このままだと、あと約${fmtLeft(ll)}で命が途絶える</b>　<em>ほどよい気配を3つ以上に</em></li>`); }
+    // 気配は五角形で、外れているものだけを短く（第42版）。整え方は「いまの一手」と、押すと出る説明に
+    const LOW = { temp: '低い', water: '少ない', air: '薄い', mag: '弱い', stab: '不安定' }, HIGH = { temp: '高い', water: '多い', air: '濃い' };
+    const bad = KI.filter(k => !isGood(k, v[k])).map(k => { const key = k + (v[k] < GOOD_LO ? 'Low' : 'High');
+      return `<div class="ng" ${tipAttr(FIX[key] || '')}>${icon(k)} ${GNAME[k]}が${v[k] < GOOD_LO ? LOW[k] : HIGH[k]}</div>`; });
+    const side = [];
+    { const ll = lifeLeft(p); if (ll != null && p.health >= 0.4) side.push(`<div class="ng">⚠ あと約${fmtLeft(ll)}で命が途絶える</div>`); }
     if (life && p.fate.civ === undefined && !p.fate.short) {
-      L.push(`<li class="${g >= 4 ? 'ok' : ''}"><b>${g >= 4 ? '✓' : '・'} ほどよい気配 ${g}/4</b>　<em>文明に届く条件</em></li>`);
-      L.push(`<li class="${p.health >= 0.6 ? 'ok' : ''}"><b>${p.health >= 0.6 ? '✓' : '・'} 命の元気 ${Math.round(p.health * 100)}%</b>　<em>60%以上で文明に届く</em></li>`);
+      side.push(`<div><div class="k">文明に届く条件</div><div class="civCond" ${tipAttr('ほどよい気配が4つ以上、命の元気が60%以上で、文明に届く')}><span>${kiDots(p)} <span class="k">4つ以上</span></span></div>`
+        + `<div class="civCond" style="margin-top:6px"><span>${icon('life')} <span class="hp ${p.health < 0.6 ? 'low' : ''}"><u style="width:${Math.round(p.health * 100)}%"></u></span> <span class="k">元気 ${Math.round(p.health * 100)}%</span></span></div></div>`);
     }
-    if (L.length) h += `<h5>気がかり</h5><ul>${L.join('')}</ul>`;
-    else if (p.state === 'running') h += `<h5>気がかり</h5><ul><li class="ok"><b>✓ 気配はすべてほどよい</b></li></ul>`;
+    side.push(bad.length ? bad.join('') : `<div class="okL">${p.state === 'running' ? '✓ 気配はすべてほどよい' : ''}</div>`);
+    h += `<h5>気配</h5><div class="vRow">${pentaSVG(p, 112)}<div class="vSide">${side.join('')}</div></div>`;
   }
   // いま起きていること
   const ar = { temp: ['温度', '↑', '↓'], water: ['水', '↑', '↓'], air: ['大気', '↑', '↓'] };
@@ -3145,14 +3220,12 @@ function showCard(p) {
   const hint = !isLife && !p.gas ? NEXT_HINT[p.fate.kind] : '';
   $('cardHint').style.display = hint ? 'block' : 'none';
   $('cardHint').textContent = hint ? hint + (p.fate.kind !== 'extinct' && p.fate.kind !== 'sleep' ? '。時を流す前に「ようす」を開くと、命の見込みがわかる' : '') : '';
-  const v = vals(p);
-  const comp = p.rock.w.map((x, i) => [COMPS[i].name, x]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, x]) => `${n} ${Math.round(x * 100)}%`).join('・');
-  $('card').querySelector('table').innerHTML =
-    `<tr><td>恒星・軌道の温度</td><td>${esc(p.sy.S.name)}・${word('temp', tempAtS(p.sy.S, p.r))}</td></tr>` +
-    `<tr><td>大きさ</td><td>${SIZES[p.rock.size].name}</td></tr>` +
-    (isLife ? `<tr><td>命がたどり着いた先</td><td>${reachWord(p)}</td></tr>` : '') +
-    (p.gas ? '' : `<tr><td>最後の温度・水・大気</td><td>${word('temp', v.temp)}・${word('water', v.water)}・${word('air', v.air)}</td></tr><tr><td>磁場・安定・月</td><td>${word('mag', v.mag)}・${word('stab', v.stab)}・${p.moon ? 'あり' : 'なし'}</td></tr>`) +
-    `<tr><td>組成</td><td>${comp}</td></tr>`;
+  // 結果を絵で（第42版）：五角形の気配・恒星・大きさ・組成の帯・命の歩み
+  $('cardVis').innerHTML = `<div class="vRow"${p.gas ? ' style="grid-template-columns:1fr"' : ''}>${p.gas ? '' : pentaSVG(p, 116)}<div class="vSide">`
+    + `<div><div class="k">恒星・軌道</div><span class="starDot" style="background:${p.sy.S.core};box-shadow:0 0 6px rgb(${p.sy.S.glow})"></span>${esc(p.sy.S.name)}・${word('temp', tempAtS(p.sy.S, p.r))}</div>`
+    + `<div><div class="k">大きさ${p.moon ? '・月' : ''}</div>${sizeDots(p.rock.size)}${p.moon ? '<span class="szDots" style="margin-left:10px" ' + tipAttr('月がある') + '><i class="on" style="width:7px;height:7px;background:#dfe6f2;border-color:#dfe6f2"></i></span>' : ''}</div>`
+    + `<div><div class="k">組成</div>${compBar(p.rock.w)}</div></div></div>`
+    + (p.gas ? '' : `<div class="vSide" style="margin:2px 0 4px"><div class="k">命の歩み${isLife ? '・' + esc(reachWord(p)) : ''}</div></div>${lifeGauge(p)}`);
   const pb = $('btnPray'); pb.style.display = p.prayers > 0 ? 'block' : 'none';
   pb.textContent = `祈りを受け取る（${p.prayers || 0}）`;
   const cv = p.cv, qq = cv && cv.q >= 0 ? CIV_Q[cv.q] : null;
