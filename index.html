@@ -297,6 +297,11 @@
   .pwMini{font-size:12px;display:inline-block;letter-spacing:.06em;white-space:nowrap;opacity:.95}
   .pwMini .pwD{color:#e8d9a8}
   .powerRow .pwD{letter-spacing:.06em;font-size:12px}
+  .pwBar{flex:1;min-width:40px;height:5px;border-radius:3px;background:rgba(232,217,168,.15);overflow:hidden}
+  .pwBar u{display:block;height:100%;background:linear-gradient(90deg,#c9a85a,#f0d78c)}
+  .autoRow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin:-2px 0 8px;opacity:.95}
+  .autoRow button{min-height:30px;padding:4px 12px;font-size:12px;border-radius:15px}
+  .autoRow button.on{border-color:rgba(150,220,170,.8);color:#bff0cc;background:rgba(120,200,150,.12)}
   .powerRow .ii{margin-left:2px}
   .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .acts button{padding:8px 2px;font-size:13.5px;min-height:52px;letter-spacing:.03em;border-radius:10px;line-height:1.35}
@@ -527,7 +532,7 @@
 
 <div id="hud">
   <div><button id="btnBack">← 星系へ</button><div id="info"></div></div>
-  <div id="btns"><button id="btnInbox" aria-label="知らせ">✉<em>知らせ</em><span id="inboxBadge"></span></button><button id="btnDev" aria-label="装置" style="display:none">⚙</button><button id="btnSpeed" aria-label="時の速さ"><b id="spdLabel">×1</b><em>時の速さ</em></button><button id="btnRec" aria-label="記録" style="display:none">☰</button><button id="btnSnd" aria-label="音"><b id="sndIcon">♪</b><em>音</em></button></div>
+  <div id="btns"><button id="btnInbox" aria-label="知らせ">✉<em>知らせ</em><span id="inboxBadge"></span></button><button id="btnDev" aria-label="装置" style="display:none">⚙</button><button id="btnSpeed" aria-label="時の速さ"><b id="spdLabel">1億年</b><em>1日に</em></button><button id="btnRec" aria-label="記録" style="display:none">☰</button><button id="btnSnd" aria-label="音"><b id="sndIcon">♪</b><em>音</em></button></div>
 </div>
 <div id="hint"></div>
 <div id="coach"><div class="chHead"><span id="chStep"></span><button id="chSkip">案内をとばす</button></div><div id="chText"></div><button id="chOk" class="primary" style="display:none;width:100%;margin-top:10px">わかった</button></div>
@@ -573,7 +578,7 @@
   <div id="tabStatus" style="display:none"></div>
   <div id="tabChron" style="display:none"></div>
   <div id="tabStar" style="display:none">
-    <div class="powerRow"></div>
+    <div class="powerRow"></div><div class="autoRow"></div>
     <div class="acts">
       <button data-act="orbitIn">軌道を内へ<small>恒星に近づき温まる</small></button>
       <button data-act="orbitOut">軌道を外へ<small>恒星から離れ冷える</small></button>
@@ -585,7 +590,7 @@
     </div>
   </div>
   <div id="tabWorld" style="display:none">
-    <div class="powerRow"></div>
+    <div class="powerRow"></div><div class="autoRow"></div>
     <div class="acts">
       <button data-act="comet">彗星を呼ぶ<small>水が増え、冷える</small></button>
       <button data-act="volcano">火山を起こす<small>大気が増え、温まる</small></button>
@@ -776,7 +781,7 @@
   <button class="mpRow" id="mpDev"><span>装置</span><small id="mpDevSum"></small><b>›</b></button>
   <h4>設定</h4>
   <div class="mpCard">
-    <div class="mpSet"><span>時の速さ</span><div class="seg"><button data-sp="1">×1</button><button data-sp="10">×10</button><button data-sp="100">×100</button><button data-sp="1000">×1000</button></div></div>
+    <div class="mpSet"><span>時の速さ<small style="display:block;font-size:11px;opacity:.6">1日に流れる億年。ふつうは1</small></span><div class="seg"><button data-sp="0.1">0.1</button><button data-sp="1">1</button><button data-sp="10">10</button><button data-sp="50">50</button></div></div>
     <div class="mpSet"><span>音</span><div class="seg"><button data-snd="1">あり</button><button data-snd="0">なし</button></div></div>
     <div class="mpSet vol"><span>音楽</span><input type="range" id="volM" min="0" max="100" step="5" aria-label="音楽の大きさ"><b id="volMv"></b></div>
     <div class="mpSet vol"><span>効果音</span><input type="range" id="volS" min="0" max="100" step="5" aria-label="効果音の大きさ"><b id="volSv"></b></div>
@@ -820,6 +825,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 45, d: '2026-12-10', s: '時の速さを「1日に流れる時」で選べるようにした（0.1億年・1億年・10億年・50億年。ふつうは1億年）。小さな出来事が増え、神の力は24までためられる。気配を整える「おまかせ」も入れた' },
   { v: 44, d: '2026-12-10', s: '絵で見せる第3弾。銀河の見出しは文明の星を5つの星の印で、知らせには星の小さな絵とだれが起こしたかの印を。‹ › はとなりの星の姿で、図鑑の特徴には小さな絵をつけた' },
   { v: 43, d: '2026-12-09', s: '御業のボタンに、何がどう動くかをアイコンと矢印で出すようにした（よくなる＝緑、悪くなる＝橙）。気配は、ほどよい範囲の帯の上に今の位置を点で示し、外れたときだけ言葉で知らせる' },
   { v: 42, d: '2026-12-09', s: '文字を減らして、絵で見せるようにした。結果のカードとようすに、5つの気配の五角形、組成の色の帯、命の歩みのゲージを入れた。星たちでは、星の小さな絵と、ほどよい気配を5つの点で見せる' },
@@ -1092,7 +1098,7 @@ const FATES = {
   gas:       { name: 'ガスの巨星',         why: '命は宿らないが、星系を静かに見守っている' },
 };
 const GOOD_LO = 0.38, GOOD_HI = 0.68;
-const TOTAL = 60, CHECK = 15, REGEN = 0.25, POWER_MAX = 8;   // POWER_MAX：神の力をためておける数（第26版で5から8）
+const TOTAL = 60, CHECK = 15, REGEN = 0.25, POWER_MAX = 24;   // POWER_MAX：神の力をためておける数（第26版で5から8、第45版で24）
 // 時間は実時間の「時」。REGEN：神の力が1つ戻るまで（15分。第26版で4時間から）
 const LIFE_ST = [
   { at: 0,    y: '40億年前', s: '海の中で、小さな命が生まれた' },
@@ -1284,9 +1290,14 @@ let skipSave = false;
 let trayTab = null;   // 背の低い画面での、星系のパネルのタブ（rocks / stars）
 let galaxy = null, sys = null, cur = null, selSys = null, curRock = null, placing = null, tab = 'env';
 let rot = [1, 0, 0, 0, 1, 0, 0, 0, 1], scale = 0, scaleTarget = 1, lastTouch = -9999;
-const SPEEDS = [1, 10, 100, 1000];   // 時の速さ
+// 時の速さ（第45版）：1日に流れる時（億年）。1 がふつう（46億年まで46日）
+// 星の中の時計（p.t など、TOTAL = 60 で46億年）はそのままで、実時間1時間にどれだけ進むかを rate() で決める
+const SPEEDS = [0.1, 1, 10, 50];
+const OKU = TOTAL / 46;   // 1億年が、星の時計でいくつか
 let speed = store.get('kiseki-speed', 1), live = true;
+if (speed === 100 || speed === 1000) speed = 50;   // 第44版までの ×100・×1000 は、いちばん速い 50億年に
 if (!SPEEDS.includes(speed)) speed = 1;
+const rate = () => speed * OKU / 24;   // 実時間1時間に進む、星の時計
 const particles = [], comets = [];
 addEventListener('resize', resize); resize();
 
@@ -1464,7 +1475,7 @@ function serSys(sy) {
   return { star: sy.star, power: sy.power, signals: sy.signals, respawn: sy.respawn, sl: sy.sl || undefined,
     rocks: sy.rocks.map(serRock),
     planets: sy.planets.map(p => ({ k: p.rock.k, r: p.r, ang: p.ang, envT: p.envT, mag: p.mag, tilt: p.tilt, spin: p.spin, moon: p.moon,
-      power: p.power, powerT: p.powerT, t: p.t, state: p.state, fate: p.fate, health: p.health, lifeSeed: p.lifeSeed, events: p.events, log: p.log.slice(-LOG_MAX), cloud: p.cloud, stageShown: p.stageShown, recorded: p.recorded, prayers: p.prayers || 0, prayT: p.prayT || 0, relicTaken: !!p.relicTaken, cv: p.cv || null, hist: p.hist || null, ring: !!p.ring, gm: p.gm || null, nm: p.name !== p.rock.name ? p.name : undefined, pace: p.pace || undefined })) };
+      power: p.power, powerT: p.powerT, t: p.t, state: p.state, fate: p.fate, health: p.health, lifeSeed: p.lifeSeed, events: p.events, log: p.log.slice(-LOG_MAX), cloud: p.cloud, stageShown: p.stageShown, recorded: p.recorded, prayers: p.prayers || 0, prayT: p.prayT || 0, relicTaken: !!p.relicTaken, cv: p.cv || null, hist: p.hist || null, ring: !!p.ring, gm: p.gm || null, nm: p.name !== p.rock.name ? p.name : undefined, pace: p.pace || undefined, auto: p.auto || undefined })) };
 }
 function deserSys(entry, d) {
   if (d.star && STARS[d.star]) entry.star = d.star;   // 前から育てている星系は、恒星の種類を引き継ぐ
@@ -1585,12 +1596,13 @@ function resetSample() {
 function catchUp(hours) {
   player.apPower = Math.min(1, player.apPower + hours * apRegen());
   offlineNew = 0; awayHours = hours;
+  const gh = hours * rate();   // 閉じていた間に、星の時計が進んだぶん（今の時の速さで）
   if (hours > 0.01) { live = false; for (const sy of allSystems()) {
     // 恒星が閉じている間に尽きるなら、星たちはその時まで歩んでから、光にのまれる
     const die = sy.sl && sy.sl.phase === 'live' ? STAR_LIFE - sy.sl.age : Infinity;
-    if (die < hours) for (const p of sy.planets) simulate(p, Math.max(0, die));
-    tickSystem(sy, hours);
-    for (const p of sy.planets) { simulate(p, Math.min(hours, TOTAL + 1)); tickPrayer(p, hours); } } galaxyTick(hours); live = true; }
+    if (die < gh) for (const p of sy.planets) simulate(p, Math.max(0, die));
+    tickSystem(sy, gh, hours);
+    for (const p of sy.planets) { simulate(p, Math.min(gh, TOTAL + 1)); tickPrayer(p, hours, gh); } } galaxyTick(gh); live = true; }
 }
 // アプリを裏に回して戻ってきたときも、離れていた時間ぶんを追いつく（iPhone のホーム画面アプリは、起動し直さずに続きから開くことが多い）
 let hiddenAt = 0;
@@ -1744,7 +1756,7 @@ const TUT = [
   { t: '緑にぼんやり光る帯が、命の生まれやすい距離。<br>帯の中をタップして、「ここに置く」を押そう<small>恒星に近いほど熱く、遠いほど冷たい。「やめる」で保管庫に戻せる</small>', el: () => placing && placing.sel != null ? $('plOk') : null, done: () => sys && sys.planets.length > 0 },
   { t: '星が生まれた。<br>星をタップして、近くで見てみよう', done: () => view === 'planet' },
   { t: '「星を動かす」「環境を変える」の御業で、星を整えられる。<br>準備ができたら「時を流す」', el: () => $('btnStart'), done: () => cur && cur.state !== 'creating' },
-  { t: '時が流れはじめた。<br>ふつうは2〜3日かけて、ゆっくり育つ<small>急ぐときは、右上の「×1」で早くなる</small>', ok: true, done: () => false },
+  { t: '時が流れはじめた。<br>ふつうは1日に1億年。46億年まで、ゆっくり育つ<small>急ぐときは、右上の「1億年」で速くなる</small>', ok: true, done: () => false },
 ];
 let tutEl = null;
 function tutTick() {
@@ -2108,7 +2120,7 @@ function renderGalaxyInfo() {
     : `<br><span class="tp galGoal" ${tipAttr(`文明の星 ${galCiv()}/${GOAL_CIV}<br>文明の星が${GOAL_CIV}つ育つと、この銀河は満ちる。満ちたら、次の銀河へ旅立てる`)}>文明の星${civDots(galCiv())}</span>`);
 }
 function renderSystemInfo() {
-  $('info').innerHTML = `<b class="rn" data-rn="sys">${esc(sys.home.name)}<span class="rnIco">✎</span></b><br>${isNebula(sys) ? `☁ 星雲・新しい恒星まで 約${fmtLeft(Math.max(0, sys.sl.left))}` : sys.sl && sys.sl.phase === 'live' ? `<span style="color:${starLeft(sys) <= STAR_WARN ? '#ffb07a' : '#e8d9a8'}">⏳ 寿命 あと${fmtLeft(starLeft(sys))}</span>・星 ${sys.planets.length}/3` : `${esc(sys.S.name)}・星 ${sys.planets.length}/3`}`;
+  $('info').innerHTML = `<b class="rn" data-rn="sys">${esc(sys.home.name)}<span class="rnIco">✎</span></b><br>${isNebula(sys) ? `☁ 星雲・新しい恒星まで 約${fmtReal(Math.max(0, sys.sl.left))}` : sys.sl && sys.sl.phase === 'live' ? `<span style="color:${starLeft(sys) <= STAR_WARN ? '#ffb07a' : '#e8d9a8'}">⏳ 寿命 あと${fmtLeft(starLeft(sys))}</span>・星 ${sys.planets.length}/3` : `${esc(sys.S.name)}・星 ${sys.planets.length}/3`}`;
 }
 $('info').addEventListener('click', ev => {
   if (ev.target.closest('.galFin')) { openGalDone(false); return; }
@@ -2290,7 +2302,7 @@ function nearestSignal(x, y) {
   for (const sg of sys.signals) { if (!sigVisible(sg)) continue; const px = CX + Math.cos(sg.ang) * sg.rr * RS, py = CY + Math.sin(sg.ang) * sg.rr * RS, d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = sg; } }
   return best;
 }
-function tickStar(sy, hours) {
+function tickStar(sy, hours, real = hours) {   // hours：星の時計　real：実時間（星雲は実時間で晴れる。第45版）
   const sl = sy.sl; if (!sl) return;
   if (sl.phase === 'live') {
     sl.age += hours;
@@ -2301,9 +2313,9 @@ function tickStar(sy, hours) {
       updateBadge();
       if (live && (view === 'system' && sys === sy || view === 'galaxy')) showMsg('恒星が膨らみはじめた', `${sy.home.name}の恒星の寿命が近い`, 5);
     }
-    if (sl.age >= STAR_LIFE) { const over = sl.age - STAR_LIFE; starDeath(sy); if (over > 0) tickStar(sy, over); }   // 尽きたあとの時間は、星雲の時計へ
+    if (sl.age >= STAR_LIFE) { const over = sl.age - STAR_LIFE; starDeath(sy); if (over > 0) tickStar(sy, 0, over / rate()); }   // 尽きたあとの時間は、星雲の時計へ
   } else if (sl.phase === 'nebula') {
-    sl.left -= hours;
+    sl.left -= real;
     if (sl.left <= 0) starBirth(sy);
   }
 }
@@ -2337,14 +2349,14 @@ function starBirth(sy) {
   if (live && (view === 'system' && sys === sy || view === 'galaxy')) { showMsg('新しい恒星が生まれた', `${STARS[t].name}が、星雲の中で灯った`, 5); chime([523.25, 659.25, 783.99], 0.05, 4); if (view === 'system') showSystem(); }
   save();
 }
-function tickSystem(sy, hours) {
-  tickStar(sy, hours);
-  for (let i = 0; i < sy.respawn.length; i++) sy.respawn[i] -= hours;
+function tickSystem(sy, hours, real = hours) {
+  tickStar(sy, hours, real);
+  for (let i = 0; i < sy.respawn.length; i++) sy.respawn[i] -= real;   // 原石は実時間で流れつく
   while (sy.respawn.length && Math.min(...sy.respawn) <= 0) { sy.respawn.splice(sy.respawn.indexOf(Math.min(...sy.respawn)), 1); if (sy.signals.length < 12) sy.signals.push(makeSignal()); }
 }
 // 置く：タップで場所の候補を選び、「ここに置く」で決める。「やめる」で原石は保管庫に残ったまま
 function startPlacing(r) {
-  if (isNebula(sys)) { showMsg('星雲の中には、まだ星を置けない', `新しい恒星が生まれるまで、あと約${fmtLeft(sys.sl.left)}`, 3.5); return; }
+  if (isNebula(sys)) { showMsg('星雲の中には、まだ星を置けない', `新しい恒星が生まれるまで、あと約${fmtReal(sys.sl.left)}`, 3.5); return; }
   hideSheets();
   placing = { rock: r, rr: null, sel: null };
   $('placeBar').style.display = 'block'; renderPlaceBar();
@@ -2467,7 +2479,7 @@ function makePlanet(r, rr, sv, sy) {
   };
   if (sv) {
     Object.assign(p, { ang: sv.ang, envT: { ...sv.envT }, env: { ...sv.envT }, mag: sv.mag, tilt: sv.tilt, spin: sv.spin, moon: sv.moon, moonS: sv.moon ? 1 : 0,
-      power: sv.power, powerT: sv.powerT, t: sv.t, state: sv.state, fate: sv.fate, health: sv.health, lifeSeed: sv.lifeSeed, events: sv.events || [], log: sv.log || [], cloud: sv.cloud || 0, stageShown: sv.stageShown, recorded: sv.recorded, prayers: sv.prayers || 0, prayT: sv.prayT || 0, relicTaken: !!sv.relicTaken, cv: sv.cv || null, hist: sv.hist || null, ring: !!sv.ring, ringS: sv.ring ? 1 : 0, gm: sv.gm || null, pace: sv.pace || null });
+      power: sv.power, powerT: sv.powerT, t: sv.t, state: sv.state, fate: sv.fate, health: sv.health, lifeSeed: sv.lifeSeed, events: sv.events || [], log: sv.log || [], cloud: sv.cloud || 0, stageShown: sv.stageShown, recorded: sv.recorded, prayers: sv.prayers || 0, prayT: sv.prayT || 0, relicTaken: !!sv.relicTaken, cv: sv.cv || null, hist: sv.hist || null, ring: !!sv.ring, ringS: sv.ring ? 1 : 0, gm: sv.gm || null, pace: sv.pace || null, auto: !!sv.auto });
     if (p.lifeSeed >= 0) seedLife(p, p.lifeSeed);
   }
   p.sea = seaLevel(p);
@@ -2595,10 +2607,12 @@ function step(p, s) {
   p.t += s;
   p.hist = p.hist || [];   // 創世の記憶：1時間ごとに星の姿を書き留める
   if (p.t >= p.hist.length) p.hist.push([+p.t.toFixed(2), +p.env.temp.toFixed(3), +p.envT.water.toFixed(3), +p.envT.air.toFixed(3), p.moon ? 1 : 0]);
-  p.powerT += s; while (p.powerT >= REGEN) { p.powerT -= REGEN; if (p.power < POWER_MAX) { p.power++; if (cur === p && live && view === 'planet') updatePanel(); else if (live && view === 'system' && sys === p.sy && !placing && !searching) renderTray(); } }
+  p.powerT += s / rate(); while (p.powerT >= REGEN) { p.powerT -= REGEN; if (p.power < POWER_MAX) { p.power++; if (cur === p && live && view === 'planet') updatePanel(); else if (live && view === 'system' && sys === p.sy && !placing && !searching) renderTray(); } }
   if (p.sy && p.sy.S.binary) p.envT.temp = clamp(p.envT.temp + Math.sin(p.t * 0.8) * 0.018 * s);   // 連星：2つの太陽で温度が季節のように揺れる
   // イベント
-  if (!noEv && Math.random() < s / 7) triggerEvent(p);
+  // 第45版：気配を乱す出来事は少しだけ増やし（7→5）、害のない小さな出来事をたくさん足した
+  if (!noEv) { if (Math.random() < s / 5) triggerEvent(p); else if (Math.random() < s / 1.4) gentleEvent(p); }
+  if (p.auto) autoTend(p);
   for (const e of p.events) {
     const k = Math.min(s, e.left);
     for (const key in e.drift) p.envT[key] = clamp(p.envT[key] + e.drift[key] * k);
@@ -2730,7 +2744,7 @@ function galaxyTick(hours) {
       const a = Math.random() * 6.283, r = 0.3 + Math.random() * 0.6;
       Object.assign(sn, { phase: 'warn', left: SN_WARN, x: Math.cos(a) * r, y: Math.sin(a) * r * 0.82 });
       const near = galaxy.systems.filter(e => e.sys && snNear(e)).map(e => e.name);
-      inbox.push({ at: Date.now(), s: -3, n: '銀河', title: '赤く膨らむ星がある', sub: near.length ? `${near.join('・')}の近く。6時間ほどで爆発しそう。磁場の弱い星は、強い光に耐えられない` : '育てている星系からは遠い。6時間ほどで爆発しそう', read: false, off: !live }); updateBadge();
+      inbox.push({ at: Date.now(), s: -3, n: '銀河', title: '赤く膨らむ星がある', sub: near.length ? `${near.join('・')}の近く。あと約${fmtLeft(SN_WARN)}で爆発しそう。磁場の弱い星は、強い光に耐えられない` : `育てている星系からは遠い。あと約${fmtLeft(SN_WARN)}で爆発しそう`, read: false, off: !live }); updateBadge();
       if (live) showMsg('赤く膨らむ星がある', near.length ? `${near.join('・')}の近く。磁場を強めて備えよう` : '銀河のどこかで、星が最期を迎えようとしている', 5);
     }
   } else if (sn.phase === 'warn') {
@@ -2759,8 +2773,8 @@ function supernova() {
   if (live) { showMsg('超新星が爆発した', hit.length ? `${hit.join('・')}に「星屑の原石」が流れついた。原石を探してみよう` : '遠くで星が砕け、新しい星雲が生まれた', 5.5); flashT = 1; rumble(); }
   savePlayer(); save();
 }
-function tickPrayer(p, hours) {
-  if (p.gas) { gasMoonTick(p, hours); return; }
+function tickPrayer(p, hours, gh = hours) {   // 祈り・問い・船は実時間。ガスの巨星の衛星は星の時計
+  if (p.gas) { gasMoonTick(p, gh); return; }
   if (p.state !== 'done' || !p.fate || !p.fate.civ) return;
   civTick(p, hours);
   p.prayT = (p.prayT || 0) + hours;
@@ -2768,6 +2782,49 @@ function tickPrayer(p, hours) {
     p.prayT -= PRAY_H;
     if ((p.prayers || 0) < 3) { p.prayers = (p.prayers || 0) + 1; note(p, '祈りの印が届いた', '住人たちが、空に向けて光の輪を描いた', true); }
   }
+}
+// 小さな出来事（第45版）：害はなく、ときどき気配をほんの少し整える。静かな記録として残る
+const GENTLE = [
+  { n: '流星群が降りそそいだ', d: 'たくさんの星が、夜空を横切っていった', w: 1 },
+  { n: '彗星が空をよぎった', d: '長い尾をひく彗星が、静かに通りすぎた', w: 1 },
+  { n: 'オーロラが揺れた', d: '強い磁場に導かれて、空に光の帯が揺れた', w: 1, if: p => p.mag >= 0.6 },
+  { n: '潮が満ちた', d: '月に引かれて、海が大きく満ち引きした', w: 0.8, if: p => p.moon && p.envT.water > 0.2 },
+  { n: '虹がかかった', d: '雨あがりの空に、虹がかかった', w: 0.8, if: p => isGood('water', p.envT.water) && isGood('air', p.envT.air) },
+  { n: 'めぐみの雨', d: '乾いた大地に、やさしい雨が降った', w: 0.6, if: p => p.envT.water < GOOD_LO, fx: p => { p.envT.water = clamp(p.envT.water + 0.025); } },
+  { n: '穏やかな季節', d: '気候が、少しだけ和らいだ', w: 0.6, if: p => offGood('temp', p.envT.temp) > 0, fx: p => { p.envT.temp = clamp(p.envT.temp + Math.sign(0.53 - p.envT.temp) * 0.02); } },
+  { n: '小さな火山', d: '小さな火山が、空気を少し足していった', w: 0.6, if: p => p.envT.air < GOOD_LO, fx: p => { p.envT.air = clamp(p.envT.air + 0.02); } },
+  { n: '新しい生き物が生まれた', d: '海の中で、見たことのない形の命が生まれた', w: 1, if: p => lifeStep(p) >= 1 && lifeStep(p) < 4, fx: p => { p.health = Math.min(1, p.health + 0.04); } },
+  { n: '森が広がった', d: '緑が、大地を少しずつおおっていった', w: 1, if: p => lifeStep(p) >= 3, fx: p => { p.health = Math.min(1, p.health + 0.04); } },
+  { n: '群れが大地を渡った', d: '大きな群れが、遠い草原をめざして歩いていった', w: 0.8, if: p => lifeStep(p) >= 4 },
+  { n: '祭りの灯りがともった', d: '夜の大地に、祭りの灯りがともった', w: 0.8, if: p => lifeStep(p) >= 5 },
+];
+function gentleEvent(p) {
+  const C = GENTLE.filter(e => !e.if || e.if(p)); if (!C.length) return;
+  let u = Math.random() * C.reduce((a, e) => a + e.w, 0), E = C[0];
+  for (const e of C) { u -= e.w; if (u <= 0) { E = e; break; } }
+  if (E.fx) E.fx(p);
+  note(p, E.n, E.d, true, true);
+  if (cur === p && live) updatePanel();
+}
+// おまかせ（第45版）：気配がほどよい範囲から外れたら、神の力を使って、いちばん効く御業を自動で施す
+const AUTO_ACTS = ['orbitIn', 'orbitOut', 'core', 'moon', 'comet', 'volcano', 'cloud', 'raise', 'sink', 'spinUp', 'spinDown', 'asteroid'];
+const offSum = v => KI.reduce((a, k) => a + offGood(k, v[k]), 0);
+function autoTend(p) {
+  if (p.state !== 'running' || p.power <= 0 || (p.fate && !p.fate.life) || p.gas) return;
+  if ((p.autoAt || 0) > Date.now() && live) return;   // 目の前では、少し間をおいて
+  const v0 = vals(p), o0 = offSum(v0); if (o0 < 0.005) return;
+  let best = null, bo = o0 - 0.01;
+  for (const a of AUTO_ACTS) {
+    if (a === 'moon' && p.moon) continue;
+    if (a === 'asteroid' && p.fate && p.fate.life) continue;   // 命のある星には、小惑星をぶつけない
+    const keep = { r: p.r, tilt: p.tilt, spin: p.spin, mag: p.mag, moon: p.moon, ring: p.ring, envT: p.envT };
+    p.envT = { ...p.envT }; EFF[a](p); const o = offSum(vals(p)); Object.assign(p, keep);
+    if (o < bo) { bo = o; best = a; }
+  }
+  if (!best) return;
+  p.power--; EFF[best](p); logAct(p, (ACT_LOG[best] || best) + '（おまかせ）');
+  p.autoAt = Date.now() + 2500;
+  if (cur === p && live && view === 'planet') { updatePanel(); if (best === 'core') auroraT = 2.5; }
 }
 function triggerEvent(p) {
   const total = EVENTS.reduce((a, e) => a + e.w, 0); let u = Math.random() * total, E = EVENTS[0];
@@ -2796,7 +2853,7 @@ function triggerEvent(p) {
 function lifeChance(p, g) {   // 命の判定で、命が生まれる見込み
   if (g === undefined) g = goodCount(p).g;
   const seedK = (neighbors(p).seeds.length ? 2.5 : 1) * ((player.boons || {})[p.sy.home.id] ? 2 : 1);
-  return [0.002, 0.005, 0.015, 0.05, 0.15, 0.35][g] * (p.moon ? 1.3 : 1) * p.sy.S.p * (0.35 + 1.65 * p.rock.pot) * seedK;
+  return [0.004, 0.008, 0.02, 0.05, 0.15, 0.35][g] * (p.moon ? 1.3 : 1) * p.sy.S.p * (0.35 + 1.65 * p.rock.pot) * seedK;
 }
 function decide(p) {
   const { g, worst } = goodCount(p);
@@ -2940,19 +2997,26 @@ function renderPower(p) {
   if (!p) return;
   const run = p.state === 'running', n = p.power;
   const right = p.state === 'done' ? '' : !run ? '時を流すと戻る'
-    : n >= POWER_MAX ? '満ちている' : `<span${n === 0 ? ' style="color:#ffc890"' : ''}>あと${fmtLeft(REGEN - p.powerT)}で1つ戻る</span>`;
+    : n >= POWER_MAX ? '満ちている' : `<span${n === 0 ? ' style="color:#ffc890"' : ''}>あと${fmtReal(REGEN - p.powerT)}で1つ戻る</span>`;
   const tip = `御業を1回使うと、1つ減る。時を流している間、${Math.round(REGEN * 60)}分ごとに1つ戻る（最大${POWER_MAX}つ）。満ちている間は戻らないので、気軽に使っていい`;
-  const html = `<span>神の力 <b class="pwN">${n}/${POWER_MAX}</b><i class="ii" ${tipAttr(tip)}>?</i></span><b class="pwD">${'◆'.repeat(n)}${'◇'.repeat(Math.max(0, POWER_MAX - n))}</b><span>${right}</span>`;
+  const html = `<span>神の力 <b class="pwN">${n}/${POWER_MAX}</b><i class="ii" ${tipAttr(tip)}>?</i></span><b class="pwD pwBar"><u style="width:${n / POWER_MAX * 100}%"></u></b><span>${right}</span>`;
   document.querySelectorAll('.powerRow').forEach(el => { if (el.innerHTML !== html) el.innerHTML = html; });
-  const mini = `<span class="pwD">◆</span>${n}/${POWER_MAX}` + (run && n < POWER_MAX ? ` <span${n === 0 ? ' style="color:#ffc890"' : ''}>あと${fmtLeft(REGEN - p.powerT)}</span>` : '');
+  const ah = p.state === 'done' || p.gas ? '' : `<span class="tp" ${tipAttr('おまかせにすると、気配がほどよい範囲から外れたとき、神の力を使って、いちばん効く御業を自動で施す。命のある星に小惑星はぶつけない。いくつもの星を育てるときに')}>おまかせ</span><button class="autoT ${p.auto ? 'on' : ''}">${p.auto ? '✓ おまかせ中' : 'おまかせにする'}</button>`;
+  document.querySelectorAll('.autoRow').forEach(el => { if (el.innerHTML !== ah) el.innerHTML = ah; el.style.display = ah ? '' : 'none'; });
+  const mini = `<span class="pwD">◆</span>${n}/${POWER_MAX}` + (run && n < POWER_MAX ? ` <span${n === 0 ? ' style="color:#ffc890"' : ''}>あと${fmtReal(REGEN - p.powerT)}</span>` : '');
   document.querySelectorAll('.pwMini').forEach(el => { if (el.innerHTML !== mini) el.innerHTML = mini; el.dataset.tip = tip; });
 }
-function fmtLeft(hours) {
-  const sec = hours * 3600 / speed;
+// 残り時間の書き方。fmtLeft は星の時計の時間、fmtReal は実時間（神の力・祈り・問い・船・星雲）
+const fmtLeft = hours => fmtReal(hours / rate());
+function fmtReal(hours) {
+  const sec = hours * 3600;
   if (sec < 90) return `${Math.max(1, Math.round(sec))}秒`;
   const m = Math.round(sec / 60);
   if (m < 90) return `${m}分`;
-  return `${Math.floor(m / 60)}時間${m % 60}分`;
+  if (m < 1440) return `${Math.floor(m / 60)}時間${m % 60 ? m % 60 + '分' : ''}`;
+  const h = Math.round(m / 60);
+  if (h < 72) return `${Math.floor(h / 24)}日${h % 24 ? h % 24 + '時間' : ''}`;
+  return `${Math.round(h / 24)}日`;
 }
 const GTIP = {
   temp: '温度。恒星からの距離と、原石の組成で決まる。緑の印の範囲（ほどよい）が命に向く',
@@ -3090,8 +3154,8 @@ function statusHTML(p) {
 const logText = l => (LIFE_ST.find(x => x.y === l.s) || {}).s || l.s;   // 命の段階は「○億年前」ではなく、出来事で書く
 // 表の形の年表（第30版）：左に年、右に出来事。同じ年が続くときは、年を書かない
 // だれが起こしたか（第31版）：神＝あなたの御業／星＝星そのものの動き／宇宙＝恒星や空から来たもの／命＝命と文明の歩み
-const KIND_SKY = ['恒星が膨らみはじめた', '恒星フレア', '隕石の衝突', '隕石が迫った', '超新星の光', '恒星の寿命が尽きた', '恒星が超新星になった'];
-const KIND_PLANET = ['氷河期が始まった', '大噴火が続いている', '干ばつが続いている', '長い大雨', '自転の乱れ', '自転が乱れかけた'];
+const KIND_SKY = ['恒星が膨らみはじめた', '恒星フレア', '隕石の衝突', '隕石が迫った', '超新星の光', '恒星の寿命が尽きた', '恒星が超新星になった', '流星群が降りそそいだ', '彗星が空をよぎった', 'オーロラが揺れた'];
+const KIND_PLANET = ['めぐみの雨', '穏やかな季節', '小さな火山', '虹がかかった', '潮が満ちた', '氷河期が始まった', '大噴火が続いている', '干ばつが続いている', '長い大雨', '自転の乱れ', '自転が乱れかけた'];
 const KIND_REC = ['時が流れはじめた', '図鑑に新しい特徴', 'この先へ', '依頼を果たした', '依頼が届いた'];
 const KIND_NAME = { god: '神', sky: '宇宙', planet: '星', life: '命' };
 function logKind(l) {
@@ -3221,6 +3285,7 @@ const ACTS = {
   ring:     p => { EFF.ring(p); p.ringS = 0; spawnSpark(CX, CY, 40, 'rgba(230,220,200,1)'); chime([587.33, 880, 1318.5], 0.045, 3.5, 0.15); note(p, '環がかかった', '小惑星を砕いて、星のまわりに環をかけた'); },
 };
 let astArm = null, astT = 0;
+document.addEventListener('click', e => { if (!e.target.closest('.autoT') || !cur) return; cur.auto = !cur.auto; if (cur.auto) cur.autoAt = 0; renderPower(cur); save(); });
 document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
   const p = cur; if (!p || p.state === 'done' || p.power <= 0) return;
   const a = b.dataset.act; if (a === 'moon' && p.moon) return; if (a === 'ring' && (p.ring || rankLv() < 1)) return;
@@ -3284,13 +3349,13 @@ function showCard(p) {
     const path = [0, 1, 2, si === 4 ? 4 : 3];
     const track = path.map(i => `<span style="${i === si ? 'color:#ffd68c;font-weight:600' : i < si || (si === 4 && i <= 2) ? 'opacity:.85' : 'opacity:.35'}">${i === si ? '◆' : i < si || (si === 4 && i <= 2) ? '●' : '○'} ${CIV_ST[i].n}</span>`).join('<span style="opacity:.35"> ─ </span>');
     const qa = (cv && cv.ans || []).map((k, i) => `<div style="margin-top:4px"><span style="opacity:.6">「${CIV_Q[i].q}」</span><br>→ ${CIV_Q[i].a[k]}</div>`).join('');
-    const nextTxt = !cv || cv.n >= CIV_Q.length ? '' : cv.q >= 0 ? '問いが届いている。答えると、文明が一段進む' : `次の問いまで ${fmtLeft(CIV_QH - cv.qT)}。答えると、文明が一段進む`;
+    const nextTxt = !cv || cv.n >= CIV_Q.length ? '' : cv.q >= 0 ? '問いが届いている。答えると、文明が一段進む' : `次の問いまで ${fmtReal(CIV_QH - cv.qT)}。答えると、文明が一段進む`;
     $('cardCiv').innerHTML = `<div style="font-size:12px;opacity:.7;margin-bottom:6px">文明の歩み</div><div style="font-size:13.5px;line-height:1.8">${track}</div>` +
       `<div style="font-size:13px;margin-top:6px">${CIV_ST[si].s}</div>` + (qa ? `<div style="font-size:12.5px;line-height:1.6;margin-top:6px">${qa}</div>` : '') +
       (nextTxt ? `<div style="font-size:12px;opacity:.7;margin-top:6px">${nextTxt}</div>` : '');
   }
-  const civLine = !cv ? '' : cv.ship ? `<br>✦ 船が${galaxy.systems[cv.ship.to].name}へ向かっている（着くまで ${fmtLeft(cv.ship.left)}）` : cv.fate === 'arrived' ? '<br>✦ この星の民は、星の海を渡った' : cv.fate === 'earth' ? '<br>✦ 大地の民：この星と共に生きている' : '';
-  $('cardPray').innerHTML = !p.fate.civ ? '' : (p.prayers > 0 ? '住人たちが、空の向こうのあなたに祈っている。星を回して、光の輪を探してみよう' : `次の祈りまで ${fmtLeft(PRAY_H - (p.prayT || 0))}`) + civLine;
+  const civLine = !cv ? '' : cv.ship ? `<br>✦ 船が${galaxy.systems[cv.ship.to].name}へ向かっている（着くまで ${fmtReal(cv.ship.left)}）` : cv.fate === 'arrived' ? '<br>✦ この星の民は、星の海を渡った' : cv.fate === 'earth' ? '<br>✦ 大地の民：この星と共に生きている' : '';
+  $('cardPray').innerHTML = !p.fate.civ ? '' : (p.prayers > 0 ? '住人たちが、空の向こうのあなたに祈っている。星を回して、光の輪を探してみよう' : `次の祈りまで ${fmtReal(PRAY_H - (p.prayT || 0))}`) + civLine;
   $('btnReplay').style.display = p.gas ? 'none' : '';
   // 滅んだ星・命の生まれなかった星：名残を持ち帰る／星を原石に還す
   const dead = !p.gas && !isLife, ext = p.fate.kind === 'extinct';
@@ -3619,8 +3684,8 @@ function checkQuests(p) {
 }
 
 // ---------- 時の速さ ----------
-function setSpeed(s) { speed = s; store.set('kiseki-speed', s); $('spdLabel').textContent = '×' + s; $('btnSpeed').classList.toggle('on', s !== 1); $('btnSpeed').classList.toggle('fast', s >= 100); if (view === 'planet') updatePanel(); }
-// 右上のボタンは、押すたびに ×1 → ×10 → ×100 → ×1000 → ×1 と変わる
+function setSpeed(s) { speed = s; store.set('kiseki-speed', s); $('spdLabel').textContent = s + '億年'; $('btnSpeed').classList.toggle('on', s !== 1); $('btnSpeed').classList.toggle('fast', s >= 10); if (view === 'planet') updatePanel(); }
+// 右上のボタンは、押すたびに 0.1億年 → 1億年 → 10億年 → 50億年 → 0.1億年 と変わる（1日に流れる時）
 $('btnSpeed').addEventListener('click', () => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]));
 
 // ---------- 恒星選び ----------
@@ -4107,7 +4172,7 @@ function shortStatus(p) {
   const he = p.events.find(e => e.harm !== false);
   if (he) return '⚠ ' + he.name.replace(/が(始まった|続いている)$/, '');
   if (mood(p) !== 'warn' && p.fate && p.fate.life) {
-    if (p.fate.short) return `⏳ 恒星の寿命 あと約${Math.max(1, Math.ceil((starEndT(p) - p.t) / speed))}時間`;
+    if (p.fate.short) return `⏳ 恒星の寿命 あと約${fmtLeft(Math.max(0, starEndT(p) - p.t))}`;
     if (p.fate.civ === false) return '・命はここまで';
   }
   return moodText(p) || `${Math.min(46, Math.floor(p.t / TOTAL * 46))}億年`;
@@ -4453,13 +4518,14 @@ function loop(now) {
   if (frameN % 10 === 0) planetNav();
   scale += (scaleTarget - scale) * Math.min(1, dt * 2.4);
   auroraT = Math.max(0, auroraT - dt); flashT = Math.max(0, flashT - dt); if (labAnim > 0) labAnim = Math.max(0, labAnim - dt); apScan = Math.max(0, apScan - dt / 0.8);
-  for (const sy of allSystems()) tickSystem(sy, dt / 3600 * speed);
-  player.apPower = Math.min(1, player.apPower + dt / 3600 * speed * apRegen());
-  galaxyTick(dt / 3600 * speed);
+  const rh = dt / 3600, gh = rh * rate();   // 実時間と、星の時計
+  for (const sy of allSystems()) tickSystem(sy, gh, rh);
+  player.apPower = Math.min(1, player.apPower + rh * apRegen());
+  galaxyTick(gh);
   if (searching && view === 'system' && frameN % 30 === 0) updateSearchText();
   for (const sy of allSystems()) for (const p of sy.planets) {
     if (!(view === 'system' && ptrs.size > 0)) p.ang += dt * 0.12 / Math.pow(Math.max(0.15, p.r), 1.5);
-    if (p.state === 'running') simulate(p, dt / 3600 * speed); else tickPrayer(p, dt / 3600 * speed);
+    if (p.state === 'running') simulate(p, gh); else tickPrayer(p, rh, gh);
     if (replay && replay.p === p) tickReplay(p, now);
     else for (const k of ['temp', 'water', 'air']) { const b = p.env[k]; p.env[k] += (p.envT[k] - p.env[k]) * Math.min(1, dt * 1.5); if (k === 'water' && Math.abs(b - p.env[k]) > 1e-4) p.sea = seaLevel(p); }
     for (let i = 0; i < NV; i++) if (p.glow[i] > 0) p.glow[i] = Math.max(0, p.glow[i] - dt * 0.5);
@@ -4467,7 +4533,7 @@ function loop(now) {
     else if (p.moon) { p.moonS = Math.min(1, p.moonS + dt * 0.8); p.moonA += dt * 0.45; }
   }
   if (view === 'appraise' || view === 'planet' || view === 'lab') {
-    if (now - lastTouch > 1500) rotate(dt * (view === 'planet' && cur && cur.state === 'running' ? 0.12 + Math.min(1.2, speed / 900) : 0.12), 0);
+    if (now - lastTouch > 1500) rotate(dt * (view === 'planet' && cur && cur.state === 'running' ? 0.12 + Math.min(1.2, speed / 50 * 0.6) : 0.12), 0);
     if (frameN % 60 === 0) orthonormalize();
   }
   uiT += dt; if (uiT > 0.5) { uiT = 0; if (view === 'planet' && cur && cur.state !== 'done') { updatePanel(); setInfo(cur); } if (view === 'system') { renderTrayLite(); if (sys && sys.sl) renderSystemInfo(); } if (view === 'galaxy' && selSys) setHTML($('giStatus'), giStatusHTML(selSys)); galFinTick(); if (view === 'lab') { $('labAp').querySelector('i').style.width = (player.apPower * 100) + '%'; $('labApPct').textContent = Math.round(player.apPower * 100) + '%'; } }
@@ -4603,7 +4669,7 @@ $('intro').addEventListener('click', () => {
   setTimeout(showWelcome, 900);
 });
 updateBadge();
-if (location.hash === "#debug" || SAMPLE) window.__kiseki = { run: src => eval(src), sky: h => { const sy = sys || (cur && cur.sy); tickStar(sy, h); return sy.sl; }, audio: () => ({ AC, master }), resume: h => { hiddenAt = Date.now() - h * 3600000; document.dispatchEvent(new Event('visibilitychange', { bubbles: true })); }, upd: a => checkUpdate(a), sn: h => galaxyTick(h), snAt: i => { const e = galaxy.systems[i]; player.sn = { phase: 'warn', left: 6, x: e.x + 0.12, y: e.y }; }, snSet: n => { player.sn = { phase: 'idle', next: n, x: 0, y: 0, left: 0 }; }, gset: a => { G.a0 = a; G.t0 = performance.now(); }, fx: src => (new Function('p', 'tickPrayer', 'showCard', 'G', 'openGround', src))(cur, tickPrayer, showCard, G, openGround), mk: (size, w, cl) => { const r = makeRock(vault.length, (Math.random() * 1e9) | 0, { size, w }); r.clarity = cl === undefined ? 1 : cl; vault.push(r); if (view === 'system') renderTray(); }, live: () => sys.planets.map(p => [p.name, p.r, p.gas, p.fate && p.fate.life, stabOf(p)]), away: h => { live = false; for (const sy of allSystems()) for (const p of sy.planets) { simulate(p, h); tickPrayer(p, h); } live = true; awayHours = h; showWelcome(); }, ap: () => [apStroke, apScan, curRock && curRock.clarity, player.apPower, CX, CY, R, view], vault: () => vault.length, shards: () => player.shards, sigs: () => sys.signals.filter(sigVisible).map(sg => [CX + Math.cos(sg.ang) * sg.rr * RS, CY + Math.sin(sg.ang) * sg.rr * RS]), give: n => { player.shards += n; savePlayer(); }, rocks: () => sys.rocks.map(r => ({ l: r.label, pot: r.pot, known: r.known })), gpos: i => galXY(galaxy.systems[i]), nsys: () => allSystems().length, state: () => ({ view, n: records.length, speed, planets: sys ? sys.planets.map(p => ({ n: p.name, r: p.r, state: p.state, t: p.t, env: vals(p), fate: p.fate, health: p.health, ev: p.events.map(e => e.id), log: p.log.map(l => l.s) })) : null }), skip: h => { if (cur) simulate(cur, h); }, pos: i => planetXY(sys.planets[i]) };
+if (location.hash === "#debug" || SAMPLE) window.__kiseki = { run: src => eval(src), sky: h => { const sy = sys || (cur && cur.sy); tickStar(sy, h); return sy.sl; }, audio: () => ({ AC, master }), resume: h => { hiddenAt = Date.now() - h * 3600000; document.dispatchEvent(new Event('visibilitychange', { bubbles: true })); }, upd: a => checkUpdate(a), sn: h => galaxyTick(h), snAt: i => { const e = galaxy.systems[i]; player.sn = { phase: 'warn', left: 6, x: e.x + 0.12, y: e.y }; }, snSet: n => { player.sn = { phase: 'idle', next: n, x: 0, y: 0, left: 0 }; }, gset: a => { G.a0 = a; G.t0 = performance.now(); }, fx: src => (new Function('p', 'tickPrayer', 'showCard', 'G', 'openGround', src))(cur, tickPrayer, showCard, G, openGround), mk: (size, w, cl) => { const r = makeRock(vault.length, (Math.random() * 1e9) | 0, { size, w }); r.clarity = cl === undefined ? 1 : cl; vault.push(r); if (view === 'system') renderTray(); }, live: () => sys.planets.map(p => [p.name, p.r, p.gas, p.fate && p.fate.life, stabOf(p)]), away: h => { live = false; for (const sy of allSystems()) for (const p of sy.planets) { simulate(p, h * rate()); tickPrayer(p, h, h * rate()); } live = true; awayHours = h; showWelcome(); }, ap: () => [apStroke, apScan, curRock && curRock.clarity, player.apPower, CX, CY, R, view], vault: () => vault.length, shards: () => player.shards, sigs: () => sys.signals.filter(sigVisible).map(sg => [CX + Math.cos(sg.ang) * sg.rr * RS, CY + Math.sin(sg.ang) * sg.rr * RS]), give: n => { player.shards += n; savePlayer(); }, rocks: () => sys.rocks.map(r => ({ l: r.label, pot: r.pot, known: r.known })), gpos: i => galXY(galaxy.systems[i]), nsys: () => allSystems().length, state: () => ({ view, n: records.length, speed, planets: sys ? sys.planets.map(p => ({ n: p.name, r: p.r, state: p.state, t: p.t, env: vals(p), fate: p.fate, health: p.health, ev: p.events.map(e => e.id), log: p.log.map(l => l.s) })) : null }), skip: h => { if (cur) simulate(cur, h); }, pos: i => planetXY(sys.planets[i]) };
 requestAnimationFrame(loop);
 })();
 </script>
