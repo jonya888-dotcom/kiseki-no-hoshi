@@ -265,14 +265,19 @@
   .stLog li{opacity:.75}
   #log{cursor:pointer}
   #gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}
-  .g .l{font-size:12px;opacity:.7;letter-spacing:.12em}
-  .g .b{display:block;height:4px;background:rgba(255,255,255,.12);border-radius:2px;margin:4px 0 6px;position:relative}
-  .g .b::after{content:'';position:absolute;left:38%;width:30%;top:calc(100% + 2px);height:2px;border-radius:1px;background:rgba(170,230,185,.5)}
+  .g .l{font-size:11.5px;opacity:.75;letter-spacing:.1em}
+  .g .l .ic{width:15px;height:15px;margin-right:1px}
+  .g.ok .l .ic{color:#cfe8c8}.g.ng .l .ic{color:#ffb27a}
+  .g .b{display:block;height:6px;background:rgba(255,255,255,.08);border-radius:3px;margin:7px 0 6px;position:relative}
+  .g .b::after{content:'';position:absolute;left:38%;width:30%;top:0;height:100%;border-radius:3px;background:rgba(240,215,140,.28)}
   .g[data-k=mag] .b::after,.g[data-k=stab] .b::after{width:62%}
   .g[data-k=life] .b::after{display:none}
-  .g .b i{display:block;height:100%;width:0;background:#cfe0ff;border-radius:2px;transition:width .5s}
-  .g .w{font-size:14.5px;letter-spacing:.04em}
-  .g .w.ok{color:#bfe8c8}
+  .g .b i{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#e8eefc;box-shadow:0 0 6px rgba(220,235,255,.7);z-index:1;transition:left .5s}
+  .g.ok .b i{background:#cfe8c8;box-shadow:0 0 6px rgba(190,230,190,.7)}.g.ng .b i{background:#ffb27a;box-shadow:0 0 6px rgba(255,170,110,.7)}
+  .g.ng[data-k=life] .b i{background:#ffb27a}
+  .g[data-k=life] .b i{display:block;position:static;margin:0;background:#cfe8c8;width:0;height:100%;border-radius:3px;box-shadow:none;transition:width .5s}
+  .g .w{font-size:12.5px;letter-spacing:.04em;color:#ffc79a;min-height:18px}
+  .g .w.ok{color:#bfe8c8;opacity:.8}.g .w.none{color:inherit;opacity:.5}
   #log{font-size:12.5px;opacity:.75;line-height:1.7;margin-top:8px;min-height:18px}
   .powerRow{font-size:12px;opacity:.92;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}
   .powerRow b{font-weight:400;color:#e8d9a8}
@@ -288,7 +293,8 @@
   .acts button{word-break:keep-all}
   .acts button.arm{border-color:rgba(255,170,110,.9);background:rgba(255,150,90,.16)}
   .acts small .pv{display:flex;flex-wrap:wrap;justify-content:center;gap:0 5px;opacity:1}
-  .acts small .pv i{font-style:normal;white-space:nowrap}
+  .acts small .pv i{font-style:normal;white-space:nowrap;font-size:11.5px;letter-spacing:-.05em}
+  .acts small .pv .ic{width:13px;height:13px;margin-right:1px}
   .acts small .pv i.up{color:#bfe8c8}
   .acts small .pv i.dn{color:#ffc890}
   .acts small .nt{display:block;font-size:10px;opacity:.75}
@@ -797,6 +803,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 43, d: '2026-12-09', s: '御業のボタンに、何がどう動くかをアイコンと矢印で出すようにした（よくなる＝緑、悪くなる＝橙）。気配は、ほどよい範囲の帯の上に今の位置を点で示し、外れたときだけ言葉で知らせる' },
   { v: 42, d: '2026-12-09', s: '文字を減らして、絵で見せるようにした。結果のカードとようすに、5つの気配の五角形、組成の色の帯、命の歩みのゲージを入れた。星たちでは、星の小さな絵と、ほどよい気配を5つの点で見せる' },
   { v: 41, d: '2026-12-08', s: '「星たち」に、ふたつのゲージを並べた。上は46億年までの時、下は命の歩み（命・空・陸・動物・文明）。いまどの節にいて、次はどこか、届かない節はどれかが、ひと目でわかる' },
   { v: 40, d: '2026-12-08', s: '命が空気をつくるようになった。命が生まれた星では、薄い大気が少しずつ満ちていく。空が澄むころからは、もっと速く' },
@@ -2920,7 +2927,7 @@ const GTIP = {
   stab: '安定。地軸の傾き・自転・月・近くの星で決まる。高いほど気候が落ち着く',
   life: '命の元気さ。気配が崩れると弱っていく',
 };
-document.querySelectorAll('#gauges .g').forEach(g => { const l = g.querySelector('.l'); l.classList.add('tp'); l.dataset.tip = GTIP[g.dataset.k]; });
+document.querySelectorAll('#gauges .g').forEach(g => { const l = g.querySelector('.l'); l.classList.add('tp'); l.dataset.tip = GTIP[g.dataset.k]; l.innerHTML = icon(g.dataset.k) + ' ' + l.textContent; });
 function updatePanel() {
   const p = cur; if (!p || view !== 'planet') return;
   const v = vals(p);
@@ -2929,11 +2936,15 @@ function updatePanel() {
     if (k === 'life') {
       const has = p.fate && p.fate.life;
       g.querySelector('i').style.width = (has ? p.health * 100 : 0) + '%';
-      const w = g.querySelector('.w'); w.textContent = has ? (p.health > 0.6 ? '元気' : p.health > 0.3 ? '弱っている' : '危うい') : 'まだない'; w.className = 'w' + (has && p.health > 0.6 ? ' ok' : '');
+      const ok = has && p.health > 0.6, w = g.querySelector('.w'); w.textContent = has ? (ok ? '✓' : p.health > 0.3 ? '弱っている' : '危うい') : 'まだない'; w.className = 'w' + (ok ? ' ok' : !has ? ' none' : '');
+      g.classList.toggle('ng', has && !ok); g.classList.toggle('ok', ok);
       return;
     }
-    g.querySelector('i').style.width = (Math.max(0.02, v[k]) * 100) + '%';
-    const w = g.querySelector('.w'); w.textContent = word(k, v[k]); w.className = 'w' + (isGood(k, v[k]) ? ' ok' : '');
+    // 第43版：帯（ほどよい範囲）の上に、今の位置を点で。ほどよいときは ✓ だけ、外れたときだけ言葉を出す
+    const ok = isGood(k, v[k]);
+    g.querySelector('i').style.left = (Math.max(0.02, Math.min(0.98, v[k])) * 100) + '%';
+    const w = g.querySelector('.w'); w.textContent = ok ? '✓' : word(k, v[k]); w.className = 'w' + (ok ? ' ok' : '');
+    g.classList.toggle('ng', !ok); g.classList.toggle('ok', ok); g.dataset.tip = `${GNAME[k]}：${word(k, v[k])}`;
   });
   renderPower(p);
   document.querySelectorAll('[data-act]').forEach(b => { b.disabled = p.power <= 0 || p.state === 'done' || (b.dataset.act === 'moon' && p.moon) || (b.dataset.act === 'ring' && (p.ring || rankLv() < 1)); });
@@ -3147,9 +3158,10 @@ function actPreview(p, a) {
   for (const k of Object.keys(GNAME)) {
     const d = v1[k] - v0[k]; if (Math.abs(d) < 0.01) continue;
     const o0 = offGood(k, v0[k]), o1 = offGood(k, v1[k]);
-    out.push(`<i class="${o1 < o0 - 0.003 ? 'up' : o1 > o0 + 0.003 ? 'dn' : ''}">${GNAME[k]}${d > 0 ? '↑' : '↓'}</i>`);
+    // 第43版：文字のかわりに、気配のアイコンと矢印。よくなる＝緑、悪くなる＝橙。大きく動くときは矢印を2つ
+    out.push(`<i class="${o1 < o0 - 0.003 ? 'up' : o1 > o0 + 0.003 ? 'dn' : ''}" title="${GNAME[k]}">${icon(k)}${(d > 0 ? '↑' : '↓').repeat(Math.abs(d) >= 0.14 ? 2 : 1)}</i>`);
   }
-  if (a === 'asteroid' && p.fate && p.fate.life) out.push('<i class="dn">命↓</i>');
+  if (a === 'asteroid' && p.fate && p.fate.life) out.push(`<i class="dn" title="命">${icon('life')}↓</i>`);
   return out.join('');
 }
 const ACT_NOTE = { moon: '1度だけ', ring: '隕石を受け止める・1度' };
