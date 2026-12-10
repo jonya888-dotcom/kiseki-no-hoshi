@@ -42,7 +42,7 @@
   #gdList small{display:block;font-size:11px;opacity:.6;color:#ddd}
   #gdConfirm{display:none;font-size:12.5px;line-height:1.8;opacity:.85;text-align:left;border-top:1px solid rgba(255,255,255,.1);padding-top:10px;margin-bottom:10px}
   .galFin{color:#f0d78c;cursor:pointer;text-shadow:0 0 10px rgba(240,215,140,.5)}
-  .galGoal{font-size:12.5px;opacity:.8}
+  .galGoal{font-size:12.5px;opacity:.8;cursor:pointer}
   .civDots{display:inline-flex;gap:2px;vertical-align:-2px;margin-left:4px}
   .civDots svg{width:13px;height:13px;fill:none;stroke:rgba(232,217,168,.55);stroke-width:1.2}
   .civDots svg.on{fill:#f0d78c;stroke:#f0d78c;filter:drop-shadow(0 0 3px rgba(240,215,140,.7))}
@@ -825,6 +825,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 46, d: '2026-12-11', s: '寿命の短い恒星のまわりに、残りの寿命を細い輪で出すようにした。超新星になる瞬間は、光と衝撃の波で見せる。満ちる前の銀河からも、次の銀河へ旅立てるようにした' },
   { v: 45, d: '2026-12-10', s: '時の速さを「1日に流れる時」で選べるようにした（0.1億年・1億年・10億年・50億年。ふつうは1億年）。小さな出来事が増え、神の力は24までためられる。気配を整える「おまかせ」も入れた' },
   { v: 44, d: '2026-12-10', s: '絵で見せる第3弾。銀河の見出しは文明の星を5つの星の印で、知らせには星の小さな絵とだれが起こしたかの印を。‹ › はとなりの星の姿で、図鑑の特徴には小さな絵をつけた' },
   { v: 43, d: '2026-12-09', s: '御業のボタンに、何がどう動くかをアイコンと矢印で出すようにした（よくなる＝緑、悪くなる＝橙）。気配は、ほどよい範囲の帯の上に今の位置を点で示し、外れたときだけ言葉で知らせる' },
@@ -1395,10 +1396,23 @@ function openGalDone(first) {
   $('gdStats').innerHTML = `<span class="chip">育てた星系 ${act.length}</span><span class="chip good">✦ 奇跡の星 ${mir}</span><span class="chip gold">文明の星 ${civ.length}</span>`;
   $('gdList').innerHTML = civ.map(([p, sy]) => `<div>✦ ${esc(p.name)}<small>${esc(sy.home.name)}</small></div>`).join('');
   $('gdConfirm').style.display = 'none'; $('gdNext').textContent = '次の銀河へ'; gdArm = false;
+  $('gdStay').textContent = 'この銀河を見守る';
   $('galDone').style.display = 'flex';
   if (first) { flashT = 0.5; chime([392, 523.25, 659.25, 783.99, 1046.5, 1318.5], 0.06, 6, 0.2); }
 }
 let gdArm = false;
+// 満ちる前の銀河をあとにする（第46版）：むずかしい銀河なら、次の銀河で育て直せる
+function openGalLeave() {
+  if (player.tut >= 0) return;
+  const act = allSystems(), c = galCiv(), mir = act.reduce((a, sy) => a + sy.planets.filter(p => p.fate && p.fate.life).length, 0);
+  $('gdTitle').textContent = 'この銀河の歩み';
+  $('gdText').innerHTML = `文明の星が${GOAL_CIV}つ育つと、この銀河は満ちる。<br>むずかしい銀河なら、満ちる前に旅立って、新しい銀河で育て直してもいい。`;
+  $('gdStats').innerHTML = `<div style="width:100%;margin-bottom:6px">${civDots(c, true)}</div><span class="chip">育てた星系 ${act.length}</span><span class="chip good">✦ 奇跡の星 ${mir}</span><span class="chip gold">文明の星 ${c}/${GOAL_CIV}</span>`;
+  $('gdList').innerHTML = '';
+  $('gdConfirm').style.display = 'none'; $('gdNext').textContent = '次の銀河へ'; gdArm = false;
+  $('gdStay').textContent = 'この銀河にとどまる';
+  $('galDone').style.display = 'flex';
+}
 function closeGalDone() { $('galDone').style.display = 'none'; if (view === 'galaxy') renderGalaxyInfo(); }
 // 前の銀河のまとめ（地図を描けるだけの位置と、星の行く末）
 function planetEnd(p) {
@@ -2117,13 +2131,14 @@ function renderGalaxyInfo() {
   const act = allSystems(), mir = act.reduce((a, sy) => a + sy.planets.filter(p => p.fate && p.fate.life).length, 0);
   $('info').innerHTML = `<b class="rn" data-rn="gal">${esc(galaxy.name)}<span class="rnIco">✎</span></b><br><span class="tp" ${tipAttr(`${rankName()}<br>育てている星系 ${act.length}・奇跡の星 ${mir}`)}>${rankName()}${mir ? `　✦ 奇跡の星 ${mir}` : ''}</span>` + (galaxy.fin
     ? `<br><span class="galFin">✦ 満ちた銀河 ›</span>`
-    : `<br><span class="tp galGoal" ${tipAttr(`文明の星 ${galCiv()}/${GOAL_CIV}<br>文明の星が${GOAL_CIV}つ育つと、この銀河は満ちる。満ちたら、次の銀河へ旅立てる`)}>文明の星${civDots(galCiv())}</span>`);
+    : `<br><span class="tp galGoal">文明の星${civDots(galCiv())} ›</span>`);
 }
 function renderSystemInfo() {
-  $('info').innerHTML = `<b class="rn" data-rn="sys">${esc(sys.home.name)}<span class="rnIco">✎</span></b><br>${isNebula(sys) ? `☁ 星雲・新しい恒星まで 約${fmtReal(Math.max(0, sys.sl.left))}` : sys.sl && sys.sl.phase === 'live' ? `<span style="color:${starLeft(sys) <= STAR_WARN ? '#ffb07a' : '#e8d9a8'}">⏳ 寿命 あと${fmtLeft(starLeft(sys))}</span>・星 ${sys.planets.length}/3` : `${esc(sys.S.name)}・星 ${sys.planets.length}/3`}`;
+  $('info').innerHTML = `<b class="rn" data-rn="sys">${esc(sys.home.name)}<span class="rnIco">✎</span></b><br>${isNebula(sys) ? `☁ 新しい恒星まで 約${fmtReal(Math.max(0, sys.sl.left))}` : sys.sl && sys.sl.phase === 'live' ? `<span style="color:${starLeft(sys) <= STAR_WARN ? '#ffb07a' : '#e8d9a8'}">⏳ 寿命 あと${fmtLeft(starLeft(sys))}</span>・星 ${sys.planets.length}/3` : `${esc(sys.S.name)}・星 ${sys.planets.length}/3`}`;
 }
 $('info').addEventListener('click', ev => {
   if (ev.target.closest('.galFin')) { openGalDone(false); return; }
+  if (ev.target.closest('.galGoal')) { openGalLeave(); return; }
   const t = ev.target.closest('.rn'); if (!t) return;
   if (t.dataset.rn === 'gal' && view === 'galaxy') openRename('gal');
   else if (t.dataset.rn === 'sys' && view === 'system' && sys) openRename('sys', sys.home);
@@ -2333,10 +2348,10 @@ function starDeath(sy) {
   }
   sy.planets = []; sy.rocks = [];
   for (let k = 0; k < 3; k++) { const sg = makeSignal(); sg.sn = true; sy.signals.push(sg); }
-  sy.sl = { phase: 'nebula', left: NEB_H };
+  sy.sl = { phase: 'nebula', left: NEB_H, fx: here || (live && view === 'galaxy') ? 1 : 2 };   // fx：まだ見せていない超新星の瞬間
   inbox.push({ at: Date.now(), s: sy.home.id, n: sy.home.name, title: '恒星が超新星になった', sub: `${sy.home.name}の恒星が最期を迎えた。星たちは光にのまれ、星雲の中に「名残の石」が漂っている`, read: false, off: !live });
   updateBadge();
-  if (here) { if (view !== 'system') { hideSheets(); showSystem(); } flashT = 1; showMsg('恒星が超新星になった', '星たちは光にのまれ、名残の石が漂っている', 6); chime([196, 261.63, 392, 523.25], 0.06, 6, 0.4); }
+  if (here) { if (view !== 'system') { hideSheets(); showSystem(); } showMsg('恒星が超新星になった', '星たちは光にのまれ、名残の石が漂っている', 6); }
   else if (live && view === 'galaxy') showMsg('恒星が超新星になった', `${sy.home.name}に星雲が生まれた`, 5);
   save();
 }
@@ -2536,9 +2551,45 @@ const SHORT_END = 0.38;   // 寿命の短い恒星のそばの命は、ここ（
 const starLeft = sy => sy && sy.sl && sy.sl.phase === 'live' ? Math.max(0, STAR_LIFE - sy.sl.age) : sy && sy.S.short ? STAR_LIFE : null;   // 恒星が尽きるまで（時間）
 const starEndT = p => p.t + (starLeft(p.sy) ?? 0);   // 前の書き方に合わせた「尽きる時刻」（その星の時で）
 const isNebula = sy => !!(sy && sy.sl && sy.sl.phase === 'nebula');
+// 恒星の寿命の輪（第46版）：残りの寿命（星雲なら、新しい恒星が生まれるまでの歩み）を、恒星のまわりの細い輪で
+function lifeRing(x, y, r, sy, S, w = 2) {
+  let f, col, dash = false;
+  if (isNebula(sy)) { f = 1 - Math.max(0, sy.sl.left) / NEB_H; col = '255,170,215'; dash = true; }
+  else if (S.short) { f = (sy && sy.sl && sy.sl.phase === 'live' ? starLeft(sy) : STAR_LIFE) / STAR_LIFE; col = f * STAR_LIFE <= STAR_WARN ? '255,130,90' : f < 0.5 ? '255,200,120' : '170,200,255'; }
+  else return;
+  ctx.lineWidth = w; ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.stroke();
+  if (dash) ctx.setLineDash([2, 3]);
+  ctx.strokeStyle = `rgba(${col},.9)`; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + 6.2832 * Math.max(0.002, Math.min(1, f))); ctx.stroke();
+  ctx.setLineDash([]);
+}
+// 超新星の瞬間（第46版）：光が弾け、衝撃の波が広がる。見ていなかったときは、次にその星系か銀河を開いたときに見せる
+const booms = [];
+function takeBoom(sy) {
+  if (!sy || !sy.sl || !sy.sl.fx) return;
+  const msg = sy.sl.fx === 2; delete sy.sl.fx; booms.push({ sid: sy.home.id, t0: performance.now() });
+  flashT = 1; rumble(); chime([196, 261.63, 392, 523.25], 0.06, 6, 0.4);
+  if (msg) showMsg('恒星が超新星になった', `${sy.home.name}の恒星が最期を迎えた。名残の石が漂っている`, 5);
+  save();
+}
+function drawBoom(x, y, R0, time) {
+  for (let i = booms.length - 1; i >= 0; i--) if (time - booms[i].t0 > 6000) booms.splice(i, 1);
+  return b => {
+    const k = (time - b.t0) / 6000; if (k < 0 || k > 1) return;
+    const e1 = 1 - Math.pow(1 - Math.min(1, k * 1.6), 3);
+    glowDisk(x, y, 0, R0 * (0.25 + 0.5 * e1), '255,250,235', Math.max(0, 1 - k * 2.2));
+    glowDisk(x, y, 0, R0 * 1.1 * e1, '255,150,200', 0.35 * (1 - k));
+    for (const [d, c, lw] of [[0, '255,240,220', 3], [0.12, '255,160,210', 2], [0.24, '150,190,255', 1.5]]) {
+      const kk = Math.max(0, k - d) / (1 - d), rr = R0 * (1 - Math.pow(1 - kk, 2.2)); if (kk <= 0) continue;
+      ctx.strokeStyle = `rgba(${c},${0.85 * (1 - kk)})`; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.2832); ctx.stroke();
+    }
+    if (k < 0.5) { ctx.strokeStyle = `rgba(255,245,225,${0.6 * (1 - k * 2)})`; ctx.lineWidth = 1;
+      for (let j = 0; j < 16; j++) { const a = j * 0.3927 + b.sid, r1 = R0 * 0.15 * e1, r2 = R0 * (0.35 + 0.25 * (j % 3)) * e1;
+        ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2); ctx.stroke(); } }
+  };
+}
 // 恒星のいまを札で（星雲なら、新しい恒星が生まれるまで。尽きかけなら、あと何時間）
 function starStateChip(sy) {
-  if (isNebula(sy)) return `<span class="chip" ${tipAttr('恒星は超新星になり、星雲が残った。やがて新しい恒星が生まれ、また星を置けるようになる。漂う「名残の石」は回収できる')}>☁ 星雲　新しい恒星まで あと約${fmtLeft(Math.max(0, sy.sl.left))}</span>`;
+  if (isNebula(sy)) return `<span class="chip" ${tipAttr('恒星は超新星になり、星雲が残った。やがて新しい恒星が生まれ、また星を置けるようになる。漂う「名残の石」は回収できる')}>☁ 星雲　新しい恒星まで あと約${fmtReal(Math.max(0, sy.sl.left))}</span>`;
   if (sy && sy.sl && sy.sl.phase === 'live') return `<span class="chip ${starLeft(sy) <= STAR_WARN ? 'warn' : ''}" ${tipAttr('寿命の短い恒星。尽きると超新星になり、星系の星たちは光にのまれて「名残の石」になる')}>⏳ 恒星の寿命 あと約${fmtLeft(starLeft(sy))}</span>`;
   return '';
 }
@@ -4112,8 +4163,10 @@ function drawGalaxy(time) {
     if (e.sys && isNebula(e.sys)) {   // 星雲：恒星のかわりに、淡い雲
       glowDisk(x, y, 0, sz * 6, '255,140,200', 0.3); glowDisk(x + sz, y - sz * 0.6, 0, sz * 4, '140,180,255', 0.25);
       glowDisk(x, y, 0, sz * 1.5, '255,235,220', 0.3 + 0.15 * Math.sin(time * 0.002 + e.id));
+      lifeRing(x, y, sz + 3.5, e.sys, S, 1.6);
     } else {
     if (e.sys && e.sys.sl && e.sys.sl.phase === 'live' && starLeft(e.sys) < STAR_WARN) glowDisk(x, y, 0, sz * 5, '255,110,80', 0.45 + 0.15 * Math.sin(time * 0.004));
+    if (e.sys && S.short) lifeRing(x, y, sz + 3.5, e.sys, S, 1.6);
     glowDisk(x, y, 0, sz * 4, S.glow, 0.45 + 0.1 * Math.sin(time * 0.002 + e.id));
     if (S.binary) { const a = time * 0.0012; for (const k of [0, Math.PI]) { ctx.fillStyle = k ? '#ffd9a8' : S.core; ctx.beginPath(); ctx.arc(x + Math.cos(a + k) * sz * 1.1, y + Math.sin(a + k) * sz * 0.6, sz * (k ? 0.7 : 0.85), 0, 6.2832); ctx.fill(); } if (!e.sys && rankLv() < 2) { ctx.fillStyle = 'rgba(220,226,240,.6)'; ctx.font = '10px serif'; ctx.fillText('封', x, y - sz * 3); } }
     else { ctx.fillStyle = S.core; ctx.beginPath(); ctx.arc(x, y, sz, 0, 6.2832); ctx.fill(); }
@@ -4130,9 +4183,13 @@ function drawGalaxy(time) {
       const mark = ev ? '⚠ ' : aw ? '✧ ' : mir ? '✦'.repeat(Math.min(3, mir)) + ' ' : '';
       ctx.font = '12.5px serif'; ctx.fillStyle = ev ? 'rgba(255,195,135,.98)' : aw ? 'rgba(250,225,155,.98)' : 'rgba(240,236,220,.95)';
       ctx.fillText(mark + e.name, x, y + sz + 20);
+      const lt = isNebula(sy) ? `☁ 新しい恒星まで 約${fmtReal(Math.max(0, sy.sl.left))}` : sy.S.short && sy.sl && sy.sl.phase === 'live' ? `⏳ 寿命 あと約${fmtLeft(starLeft(sy))}` : '';
+      if (lt) { ctx.font = '10.5px serif'; ctx.fillStyle = isNebula(sy) ? 'rgba(255,200,230,.8)' : starLeft(sy) <= STAR_WARN ? 'rgba(255,170,120,.95)' : 'rgba(200,215,245,.75)'; ctx.fillText(lt, x, y + sz + 34); }
       if (!ev && aw) { const pu = 0.5 + 0.5 * Math.sin(time * 0.004); ctx.strokeStyle = `rgba(250,220,140,${0.35 + 0.4 * pu})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, sz + 12 + pu * 3, 0, 6.2832); ctx.stroke(); }
     } else if (selSys === e) { ctx.fillStyle = 'rgba(235,236,245,.9)'; ctx.font = '12px serif'; ctx.fillText(e.name, x, y + sz + 22); }   // まだ育てていない星系は、選んだときだけ名前を出す
     if (selSys === e) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, sz + 13, 0, 6.2832); ctx.stroke(); }
+    if (sy) takeBoom(sy);
+    for (const b of booms) if (b.sid === e.id) drawBoom(x, y, G * 0.22, time)(b);
   }
 }
 // 今、手当てが必要か（出来事が起きている・命が弱っている・判定前に気配が崩れている）
@@ -4214,6 +4271,9 @@ function drawSystem(time) {
     glowDisk(CX, CY, 0, S.size * 1.8, S.mid, 0.9);
     ctx.fillStyle = S.core; ctx.beginPath(); ctx.arc(CX, CY, S.size * 0.8, 0, 6.2832); ctx.fill();
   }
+  lifeRing(CX, CY, neb ? 26 : S.size * 2.1 + 6, sys, S, 2.5);
+  takeBoom(sys);
+  for (const b of booms) if (b.sid === sys.home.id) drawBoom(CX, CY, RS * 1.05, time)(b);
   ctx.textAlign = 'center';
   // 星どうしのつながり：近すぎる軌道はオレンジ、ガスの巨星が守る範囲は金色の輪
   for (const p of sys.planets) {
@@ -4604,7 +4664,7 @@ function renderPastGal(sum, zk) {
   sum.innerHTML = `これまでに旅した銀河 ${past.length + 1}`;
   const now = `<div class="pgNow"><span style="color:#f0e2b8">${esc(galaxy.name)}</span>（いまの銀河）<br>`
     + (galaxy.fin ? `<span class="galFin" data-gd="1">✦ 満ちた銀河　次の銀河へ ›</span>` : `<div style="margin:6px 0 4px" ${tipAttr(`文明の星 ${c}/${GOAL_CIV}`)}>${civDots(c, true)}</div><small style="opacity:.6">文明の星が${GOAL_CIV}つ育つと、この銀河は満ちる</small>`) + '</div>';
-  const cards = past.slice().reverse().map(g => `<div class="pgCard"><h4>${esc(g.name)}</h4><div class="pgSub">${g.fin ? `${g.fin} に満ちた　` : ''}✦ 文明の星 ${g.civ}・✧ 奇跡の星 ${g.mir}</div>${pastMap(g)}`
+  const cards = past.slice().reverse().map(g => `<div class="pgCard"><h4>${esc(g.name)}</h4><div class="pgSub">${g.fin ? `${g.fin} に満ちた　` : g.left ? `${g.left} に、満ちる前に旅立った　` : ''}✦ 文明の星 ${g.civ}・✧ 奇跡の星 ${g.mir}</div>${pastMap(g)}`
     + g.systems.filter(e => e.pl && e.pl.length).map(e => `<div class="pgSys"><b>${esc(e.n)}</b>${e.pl.map(p => `${p.c ? '✦' : p.l ? '✧' : '・'}${esc(p.n)}${p.c ? '' : `<span style="opacity:.55;font-size:11px">（${esc(p.t)}）</span>`}`).join(' ')}</div>`).join('') + '</div>').join('');
   zk.innerHTML = now + (cards || '<div style="text-align:center;opacity:.55;font-size:12.5px;line-height:1.8">旅立った銀河は、ここに残っていく</div>');
 }
