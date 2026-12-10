@@ -453,7 +453,17 @@
   #starsPage{position:fixed;inset:0;z-index:8;background:rgba(5,6,13,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;overflow:auto;
     padding:calc(48px + env(safe-area-inset-top)) 18px 32px;box-sizing:border-box}
   #starsPage h2{font-weight:400;letter-spacing:.3em;font-size:18px;margin:0 0 4px;text-align:center}
-  #starsPage .sum{text-align:center;font-size:12px;opacity:.7;margin-bottom:16px;letter-spacing:.1em}
+  #starsPage .sum{text-align:center;font-size:12px;opacity:.7;margin-bottom:12px;letter-spacing:.1em}
+  #spCtl{max-width:440px;margin:0 auto 6px}
+  #spCtl .spF{position:relative;display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  #spCtl .spF::-webkit-scrollbar{display:none}
+  #spCtl button{flex:none;min-height:32px;padding:4px 11px;font-size:12px;border-radius:16px;letter-spacing:.04em;white-space:nowrap}
+  #spCtl button em{font-style:normal;font-size:10.5px;opacity:.6;margin-left:5px}
+  #spCtl button.on{border-color:rgba(232,217,168,.85);background:rgba(232,217,168,.14);color:#f4e6bc}
+  #spCtl button.warn:not(.on){border-color:rgba(255,170,100,.5);color:#ffc890}
+  #spCtl .spS{display:flex;gap:0;border:1px solid rgba(255,255,255,.14);border-radius:16px;overflow:hidden;width:max-content;max-width:100%;margin:0 auto}
+  #spCtl .spS button{border:0;border-radius:0;min-height:28px;font-size:11.5px;padding:3px 10px;background:transparent}
+  #spCtl .spS button.on{background:rgba(232,217,168,.16)}
   #spList{max-width:440px;margin:0 auto}
   #spList h4{font-weight:400;font-size:12px;letter-spacing:.2em;opacity:.6;margin:14px 2px 6px}
   #spList .spRow{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;border-radius:12px;min-height:54px}
@@ -762,6 +772,7 @@
 <div id="starsPage">
   <h2>星たち</h2>
   <div class="sum"></div>
+  <div id="spCtl"></div>
   <div id="spList"></div>
   <button class="close" id="btnStarsClose">閉じる</button>
 </div>
@@ -837,6 +848,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 48, d: '2026-12-11', s: '星たちで、いまの様子（手当て・判定まえ・命が育つ・文明 など）ごとに絞りこめるようにした。時や歩みの進んだ順、星系ごとにも並べかえられる' },
   { v: 47, d: '2026-12-11', s: '銀河と星系で、名前が星や他の名前に重ならないよう、空いている場所に置くようにした。星たちの「時」は、46億年の流れの中で、いまどこにいるかを示す印にした' },
   { v: 46, d: '2026-12-11', s: '寿命の短い恒星のまわりに、残りの寿命を細い輪で出すようにした。超新星になる瞬間は、光と衝撃の波で見せる。満ちる前の銀河からも、次の銀河へ旅立てるようにした' },
   { v: 45, d: '2026-12-10', s: '時の速さを「1日に流れる時」で選べるようにした（0.1億年・1億年・10億年・50億年。ふつうは1億年）。小さな出来事が増え、神の力は24までためられる。気配を整える「おまかせ」も入れた' },
@@ -1958,8 +1970,47 @@ function lifeGauge(p) {
   const labs = LG_N.map((n, j) => `<span class="${j + 1 > cap ? 'no' : j + 1 <= f ? 'on' : ''}" style="left:${(j + 1) * 20}%">${n}</span>`).join('');
   return `<em class="spLife${dead ? ' dead' : ''}" ${tipAttr('命の歩み<br>' + tip)}><u style="width:${(f * 20).toFixed(1)}%"></u>${nodes}${labs}</em>`;
 }
+// 星たちの絞りこみと並べかえ（第48版）。選んだものは、開いている間だけ覚えておく
+let spF = 'all', spS = 'st';
+const SP_F = [
+  ['all', 'すべて', () => true],
+  ['care', '⚠ 手当て', p => needsCare(p)],
+  ['aw', '✧ 祈り・問い', p => !needsCare(p) && awaits(p)],
+  ['wait', '時を待つ', p => p.state === 'creating'],
+  ['judge', '◇ 判定まえ', p => p.state === 'running' && !p.fate && !p.gas],
+  ['life', '命が育つ', p => p.state === 'running' && p.fate && p.fate.life && !needsCare(p) && lifeStep(p) < 5],
+  ['civ', '✦ 文明', p => isCivDone(p) || (p.state === 'running' && lifeStep(p) >= 5)],
+  ['gas', 'ガスの巨星', p => p.gas],
+  ['end', '歩みを終えた', p => p.state === 'done' && !p.gas && !isCivDone(p) && !awaits(p)],
+];
+const SP_S = [['st', 'ようす順'], ['time', '時が進んだ順'], ['walk', '歩みの順'], ['sys', '星系ごと']];
+const walkScore = p => isCivDone(p) ? 9 : p.gas ? -3 : p.state === 'creating' ? -2 : !p.fate ? -1 + p.t / TOTAL : p.fate.life ? lifeStep(p) + p.t / TOTAL : -1.5;
+$('spCtl').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.f) spF = b.dataset.f; if (b.dataset.s) spS = b.dataset.s;
+  renderStars();
+});
 function renderStars() {
   const all = allSystems().flatMap(sy => sy.planets);
+  const fs = SP_F.map(([k, n, fn]) => [k, n, all.filter(fn).length]);
+  if (!fs.some(([k, , c]) => k === spF && c)) spF = 'all';
+  $('spCtl').innerHTML = all.length < 2 ? '' : `<div class="spF">${fs.filter(([k, , c]) => k === 'all' || c).map(([k, n, c]) => `<button data-f="${k}" class="${k === spF ? 'on' : ''} ${k === 'care' ? 'warn' : ''}">${n}<em>${c}</em></button>`).join('')}</div>`
+    + `<div class="spS">${SP_S.map(([k, n]) => `<button data-s="${k}" class="${k === spS ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  const onB = $('spCtl').querySelector('.spF .on'); if (onB) { const r = onB.parentNode; r.scrollLeft = Math.max(0, onB.offsetLeft - r.clientWidth / 2 + onB.offsetWidth / 2); }   // 選んだ札が見えるように
+  if (spF !== 'all' || spS !== 'st') {
+    const nCiv = all.filter(isCivDone).length;
+    $('starsPage').querySelector('.sum').textContent = `育っている星 ${all.filter(p => p.state !== 'done').length}　文明の星 ${nCiv}/${GOAL_CIV}`;
+    const fn = SP_F.find(x => x[0] === spF)[2], L = all.filter(fn);
+    if (spS === 'sys') {
+      const g = new Map(); for (const p of L) { const k = p.sy.home.name; if (!g.has(k)) g.set(k, []); g.get(k).push(p); }
+      $('spList').innerHTML = [...g].map(([n, l]) => `<h4>${esc(n)}</h4>` + l.map(spRow).join('')).join('');
+    } else {
+      const order = SP_F.slice(1).map(x => x[2]), rank = p => { const i = order.findIndex(fn => fn(p)); return i < 0 ? 99 : i; };
+      L.sort(spS === 'time' ? (a, b) => b.t - a.t : spS === 'walk' ? (a, b) => walkScore(b) - walkScore(a) || b.t - a.t : (a, b) => rank(a) - rank(b) || b.t - a.t);
+      $('spList').innerHTML = L.length ? L.map(spRow).join('') : '<div style="text-align:center;opacity:.6;font-size:13px;margin-top:20px">この様子の星はない</div>';
+    }
+    return;
+  }
   const care = all.filter(needsCare), aw = all.filter(p => !needsCare(p) && awaits(p));
   // 命が生まれても、文明までが歩み。終わった星もたたまずに並べる（第38版）
   const grow = all.filter(p => p.state !== 'done' && !needsCare(p)), done = all.filter(p => p.state === 'done' && !awaits(p));
