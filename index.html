@@ -251,7 +251,12 @@
   /* 星の画面 */
   /* 気配と御業のパネルは、どのタブでも同じ高さ（メニューと合わせて画面の下2/5ほど）。入りきらない分は中でスクロール（第52版） */
   #panel{height:max(236px,calc(40dvh - var(--navTop) - 10px));box-sizing:border-box;overflow:hidden!important}
-  #pIn{display:flex;flex-direction:column;height:calc(100% - 16px)}
+  #pIn{display:flex;flex-direction:column;height:calc(100% - 16px);position:relative}
+  #panel{transition:transform .38s cubic-bezier(.3,.7,.3,1),opacity .3s,height .3s cubic-bezier(.3,.7,.3,1)}
+  #panel.tall{height:max(236px,calc(100dvh - var(--navTop) - 170px))}
+  #pBar{position:absolute;right:-10px;width:4px;border-radius:2px;background:rgba(255,255,255,.1);display:none;pointer-events:none}
+  #pBar i{display:block;width:100%;border-radius:2px;background:rgba(240,215,140,.8);box-shadow:0 0 4px rgba(240,215,140,.5);transition:transform .08s linear}
+  body:has(#panel.tall[style*="block"]) .pNav{visibility:hidden}   /* 広げたときは ‹ › を隠す（名前と重なるので） */
   #pIn>#ptime,#pIn>#tabs,#pIn>#btnStart{flex:none}
   #pBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:0 6px 6px;-webkit-overflow-scrolling:touch}
   #pBody.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}   /* 下にまだ続きがあるときは、うすく消えて見せる */
@@ -610,7 +615,7 @@
   <div class="row2"><button id="apBack">戻る</button><button id="apPlace" class="primary">この原石を置く</button></div>
 </div>
 
-<div id="panel" class="sheet"><div id="pIn">
+<div id="panel" class="sheet"><div id="pIn"><div id="pBar"><i></i></div>
   <div id="ptime"><b id="tAge"></b><span id="tLeft"></span></div>
   <div id="tabs"><button data-tab="env" class="on">気配</button><button data-tab="status">ようす</button><button data-tab="star">星を動かす</button><button data-tab="world">環境を変える</button><button data-tab="chron">年表</button></div>
   <div id="pBody">
@@ -879,6 +884,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 53, d: '2026-12-11', s: '気配と御業のパネルは、上のつまみを指で押し上げると広がるようにした。中でスクロールできるときは、右に細い帯を出す' },
   { v: 52, d: '2026-12-11', s: '気配と御業のパネルを低くし、どのタブでも同じ高さにそろえた。入りきらないときは、パネルの中でスクロールできる' },
   { v: 51, d: '2026-12-11', s: 'ととのえる一手は、外れている気配を押すと吹き出しで出るようにした。地上を眺めるは右上のボタンに移した。気配のパネルが低くなり、御業の光がよく見える' },
   { v: 50, d: '2026-12-11', s: '手当ての要る星の数を、下の「星たち」に出すようにした。星の画面から、次の手当ての星へまっすぐ行けるようにした。気配が外れている星は、気配のパネルを開いたまま迎えるようにした' },
@@ -3130,18 +3136,29 @@ document.querySelectorAll('.sheet').forEach(sh => {
   const g = document.createElement('button'); g.className = 'grip'; g.setAttribute('aria-label', 'メニューを閉じる');
   // つまみを下へスワイプすると、指についてきて、離すと閉じる（少しだけなら元に戻る）
   let drag = null, moved = false;
-  g.addEventListener('pointerdown', e => { drag = { y: e.clientY, t: performance.now(), dy: 0 }; moved = false; g.setPointerCapture(e.pointerId); sh.classList.add('dragging'); });
+  const tall = sh.id === 'panel';   // 気配と御業のパネルは、押し上げると広がる（第53版）
+  g.addEventListener('pointerdown', e => { drag = { y: e.clientY, t: performance.now(), dy: 0, h0: sh.offsetHeight, hn: tall ? panelH().n : 0, hx: tall ? panelH().x : 0 }; moved = false; g.setPointerCapture(e.pointerId); sh.classList.add('dragging'); });
   g.addEventListener('pointermove', e => {
     if (!drag) return;
-    drag.dy = Math.max(0, e.clientY - drag.y); if (drag.dy > 6) moved = true;
+    const raw = e.clientY - drag.y; if (Math.abs(raw) > 6) moved = true;
+    if (tall) {
+      const h = Math.max(drag.hn, Math.min(drag.hx, drag.h0 - raw)); sh.style.height = h + 'px';
+      drag.dy = Math.max(0, drag.hn - (drag.h0 - raw)); drag.h = h; pMore();
+    } else drag.dy = Math.max(0, raw);
     sh.style.transform = `translateX(-50%) translateY(${drag.dy}px)`;
   });
   const end = e => {
     if (!drag) return;
     const d = drag; drag = null; sh.classList.remove('dragging');
     const v = d.dy / Math.max(1, performance.now() - d.t);   // 指の速さ（px/ms）
+    if (tall && d.h !== undefined) {   // 広げる・戻すは、近いほうにぴたりと合わせる
+      const up = d.h - d.h0, wasTall = sh.classList.contains('tall');
+      sh.classList.toggle('tall', wasTall ? up > -60 : up > 40); sh.style.height = '';
+      if (d.dy > 0) sh.classList.remove('tall');
+    }
     if (moved && (d.dy > 70 || (d.dy > 24 && v > 0.45))) { sh.style.transform = ''; setMin(true); }
     else sh.style.transform = '';
+    if (tall) setTimeout(() => { layout(true); pMore(); }, 320);
   };
   g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
   g.addEventListener('click', () => { if (!moved) setMin(true); moved = false; });
@@ -3287,7 +3304,17 @@ function openQa(g) {
   pop.style.left = left + 'px'; pop.style.top = (above ? r.top - ph - 8 : r.bottom + 8) + 'px';
   pop.style.setProperty('--ax', (r.left + r.width / 2 - left) + 'px');
 }
-function pMore() { const b = $('pBody'); b.classList.toggle('more', b.scrollTop + b.clientHeight < b.scrollHeight - 4); }
+// パネルのふつうの高さと、広げたときの高さ
+function panelH() { const nav = document.body.classList.contains('noNav') ? 0 : $('nav').offsetHeight; return { n: Math.max(236, innerHeight * 0.4 - nav - 10), x: Math.max(236, innerHeight - nav - 170) }; }
+// 中でスクロールできるときは、右に細い帯（つまみの長さ＝見えている割合）
+function pMore() {
+  const b = $('pBody'), bar = $('pBar'), over = b.scrollHeight - b.clientHeight > 4;
+  b.classList.toggle('more', over && b.scrollTop + b.clientHeight < b.scrollHeight - 4);
+  if (!over) { if (bar.style.display !== 'none') bar.style.display = 'none'; return; }
+  bar.style.display = 'block'; bar.style.top = b.offsetTop + 'px'; bar.style.height = b.clientHeight + 'px';
+  const th = Math.max(24, b.clientHeight * b.clientHeight / b.scrollHeight), y = (b.clientHeight - th) * b.scrollTop / (b.scrollHeight - b.clientHeight);
+  bar.firstChild.style.height = th + 'px'; bar.firstChild.style.transform = `translateY(${y}px)`;
+}
 $('pBody').addEventListener('scroll', () => { pMore(); if (qaK) hideQa(); }, { passive: true });
 setInterval(() => { if (view === 'planet') pMore(); }, 500);
 $('gauges').addEventListener('click', e => { const g = e.target.closest('.g.fix'); if (g && cur) { e.stopPropagation(); openQa(g); } });
