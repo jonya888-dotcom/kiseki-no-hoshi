@@ -158,6 +158,10 @@
   #nav button.on svg{transform:translateY(-1px);filter:drop-shadow(0 0 6px rgba(244,214,140,.55))}
   #nav button.on::before{content:'';position:absolute;top:5px;width:4px;height:4px;border-radius:50%;background:#f4d68c;box-shadow:0 0 8px #f4d68c}
   #nav button:active svg{transform:scale(.9)}
+  #nav .cnt{position:absolute;top:6px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e8925a;color:#1a1020;font:600 11px/17px sans-serif;font-style:normal;text-align:center;box-shadow:0 0 6px rgba(255,170,110,.6)}
+  #nextCare{pointer-events:auto;margin-top:6px;align-items:center;gap:6px;max-width:100%;padding:5px 12px;min-height:30px;font-size:12px;border-radius:15px;color:#ffc79a;border:1px solid rgba(255,170,110,.5);background:rgba(40,22,18,.6);white-space:nowrap;overflow:hidden;box-sizing:border-box}
+  #nextCare span{color:#f3e9da;overflow:hidden;text-overflow:ellipsis}
+  #nextCare em{font-style:normal;opacity:.65;font-size:11px}
   #nav .dot2{position:absolute;top:9px;right:calc(50% - 17px);min-width:8px;height:8px;border-radius:4px;background:#ffb36b;box-shadow:0 0 6px #ffb36b}
   .sheet{bottom:calc(var(--navTop) + 10px)!important}
   #peek{bottom:calc(var(--navTop) + 12px)!important}
@@ -567,7 +571,7 @@
 <canvas id="c"></canvas>
 
 <div id="hud">
-  <div><button id="btnBack">← 星系へ</button><div id="info"></div></div>
+  <div><button id="btnBack">← 星系へ</button><div id="info"></div><button id="nextCare" style="display:none"></button></div>
   <div id="btns"><button id="btnInbox" aria-label="知らせ">✉<em>知らせ</em><span id="inboxBadge"></span></button><button id="btnDev" aria-label="装置" style="display:none">⚙</button><button id="btnSpeed" aria-label="時の速さ"><b id="spdLabel">1億年</b><em>1日に</em></button><button id="btnRec" aria-label="記録" style="display:none">☰</button><button id="btnSnd" aria-label="音"><b id="sndIcon">♪</b><em>音</em></button></div>
 </div>
 <div id="hint"></div>
@@ -863,6 +867,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 50, d: '2026-12-11', s: '手当ての要る星の数を、下の「星たち」に出すようにした。星の画面から、次の手当ての星へまっすぐ行けるようにした。気配が外れている星は、気配のパネルを開いたまま迎えるようにした' },
   { v: 49, d: '2026-12-11', s: '星の画面でも、下のメニューを出すようにした。「気配」で外れている気配の下に、効く御業をそのまま押せるボタンを出す' },
   { v: 48, d: '2026-12-11', s: '星たちで、いまの様子（手当て・判定まえ・命が育つ・文明 など）ごとに絞りこめるようにした。時や歩みの進んだ順、星系ごとにも並べかえられる' },
   { v: 47, d: '2026-12-11', s: '銀河と星系で、名前が星や他の名前に重ならないよう、空いている場所に置くようにした。星たちの「時」は、46億年の流れの中で、いまどこにいるかを示す印にした' },
@@ -978,7 +983,7 @@ function layout(ease) {
   if (layoutView !== null && layoutView !== view) {
     // 星や星系、地上を開いたときは、メニューを閉じた状態から始める（眺めるのが先、操作したいときに開く）
     const v = view;
-    if (AUTO_MIN.includes(v)) queueMicrotask(() => { if (view === v && !placing && !searching && !(player.tut >= 0) && !(v === 'planet' && cur && awaits(cur))) { setMin(true); layout(); } });   // 問いや祈りが待っている星は、カードを開いたまま
+    if (AUTO_MIN.includes(v)) queueMicrotask(() => { if (view === v && !placing && !searching && !(player.tut >= 0) && !(v === 'planet' && cur && (awaits(cur) || needsCare(cur) || quickHTML(cur)))) { setMin(true); layout(); } });   // 問いや祈りが待っている星は、カードを開いたまま
     else if (minimized) { minimized = false; document.body.classList.remove('min'); }
   }
   CX = W / 2; const m = minimized;
@@ -1681,6 +1686,10 @@ function navSync(force) {
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.nav === k));
   const dot = $('nav').querySelector('[data-nav=rec] .dot2'); const needQ = (player.quests || []).length && !player.questSeen;
   if (!dot && needQ) $('nav').querySelector('[data-nav=rec]').insertAdjacentHTML('beforeend', '<i class="dot2"></i>'); else if (dot && !needQ) dot.remove();
+  // 手当ての要る星の数を「星たち」に（第50版）
+  const sb = $('nav').querySelector('[data-nav=stars]'), nc = player.tut >= 0 ? 0 : starOrder().filter(needsCare).length; let cn = sb.querySelector('.cnt');
+  if (nc && !cn) { sb.insertAdjacentHTML('beforeend', '<i class="cnt"></i>'); cn = sb.querySelector('.cnt'); }
+  if (cn) { if (!nc) cn.remove(); else if (cn.textContent !== String(nc)) { cn.textContent = nc; sb.setAttribute('aria-label', `星たち（手当ての星 ${nc}）`); } }
 }
 setInterval(() => navSync(), 700);
 function openMyPage() {
@@ -2051,13 +2060,26 @@ let pNavT = null;
 function planetNav() {
   const list = view === 'planet' && cur && !replay && !(player.tut >= 0) ? starOrder() : [];
   const n = list.length, i = list.indexOf(cur), show = n > (i >= 0 ? 1 : 0);
+  if (!show) nextCareSync([]);
   for (const id of ['pPrev', 'pNext']) { const d = show ? 'block' : 'none'; if ($(id).style.display !== d) $(id).style.display = d; }
   if (!show) { pNavT = null; return; }
   const prev = i >= 0 ? list[(i - 1 + n) % n] : list[n - 1], next = i >= 0 ? list[(i + 1) % n] : list[0];
   pNavT = { prev, next };
+  nextCareSync(list);
   const pa = $('panel'), pt = pa.style.display === 'block' ? pa.getBoundingClientRect().top : Infinity, top = Math.round(Math.min(CY, pt - 40)) + 'px';   // パネルに重ならないように
   for (const [id, q] of [['pPrev', prev], ['pNext', next]]) { const b = $(id); if (b.style.top !== top) b.style.top = top; const sm = b.querySelector('small'), bk = q.name + '|' + lifeStep(q) + '|' + (q.fate ? q.fate.kind : ''); if (b.dataset.bk !== bk) { b.dataset.bk = bk; sm.setAttribute('style', planetBall(q)); b.setAttribute('aria-label', (id === 'pPrev' ? '前の星：' : '次の星：') + q.name); b.title = q.name; } }
 }
+// 次の手当ての星（第50版）：手当てが要る星だけを、星たちの順に回る
+let nextCareT = null;
+function nextCareSync(list) {
+  const care = list.filter(q => q !== cur && needsCare(q)), b = $('nextCare');
+  if (!care.length) { nextCareT = null; if (b.style.display !== 'none') b.style.display = 'none'; return; }
+  const i = list.indexOf(cur); nextCareT = care.find(q => list.indexOf(q) > i) || care[0];
+  const h = `⚠ 手当てへ<span>${esc(nextCareT.name)}</span>›`;   // ほかの数は、下の「星たち」に出ている
+  if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; }
+  if (b.style.display !== 'inline-flex') b.style.display = 'inline-flex';
+}
+$('nextCare').addEventListener('click', () => { const q = nextCareT; if (!q) return; save(); sys = q.sy; openPlanet(q); planetNav(); });
 for (const [id, k] of [['pPrev', 'prev'], ['pNext', 'next']]) $(id).addEventListener('click', () => { const q = pNavT && pNavT[k]; if (!q) return; save(); sys = q.sy; openPlanet(q); planetNav(); });
 // 保管庫から、置き先の星系を選んで置く（星系までたどらなくてよい）
 let pickRock = null;
@@ -3074,6 +3096,7 @@ function openPlanet(p) {
   setInfo(p);
   if (p.state === 'done') { showHint(''); showCard(p); return; }
   $('panel').style.display = 'block'; setTab('env'); updatePanel(); renderLog();
+  if ((needsCare(p) || quickHTML(p)) && !(player.tut >= 0)) setMin(false);   // 気配が外れている星は、気配（ととのえる一手）を開いたまま迎える（第50版）
   showHint(p.state === 'creating' && records.length === 0 ? '御業で星を整えてから、時を流そう<br><span style="font-size:12.5px;opacity:.75">5つの気配が揃うほど、命が生まれやすい</span>' : '');
 }
 function setInfo(p) {
