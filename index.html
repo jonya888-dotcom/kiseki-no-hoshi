@@ -159,7 +159,7 @@
   #nav button.on::before{content:'';position:absolute;top:5px;width:4px;height:4px;border-radius:50%;background:#f4d68c;box-shadow:0 0 8px #f4d68c}
   #nav button:active svg{transform:scale(.9)}
   #nav .cnt{position:absolute;top:6px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e8925a;color:#1a1020;font:600 11px/17px sans-serif;font-style:normal;text-align:center;box-shadow:0 0 6px rgba(255,170,110,.6)}
-  #nextCare{pointer-events:auto;margin-top:6px;align-items:center;gap:6px;max-width:100%;padding:5px 12px;min-height:30px;font-size:12px;border-radius:15px;color:#ffc79a;border:1px solid rgba(255,170,110,.5);background:rgba(40,22,18,.6);white-space:nowrap;overflow:hidden;box-sizing:border-box}
+  #nextCare{pointer-events:auto;margin-top:6px;align-items:center;gap:6px;max-width:calc(100vw - 28px);padding:5px 12px;min-height:30px;font-size:12px;border-radius:15px;color:#ffc79a;border:1px solid rgba(255,170,110,.5);background:rgba(40,22,18,.6);white-space:nowrap;overflow:hidden;box-sizing:border-box}
   #nextCare span{color:#f3e9da;overflow:hidden;text-overflow:ellipsis}
   #nextCare em{font-style:normal;opacity:.65;font-size:11px}
   #nav .dot2{position:absolute;top:9px;right:calc(50% - 17px);min-width:8px;height:8px;border-radius:4px;background:#ffb36b;box-shadow:0 0 6px #ffb36b}
@@ -295,19 +295,23 @@
   .g .w{font-size:12.5px;letter-spacing:.04em;color:#ffc79a;min-height:18px}
   .g .w.ok{color:#bfe8c8;opacity:.8}.g .w.none{color:inherit;opacity:.5}
   #log{font-size:12.5px;opacity:.75;line-height:1.7;margin-top:8px;min-height:18px}
-  #quick:empty{display:none}
-  #quick{margin-top:10px;border-top:1px solid rgba(255,255,255,.08);padding-top:8px}
-  #quick .qaH{display:flex;justify-content:space-between;font-size:11px;opacity:.6;letter-spacing:.12em;margin-bottom:4px}
-  #quick .qaH span{color:#e8d9a8;letter-spacing:0}
-  #quick .qa{display:flex;align-items:center;gap:8px;margin:6px 0}
-  #quick .ql{flex:none;width:6.2em;font-size:12px;color:#ffc79a;white-space:nowrap}
-  #quick .ql .ic{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
-  #quick .qb{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  #quick button{min-height:40px;padding:4px 6px;font-size:12px;line-height:1.3;border-radius:10px}
-  #quick button small{display:block;font-size:10.5px;margin-top:1px}
-  #quick button small i{font-style:normal;margin:0 2px;white-space:nowrap}
-  #quick button small i.up{color:#9fe3b4} #quick button small i.dn{color:#ffb27a}
-  #quick button small .ic{width:11px;height:11px;vertical-align:-1px}
+  #gauges .g.fix{cursor:pointer;border-radius:10px}
+  #gauges .g.fix .w{text-decoration:underline dotted rgba(255,199,154,.5);text-underline-offset:4px}
+  #gauges .g.qaOn{background:rgba(255,170,110,.08);box-shadow:0 0 0 6px rgba(255,170,110,.08)}
+  #qaPop{position:fixed;z-index:20;display:none;width:min(300px,calc(100vw - 20px));box-sizing:border-box;padding:10px 12px 12px;border-radius:14px;
+    background:rgba(18,16,30,.97);border:1px solid rgba(255,170,110,.45);box-shadow:0 8px 28px rgba(0,0,0,.55)}
+  #qaPop::after{content:'';position:absolute;left:calc(var(--ax) - 7px);top:-7px;width:12px;height:12px;background:rgba(18,16,30,.97);border-left:1px solid rgba(255,170,110,.45);border-top:1px solid rgba(255,170,110,.45);transform:rotate(45deg)}
+  #qaPop.up::after{top:auto;bottom:-7px;transform:rotate(225deg)}
+  #qaPop .qaH{display:flex;align-items:center;gap:4px;font-size:12.5px;color:#ffc79a;margin-bottom:8px}
+  #qaPop .qaH .ic{width:15px;height:15px}
+  #qaPop .qaH span{margin-left:auto;color:#e8d9a8;font-size:11.5px}
+  #qaPop .qb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #qaPop .qn{font-size:12px;opacity:.75;line-height:1.7}
+  #qaPop button{min-height:44px;padding:4px 6px;font-size:12.5px;line-height:1.3;border-radius:10px}
+  #qaPop button small{display:block;font-size:10.5px;margin-top:2px}
+  #qaPop button small i{font-style:normal;margin:0 2px;white-space:nowrap}
+  #qaPop button small i.up{color:#9fe3b4} #qaPop button small i.dn{color:#ffb27a}
+  #qaPop button small .ic{width:11px;height:11px;vertical-align:-1px}
   .powerRow{font-size:12px;opacity:.92;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}
   .powerRow b{font-weight:400;color:#e8d9a8}
   .powerRow>span,.powerRow>b{white-space:nowrap}
@@ -572,9 +576,10 @@
 
 <div id="hud">
   <div><button id="btnBack">← 星系へ</button><div id="info"></div><button id="nextCare" style="display:none"></button></div>
-  <div id="btns"><button id="btnInbox" aria-label="知らせ">✉<em>知らせ</em><span id="inboxBadge"></span></button><button id="btnDev" aria-label="装置" style="display:none">⚙</button><button id="btnSpeed" aria-label="時の速さ"><b id="spdLabel">1億年</b><em>1日に</em></button><button id="btnRec" aria-label="記録" style="display:none">☰</button><button id="btnSnd" aria-label="音"><b id="sndIcon">♪</b><em>音</em></button></div>
+  <div id="btns"><button id="btnGround2" class="btnGround" aria-label="地上を眺める" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 19l6.5-10 4 6 2.5-3.5L21.5 19z"/><path d="M7.4 11.5l1.6 1.2 1.4-1"/><circle cx="17.5" cy="6" r="1.6"/></svg><em>地上</em></button><button id="btnInbox" aria-label="知らせ">✉<em>知らせ</em><span id="inboxBadge"></span></button><button id="btnDev" aria-label="装置" style="display:none">⚙</button><button id="btnSpeed" aria-label="時の速さ"><b id="spdLabel">1億年</b><em>1日に</em></button><button id="btnRec" aria-label="記録" style="display:none">☰</button><button id="btnSnd" aria-label="音"><b id="sndIcon">♪</b><em>音</em></button></div>
 </div>
 <div id="hint"></div>
+<div id="qaPop"></div>
 <div id="coach"><div class="chHead"><span id="chStep"></span><button id="chSkip">案内をとばす</button></div><div id="chText"></div><button id="chOk" class="primary" style="display:none;width:100%;margin-top:10px">わかった</button></div>
 
 <button id="btnLastSys" style="display:none"></button>
@@ -611,10 +616,8 @@
       <div class="g" data-k="stab"><div class="l">安定</div><span class="b"><i></i></span><div class="w"></div></div>
       <div class="g" data-k="life"><div class="l">命</div><span class="b"><i></i></span><div class="w"></div></div>
     </div>
-    <div id="quick"></div>
     <div id="nbr" style="font-size:12.5px;line-height:1.7;margin-top:8px"></div>
     <div id="log"></div>
-    <button class="btnGround" style="width:100%;margin-top:8px;padding:8px;font-size:13px;min-height:36px">地上を眺める</button>
   </div>
   <div id="tabStatus" style="display:none"></div>
   <div id="tabChron" style="display:none"></div>
@@ -867,6 +870,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 51, d: '2026-12-11', s: 'ととのえる一手は、外れている気配を押すと吹き出しで出るようにした。地上を眺めるは右上のボタンに移した。気配のパネルが低くなり、御業の光がよく見える' },
   { v: 50, d: '2026-12-11', s: '手当ての要る星の数を、下の「星たち」に出すようにした。星の画面から、次の手当ての星へまっすぐ行けるようにした。気配が外れている星は、気配のパネルを開いたまま迎えるようにした' },
   { v: 49, d: '2026-12-11', s: '星の画面でも、下のメニューを出すようにした。「気配」で外れている気配の下に、効く御業をそのまま押せるボタンを出す' },
   { v: 48, d: '2026-12-11', s: '星たちで、いまの様子（手当て・判定まえ・命が育つ・文明 など）ごとに絞りこめるようにした。時や歩みの進んだ順、星系ごとにも並べかえられる' },
@@ -983,7 +987,7 @@ function layout(ease) {
   if (layoutView !== null && layoutView !== view) {
     // 星や星系、地上を開いたときは、メニューを閉じた状態から始める（眺めるのが先、操作したいときに開く）
     const v = view;
-    if (AUTO_MIN.includes(v)) queueMicrotask(() => { if (view === v && !placing && !searching && !(player.tut >= 0) && !(v === 'planet' && cur && (awaits(cur) || needsCare(cur) || quickHTML(cur)))) { setMin(true); layout(); } });   // 問いや祈りが待っている星は、カードを開いたまま
+    if (AUTO_MIN.includes(v)) queueMicrotask(() => { if (view === v && !placing && !searching && !(player.tut >= 0) && !(v === 'planet' && cur && (awaits(cur) || needsCare(cur) || hasOff(cur)))) { setMin(true); layout(); } });   // 問いや祈りが待っている星は、カードを開いたまま
     else if (minimized) { minimized = false; document.body.classList.remove('min'); }
   }
   CX = W / 2; const m = minimized;
@@ -1040,6 +1044,7 @@ function easeLayout() {
 }
 const AUTO_MIN = ['system', 'planet', 'ground'];
 function setMin(on) {
+  if (on && qaK) hideQa();
   if (on) updatePeek();
   if (minimized === on) return;
   minimized = on; document.body.classList.toggle('min', on); layout(true);
@@ -1686,6 +1691,8 @@ function navSync(force) {
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.nav === k));
   const dot = $('nav').querySelector('[data-nav=rec] .dot2'); const needQ = (player.quests || []).length && !player.questSeen;
   if (!dot && needQ) $('nav').querySelector('[data-nav=rec]').insertAdjacentHTML('beforeend', '<i class="dot2"></i>'); else if (dot && !needQ) dot.remove();
+  const gb = $('btnGround2'), gd = view === 'planet' && cur && !cur.gas && !replay && !picking ? 'flex' : 'none'; if (gb.style.display !== gd) gb.style.display = gd;   // 地上を眺める（第51版から右上）
+  if (qaK && (view !== 'planet' || minimized || tab !== 'env')) hideQa();
   // 手当ての要る星の数を「星たち」に（第50版）
   const sb = $('nav').querySelector('[data-nav=stars]'), nc = player.tut >= 0 ? 0 : starOrder().filter(needsCare).length; let cn = sb.querySelector('.cnt');
   if (nc && !cn) { sb.insertAdjacentHTML('beforeend', '<i class="cnt"></i>'); cn = sb.querySelector('.cnt'); }
@@ -3096,7 +3103,7 @@ function openPlanet(p) {
   setInfo(p);
   if (p.state === 'done') { showHint(''); showCard(p); return; }
   $('panel').style.display = 'block'; setTab('env'); updatePanel(); renderLog();
-  if ((needsCare(p) || quickHTML(p)) && !(player.tut >= 0)) setMin(false);   // 気配が外れている星は、気配（ととのえる一手）を開いたまま迎える（第50版）
+  if ((needsCare(p) || hasOff(p)) && !(player.tut >= 0)) setMin(false);   // 気配が外れている星は、気配（ととのえる一手）を開いたまま迎える（第50版）
   showHint(p.state === 'creating' && records.length === 0 ? '御業で星を整えてから、時を流そう<br><span style="font-size:12.5px;opacity:.75">5つの気配が揃うほど、命が生まれやすい</span>' : '');
 }
 function setInfo(p) {
@@ -3138,6 +3145,7 @@ $('btnBack').addEventListener('click', ev => {
   if (to === 'galaxy') openGalaxy(); else if (to === 'planet') openPlanet(cur); else { sys = sys || (cur && cur.sy); showSystem(); }
 });
 function setTab(t) {
+  if (qaK) hideQa();
   tab = t;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   $('tabEnv').style.display = t === 'env' ? 'block' : 'none';
@@ -3208,8 +3216,10 @@ function updatePanel() {
     // 第43版：帯（ほどよい範囲）の上に、今の位置を点で。ほどよいときは ✓ だけ、外れたときだけ言葉を出す
     const ok = isGood(k, v[k]);
     g.querySelector('i').style.left = (Math.max(0.02, Math.min(0.98, v[k])) * 100) + '%';
-    const w = g.querySelector('.w'); w.textContent = ok ? '✓' : word(k, v[k]); w.className = 'w' + (ok ? ' ok' : '');
-    g.classList.toggle('ng', !ok); g.classList.toggle('ok', ok); g.dataset.tip = `${GNAME[k]}：${word(k, v[k])}`;
+    const fixable = !ok && !p.gas && p.state !== 'done';   // 外れている気配は、押すと「ととのえる一手」の吹き出し（第51版）
+    const w = g.querySelector('.w'); w.textContent = ok ? '✓' : word(k, v[k]) + (fixable ? ' ›' : ''); w.className = 'w' + (ok ? ' ok' : '');
+    g.classList.toggle('ng', !ok); g.classList.toggle('ok', ok); g.classList.toggle('fix', fixable);
+    if (fixable) delete g.dataset.tip; else g.dataset.tip = `${GNAME[k]}：${word(k, v[k])}`;
   });
   renderPower(p);
   document.querySelectorAll('[data-act]').forEach(b => { b.disabled = p.power <= 0 || p.state === 'done' || (b.dataset.act === 'moon' && p.moon) || (b.dataset.act === 'ring' && (p.ring || rankLv() < 1)); });
@@ -3223,7 +3233,6 @@ function updatePanel() {
     sm.innerHTML = pv ? `<span class="pv">${pv}</span>${ACT_NOTE[a] ? `<span class="nt">${ACT_NOTE[a]}</span>` : a === 'tilt' ? `<span class="nt">いま ${Math.round(p.tilt * 90)}°</span>` : ''}` : (a === 'tilt' ? `いま ${Math.round(p.tilt * 90)}°` : b.dataset.desc);
   });
   $('btnStart').style.display = p.state === 'creating' ? 'block' : 'none';
-  setHTML($('quick'), quickHTML(p));
   setHTML($('nbr'), nbrHTML(p));
   const ev = p.events[0];
   $('event').style.display = ev ? 'block' : 'none';
@@ -3235,33 +3244,46 @@ function updatePanel() {
 const QA_ACTS = ['orbitIn', 'orbitOut', 'tilt', 'spinUp', 'spinDown', 'core', 'moon', 'comet', 'volcano', 'asteroid', 'cloud', 'raise', 'sink'];
 const ACT_NAME = { orbitIn: '軌道を内へ', orbitOut: '軌道を外へ', tilt: '地軸を傾ける', spinUp: '自転を速める', spinDown: '自転を遅める', core: '核を揺らす', moon: '月を授ける',
   comet: '彗星を呼ぶ', volcano: '火山を起こす', asteroid: '小惑星をぶつける', cloud: '雲を呼ぶ', raise: '大地を隆起', sink: '大地を沈める' };
-function quickHTML(p) {
-  if (!p || p.gas || p.state === 'done') return '';
-  const v0 = vals(p), offK = KI.filter(k => offGood(k, v0[k]) > 0.001).sort((a, b) => offGood(b, v0[b]) - offGood(a, v0[a])).slice(0, 3);   // 外れの大きい3つまで
-  if (!offK.length) return '';
-  const res = {};
+const hasOff = p => !!p && !p.gas && p.state !== 'done' && KI.some(k => offGood(k, vals(p)[k]) > 0.001);
+// その気配について、EFF で試していちばん効く御業を2つまで（ほかの気配を悪くするものは減点）
+function qaBest(p, k) {
+  const v0 = vals(p), out = [];
   for (const a of QA_ACTS) {
     if (a === 'moon' && p.moon) continue;
     const keep = { r: p.r, tilt: p.tilt, spin: p.spin, mag: p.mag, moon: p.moon, ring: p.ring, envT: p.envT };
     p.envT = { ...p.envT }; EFF[a](p); const v1 = vals(p); Object.assign(p, keep);
-    res[a] = v1;
+    const gain = offGood(k, v0[k]) - offGood(k, v1[k]);
+    const pen = KI.filter(j => j !== k).reduce((s, j) => s + Math.max(0, offGood(j, v1[j]) - offGood(j, v0[j])), 0) + (a === 'asteroid' && p.fate && p.fate.life ? 0.1 : 0);
+    if (gain > 0.005 && gain - 1.5 * pen > 0) out.push([a, gain - 1.5 * pen]);
   }
-  const rows = offK.map(k => {
-    const low = v0[k] < GOOD_LO, W = low ? { temp: '低い', water: '少ない', air: '薄い', mag: '弱い', stab: '不安定' }[k] : { temp: '高い', water: '多い', air: '濃い' }[k];
-    const best = QA_ACTS.filter(a => res[a]).map(a => {
-      const v1 = res[a], gain = offGood(k, v0[k]) - offGood(k, v1[k]);
-      const pen = KI.filter(j => j !== k).reduce((s, j) => s + Math.max(0, offGood(j, v1[j]) - offGood(j, v0[j])), 0) + (a === 'asteroid' && p.fate && p.fate.life ? 0.1 : 0);
-      return [a, gain - 1.5 * pen, gain];
-    }).filter(x => x[2] > 0.005 && x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 2);
-    if (!best.length) return '';
-    return `<div class="qa"><span class="ql">${icon(k)}${GNAME[k]}が${W}</span><span class="qb">${best.map(([a]) => `<button data-qa="${a}" ${p.power <= 0 ? 'disabled' : ''}>${ACT_NAME[a]}<small>${actPreview(p, a)}</small></button>`).join('')}</span></div>`;
-  }).join('');
-  return rows ? `<div class="qaH">ととのえる一手<span>◆${p.power}</span></div>` + rows : '';
+  return out.sort((x, y) => y[1] - x[1]).slice(0, 2).map(x => x[0]);
 }
-$('quick').addEventListener('click', e => {
+let qaK = null;
+function hideQa() { $('qaPop').style.display = 'none'; qaK = null; document.querySelectorAll('#gauges .g.qaOn').forEach(g => g.classList.remove('qaOn')); }
+function openQa(g) {
+  const p = cur, k = g.dataset.k, v = vals(p)[k], pop = $('qaPop');
+  if (qaK === k) { hideQa(); return; }
+  hideQa(); qaK = k; g.classList.add('qaOn');
+  const low = v < GOOD_LO, W = low ? { temp: '低い', water: '少ない', air: '薄い', mag: '弱い', stab: '不安定' }[k] : { temp: '高い', water: '多い', air: '濃い' }[k];
+  const best = qaBest(p, k);
+  pop.innerHTML = `<div class="qaH">${icon(k)}${GNAME[k]}が${W}<span>◆${p.power}</span></div>` + (best.length
+    ? `<div class="qb">${best.map(a => `<button data-qa="${a}" ${p.power <= 0 ? 'disabled' : ''}>${ACT_NAME[a]}<small>${actPreview(p, a)}</small></button>`).join('')}</div>`
+    : '<div class="qn">いまは、よく効く御業がない。ほかの気配を整えると、変わるかもしれない</div>');
+  pop.style.display = 'block';
+  const r = g.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  const left = Math.max(10, Math.min(innerWidth - pw - 10, r.left + r.width / 2 - pw / 2));
+  const above = r.top - ph - 10 > 60; pop.classList.toggle('up', above);
+  pop.style.left = left + 'px'; pop.style.top = (above ? r.top - ph - 8 : r.bottom + 8) + 'px';
+  pop.style.setProperty('--ax', (r.left + r.width / 2 - left) + 'px');
+}
+$('gauges').addEventListener('click', e => { const g = e.target.closest('.g.fix'); if (g && cur) { e.stopPropagation(); openQa(g); } });
+$('qaPop').addEventListener('click', e => {
+  e.stopPropagation();
   const b = e.target.closest('[data-qa]'); if (!b || b.disabled) return;
-  const t = document.querySelector(`#tabStar [data-act="${b.dataset.qa}"], #tabWorld [data-act="${b.dataset.qa}"]`); if (t && !t.disabled) t.click();
+  const t = document.querySelector(`#tabStar [data-act="${b.dataset.qa}"], #tabWorld [data-act="${b.dataset.qa}"]`);
+  hideQa(); if (t && !t.disabled) t.click();
 });
+document.addEventListener('click', e => { if (qaK && !e.target.closest('#qaPop, #gauges .g.fix')) hideQa(); });
 function updateTime() {
   const p = cur; if (!p) return;
   if (p.state === 'creating') { $('tAge').textContent = 'まだ時は流れていない'; $('tLeft').textContent = `時を流すと、結果まで ${fmtLeft(TOTAL)}`; return; }
