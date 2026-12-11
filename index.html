@@ -249,6 +249,13 @@
   #labBtns button{padding:8px 4px;letter-spacing:.03em;white-space:nowrap}
   .row2 button{padding:8px 8px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* 星の画面 */
+  /* 気配と御業のパネルは、どのタブでも同じ高さ（メニューと合わせて画面の下2/5ほど）。入りきらない分は中でスクロール（第52版） */
+  #panel{height:max(236px,calc(40dvh - var(--navTop) - 10px));box-sizing:border-box;overflow:hidden!important}
+  #pIn{display:flex;flex-direction:column;height:calc(100% - 16px)}
+  #pIn>#ptime,#pIn>#tabs,#pIn>#btnStart{flex:none}
+  #pBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:0 6px 6px;-webkit-overflow-scrolling:touch}
+  #pBody.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}   /* 下にまだ続きがあるときは、うすく消えて見せる */
+  #btnStart{margin-top:8px}
   #ptime{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;font-size:13px;margin-bottom:8px}
   #ptime b,#ptime span{white-space:nowrap}   /* 言葉の途中で折り返さない。入りきらなければ右側を次の行へ */
   #ptime b{font-weight:400;font-size:15.5px;letter-spacing:.1em}
@@ -603,10 +610,11 @@
   <div class="row2"><button id="apBack">戻る</button><button id="apPlace" class="primary">この原石を置く</button></div>
 </div>
 
-<div id="panel" class="sheet">
+<div id="panel" class="sheet"><div id="pIn">
   <div id="ptime"><b id="tAge"></b><span id="tLeft"></span></div>
-  <div id="event"></div>
   <div id="tabs"><button data-tab="env" class="on">気配</button><button data-tab="status">ようす</button><button data-tab="star">星を動かす</button><button data-tab="world">環境を変える</button><button data-tab="chron">年表</button></div>
+  <div id="pBody">
+  <div id="event"></div>
   <div id="tabEnv">
     <div id="gauges">
       <div class="g" data-k="temp"><div class="l">温度</div><span class="b"><i></i></span><div class="w"></div></div>
@@ -645,8 +653,9 @@
       <button data-act="sink">大地を沈める<small>海が広がる</small></button>
     </div>
   </div>
+  </div>
   <button id="btnStart" class="primary">時を流す</button>
-</div>
+</div></div>
 
 <div id="lab" class="sheet">
   <h3><span>ラボ<i class="ii" data-tip="台の上の原石は、撫でると鑑定できる。<br>2つ選ぶと混ぜられ、1つ選ぶと砕いて星のかけらにできる">?</i></span><span id="labShards"></span></h3>
@@ -870,6 +879,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 52, d: '2026-12-11', s: '気配と御業のパネルを低くし、どのタブでも同じ高さにそろえた。入りきらないときは、パネルの中でスクロールできる' },
   { v: 51, d: '2026-12-11', s: 'ととのえる一手は、外れている気配を押すと吹き出しで出るようにした。地上を眺めるは右上のボタンに移した。気配のパネルが低くなり、御業の光がよく見える' },
   { v: 50, d: '2026-12-11', s: '手当ての要る星の数を、下の「星たち」に出すようにした。星の画面から、次の手当ての星へまっすぐ行けるようにした。気配が外れている星は、気配のパネルを開いたまま迎えるようにした' },
   { v: 49, d: '2026-12-11', s: '星の画面でも、下のメニューを出すようにした。「気配」で外れている気配の下に、効く御業をそのまま押せるボタンを出す' },
@@ -3145,6 +3155,7 @@ $('btnBack').addEventListener('click', ev => {
   if (to === 'galaxy') openGalaxy(); else if (to === 'planet') openPlanet(cur); else { sys = sys || (cur && cur.sy); showSystem(); }
 });
 function setTab(t) {
+  if ($('pBody')) $('pBody').scrollTop = 0;
   if (qaK) hideQa();
   tab = t;
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
@@ -3276,6 +3287,9 @@ function openQa(g) {
   pop.style.left = left + 'px'; pop.style.top = (above ? r.top - ph - 8 : r.bottom + 8) + 'px';
   pop.style.setProperty('--ax', (r.left + r.width / 2 - left) + 'px');
 }
+function pMore() { const b = $('pBody'); b.classList.toggle('more', b.scrollTop + b.clientHeight < b.scrollHeight - 4); }
+$('pBody').addEventListener('scroll', () => { pMore(); if (qaK) hideQa(); }, { passive: true });
+setInterval(() => { if (view === 'planet') pMore(); }, 500);
 $('gauges').addEventListener('click', e => { const g = e.target.closest('.g.fix'); if (g && cur) { e.stopPropagation(); openQa(g); } });
 $('qaPop').addEventListener('click', e => {
   e.stopPropagation();
