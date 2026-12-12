@@ -588,7 +588,7 @@
 
 <div id="hud">
   <div><button id="btnBack">← 星系へ</button><div id="info"></div><button id="nextCare" style="display:none"></button></div>
-  <div id="btns"><button id="btnGround2" class="btnGround" aria-label="地上を眺める" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 19l6.5-10 4 6 2.5-3.5L21.5 19z"/><path d="M7.4 11.5l1.6 1.2 1.4-1"/><circle cx="17.5" cy="6" r="1.6"/></svg><em>地上</em></button><button id="btnInbox" aria-label="知らせ">✉<em>知らせ</em><span id="inboxBadge"></span></button><button id="btnDev" aria-label="装置" style="display:none">⚙</button><button id="btnSpeed" aria-label="時の速さ"><b id="spdLabel">1億年</b><em>1日に</em></button><button id="btnRec" aria-label="記録" style="display:none">☰</button><button id="btnSnd" aria-label="音"><b id="sndIcon">♪</b><em>音</em></button></div>
+  <div id="btns"><button id="btnGround2" class="btnGround" aria-label="地上を眺める" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 19l6.5-10 4 6 2.5-3.5L21.5 19z"/><path d="M7.4 11.5l1.6 1.2 1.4-1"/><circle cx="17.5" cy="6" r="1.6"/></svg><em>地上</em></button><button id="btnInbox" aria-label="知らせ">✉<em>知らせ</em><span id="inboxBadge"></span></button><button id="btnDev" aria-label="装置" style="display:none">⚙</button><button id="btnSpeed" aria-label="時の速さ"><b id="spdLabel">1億年</b><em>1日に</em></button><button id="btnRec" aria-label="記録" style="display:none">☰</button><button id="btnSnd" aria-label="音" style="display:none"><b id="sndIcon">♪</b><em>音</em></button></div>
 </div>
 <div id="hint"></div>
 <div id="qaPop"></div>
@@ -767,11 +767,10 @@
     <div style="display:grid;gap:6px"><button id="cqA0" style="font-size:13.5px"></button><button id="cqA1" style="font-size:13.5px"></button></div>
   </div>
   <div id="cardPray" style="font-size:12.5px;line-height:1.7;opacity:.85;margin:6px 0"></div>
-  <div class="row3"><button class="btnGround">地上を眺める</button><button id="btnReplay">創世の記憶</button><button class="chrOpen">年表</button></div>
+  <div class="row2"><button id="btnReplay">創世の記憶</button><button class="chrOpen">年表</button></div>
   <div id="cardRelic" style="font-size:12.5px;line-height:1.7;opacity:.85;margin:2px 0 6px"></div>
   <div class="row2" id="cardRelicBtns" style="margin-bottom:8px"><button id="btnRelic">名残を持ち帰る</button><button id="btnReturn">星を原石に還す</button></div>
   <button id="btnPray" class="primary" style="width:100%;margin-bottom:8px;display:none"></button>
-  <button id="btnCardBack" style="width:100%">星系に戻る</button>
 </div>
 
 <div id="starSel" class="overlay">
@@ -884,6 +883,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 54, d: '2026-12-13', s: '祈りが届いた星では、カードを畳んで星を見せるようにした。光の輪に触れると、祈りを受け取れる。結果のカードから重なっていたボタンを外し、右上の音のボタンはマイページだけにした。画面を移ると、説明の吹き出しが閉じるようにした' },
   { v: 53, d: '2026-12-11', s: '気配と御業のパネルは、上のつまみを指で押し上げると広がるようにした。中でスクロールできるときは、右に細い帯を出す' },
   { v: 52, d: '2026-12-11', s: '気配と御業のパネルを低くし、どのタブでも同じ高さにそろえた。入りきらないときは、パネルの中でスクロールできる' },
   { v: 51, d: '2026-12-11', s: 'ととのえる一手は、外れている気配を押すと吹き出しで出るようにした。地上を眺めるは右上のボタンに移した。気配のパネルが低くなり、御業の光がよく見える' },
@@ -1001,9 +1001,10 @@ function layout(ease) {
   const noNav = NO_NAV.includes(view); document.body.classList.toggle('noNav', noNav);
   const H = innerHeight - (noNav ? 0 : NAV_H * 0.6);
   if (layoutView !== null && layoutView !== view) {
+    hideTip();
     // 星や星系、地上を開いたときは、メニューを閉じた状態から始める（眺めるのが先、操作したいときに開く）
     const v = view;
-    if (AUTO_MIN.includes(v)) queueMicrotask(() => { if (view === v && !placing && !searching && !(player.tut >= 0) && !(v === 'planet' && cur && (awaits(cur) || needsCare(cur) || hasOff(cur)))) { setMin(true); layout(); } });   // 問いや祈りが待っている星は、カードを開いたまま
+    if (AUTO_MIN.includes(v)) queueMicrotask(() => { if (view === v && !placing && !searching && !(player.tut >= 0) && !(v === 'planet' && cur && ((cur.cv && cur.cv.q >= 0 && cur.state === 'done') || needsCare(cur) || hasOff(cur)))) { setMin(true); layout(); } });   // 問いや祈りが待っている星は、カードを開いたまま
     else if (minimized) { minimized = false; document.body.classList.remove('min'); }
   }
   CX = W / 2; const m = minimized;
@@ -1072,7 +1073,7 @@ function updatePeek() {
   else if (view === 'planet' && cur) {
     if (cur.state === 'creating') { t = '御業をかけて、時を流す'; act = true; }
     else if (cur.state === 'running') { t = cur.events.length ? `気配と御業　⚠ ${(EVENTS.find(e => e.id === cur.events[0].id) || { name: '出来事' }).name}` : '気配と御業'; act = cur.events.length > 0; }
-    else { t = '星の記録'; act = cur.prayers > 0 || !!(cur.cv && cur.cv.q >= 0); if (act) t = cur.cv && cur.cv.q >= 0 ? '星の記録　✧ 問いが届いている' : '星の記録　✧ 祈りが届いている'; }
+    else { t = '星の記録'; act = cur.prayers > 0 || !!(cur.cv && cur.cv.q >= 0); if (act) t = cur.cv && cur.cv.q >= 0 ? '星の記録　✧ 問いが届いている' : '✧ 祈りが届いている　光の輪に触れよう'; }
   }
   else if (view === 'ground') t = 'この場所のこと・星へ戻る';
   else if (view === 'appraise') t = '鑑定';
@@ -1701,9 +1702,11 @@ addEventListener('pagehide', save);
 
 function setNav(on, active) { navSync(active); }
 // 今いる場所に合わせて、下のタブの光る位置を決める
+let navK = null;
 function navSync(force) {
   const k = force && force !== 'dev' ? force : $('mypage').style.display === 'block' ? 'me' : $('records').style.display === 'block' ? 'rec' : $('starsPage').style.display === 'block' ? 'stars' :
     view === 'lab' ? 'lab' : $('vaultSheet').style.display === 'block' || (view === 'appraise' && returnTo === 'galaxy') ? 'vault' : 'galaxy';
+  if (k !== navK) { navK = k; hideTip(); }   // 画面を移ったら、説明の吹き出しを閉じる（第54版）
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.nav === k));
   const dot = $('nav').querySelector('[data-nav=rec] .dot2'); const needQ = (player.quests || []).length && !player.questSeen;
   if (!dot && needQ) $('nav').querySelector('[data-nav=rec]').insertAdjacentHTML('beforeend', '<i class="dot2"></i>'); else if (dot && !needQ) dot.remove();
@@ -3616,7 +3619,7 @@ function showCard(p) {
       (nextTxt ? `<div style="font-size:12px;opacity:.7;margin-top:6px">${nextTxt}</div>` : '');
   }
   const civLine = !cv ? '' : cv.ship ? `<br>✦ 船が${galaxy.systems[cv.ship.to].name}へ向かっている（着くまで ${fmtReal(cv.ship.left)}）` : cv.fate === 'arrived' ? '<br>✦ この星の民は、星の海を渡った' : cv.fate === 'earth' ? '<br>✦ 大地の民：この星と共に生きている' : '';
-  $('cardPray').innerHTML = !p.fate.civ ? '' : (p.prayers > 0 ? '住人たちが、空の向こうのあなたに祈っている。星を回して、光の輪を探してみよう' : `次の祈りまで ${fmtReal(PRAY_H - (p.prayT || 0))}`) + civLine;
+  $('cardPray').innerHTML = !p.fate.civ ? '' : (p.prayers > 0 ? '住人たちが、空の向こうのあなたに祈っている。星を回して光の輪を探し、触れると受け取れる' : `次の祈りまで ${fmtReal(PRAY_H - (p.prayT || 0))}`) + civLine;
   $('btnReplay').style.display = p.gas ? 'none' : '';
   // 滅んだ星・命の生まれなかった星：名残を持ち帰る／星を原石に還す
   const dead = !p.gas && !isLife, ext = p.fate.kind === 'extinct';
@@ -3691,10 +3694,9 @@ $('btnPray').addEventListener('click', () => {
   showMsg('祈りを受け取った', `住人たちは、空の向こうに誰かがいると信じている　星のかけら +${gain}`, 4.5);
   showCard(p);
 });
-$('btnCardBack').addEventListener('click', () => { returnArm = false; showSystem(); });
 
 // ---------- 地上を眺める ----------
-let picking = false, G = null;
+let picking = false, G = null, prayAt = null;
 document.querySelectorAll('.btnGround').forEach(b => b.addEventListener('click', () => {
   if (!cur || cur.gas) return;
   picking = true; setMin(true); showMsg('眺めたい場所を選ぼう', '指で回して、タップする');
@@ -3957,7 +3959,7 @@ function openStarSelect() {
 
 
 // ---------- UI 共通 ----------
-function hideSheets() { if (replay && !replay.starting) { const r2 = replay; replay = null; r2.p.env = { ...r2.env }; r2.p.sea = seaLevel(r2.p); delete r2.p.rp; $('replayCap').style.display = 'none'; $('peek').style.display = ''; } setMin(false); placing = null; for (const id of ['groundBar', 'tray', 'appraise', 'panel', 'card', 'starInfo', 'galInfo', 'devices', 'searchBar', 'placeBar', 'lab', 'vaultSheet', 'welcome', 'waitSheet']) $(id).style.display = 'none'; }
+function hideSheets() { hideTip(); if (replay && !replay.starting) { const r2 = replay; replay = null; r2.p.env = { ...r2.env }; r2.p.sea = seaLevel(r2.p); delete r2.p.rp; $('replayCap').style.display = 'none'; $('peek').style.display = ''; } setMin(false); placing = null; for (const id of ['groundBar', 'tray', 'appraise', 'panel', 'card', 'starInfo', 'galInfo', 'devices', 'searchBar', 'placeBar', 'lab', 'vaultSheet', 'welcome', 'waitSheet']) $(id).style.display = 'none'; }
 // ---------- 恒星のスペック ----------
 function starSpecHTML(S, sy) {
   const rows = [['表面温度', S.K], ['明るさ', S.lum], ['大きさ', S.rad], ['重さ', S.mass], ['寿命', S.life],
@@ -4088,6 +4090,7 @@ cv.addEventListener('pointerup', e => {
     }
   }
   if ((view === 'appraise' || view === 'lab') && mode === 'rub') used = true;
+  if (view === 'planet' && tap && !picking && prayAt && cur && cur.prayers > 0 && Math.hypot(e.clientX - prayAt[0], e.clientY - prayAt[1]) < prayAt[2] + 30) { used = true; $('btnPray').click(); }
   if (view === 'planet' && tap && picking) { used = true; const i = pickVertex(e.clientX, e.clientY); picking = false; showMsg(''); if (i >= 0) openGround(cur, i); else setMin(false); }
   if (tap && !used && ptrs.size === 0) setMin(!minimized);
   if (ptrs.size === 0) { mode = null; downHit = null; }
@@ -4793,8 +4796,10 @@ function draw(time) {
         }
       }
     }
+    prayAt = null;
     if (p.prayers > 0 && p.lifeSeed >= 0 && PZ[p.lifeSeed] > 0.15) {   // 祈りの印：命が生まれた場所に、光の輪が描かれる
       const sx = CX + PX[p.lifeSeed] * Rs, sy2 = CY - PY[p.lifeSeed] * Rs, rr = Rs * 0.11 * (0.6 + 0.4 * PZ[p.lifeSeed]), pu = 0.6 + 0.4 * Math.sin(time * 0.004);
+      prayAt = [sx, sy2, rr];   // 触れると祈りを受け取れる（第54版）
       glowDisk(sx, sy2, 0, rr * 2.2, '255,225,150', 0.35 * pu);
       for (let k = 0; k < 12; k++) { const a = k / 12 * 6.2832 + time * 0.0003; ctx.fillStyle = `rgba(255,236,180,${0.9 * pu})`; ctx.beginPath(); ctx.arc(sx + Math.cos(a) * rr, sy2 + Math.sin(a) * rr * PZ[p.lifeSeed], 1.6, 0, 6.2832); ctx.fill(); }
     }
