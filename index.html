@@ -26,8 +26,8 @@
   /* 銀河・星系の名前はタップで変えられる */
   #info .rn,#info [data-tip]{pointer-events:auto;cursor:pointer}
   #info .nw{white-space:nowrap}
-  .rnIco{font-size:12px;opacity:.45;margin-left:6px;letter-spacing:0}
-  #giRename{border:0;background:none;min-height:36px;min-width:36px;padding:0 8px;margin:-10px 0;font-size:13px;opacity:.5;color:inherit}
+  .rnIco{font-size:12px;opacity:.65;margin-left:6px;letter-spacing:0}
+  #giRename{border:0;background:none;min-height:36px;min-width:36px;padding:0 8px;margin:-10px 0;font-size:13px;opacity:.7;color:inherit}
   #updBar{position:fixed;left:50%;top:calc(90px + env(safe-area-inset-top));transform:translateX(-50%);z-index:21;display:none;
     border-radius:999px;padding:8px 16px;font-size:13px;min-height:0;white-space:nowrap;background:#221f17;border:1px solid rgba(244,214,140,.6);color:#f4e6bc;box-shadow:0 0 18px rgba(244,214,140,.25)}
   #updBar b{font-weight:400;text-decoration:underline;text-underline-offset:3px}
@@ -95,7 +95,7 @@
   #records li.hasChr{cursor:pointer}
   .shortWarn{font-size:12.5px;line-height:1.6;color:#ffcf9e;border:1px solid rgba(255,190,130,.45);background:rgba(255,160,90,.08);border-radius:10px;padding:6px 10px;margin:0 0 8px}
   .chrIn{color:#e8d9a8;white-space:nowrap;padding:6px 0}
-  .chrLink{color:#e8d9a8;opacity:.8;white-space:nowrap}
+  .chrLink{color:#e8d9a8;opacity:.95;white-space:nowrap}
   #tutBook{z-index:20;background:rgba(5,6,13,.82);display:none}
   #tutBook .rnCard{min-height:210px;display:flex;flex-direction:column}
   #tbText{flex:1;font-size:14.5px;line-height:1.7;margin:6px 0 14px}
@@ -122,7 +122,7 @@
   #btns #btnSpeed.fast{animation:fastGlow 2.4s ease-in-out infinite;border-color:rgba(255,200,130,.85)}
   #btns #btnSpeed.fast b{color:#ffd9a0}
   @keyframes fastGlow{50%{box-shadow:0 0 14px rgba(255,190,110,.55)}}
-  #btns button em{font-style:normal;font-size:9px;opacity:.6;letter-spacing:.05em;margin-top:2px}
+  #btns button em{font-style:normal;font-size:10px;opacity:.7;letter-spacing:.05em;margin-top:2px}
   #btnBack{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
   .sheet{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);
     width:min(95vw,400px);box-sizing:border-box;background:rgba(10,12,26,.82);border:1px solid rgba(255,255,255,.12);
@@ -152,14 +152,17 @@
     border:1px solid rgba(255,255,255,.09);border-bottom:0;box-shadow:0 -8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);
     -webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);z-index:9;max-width:520px;margin:0 auto}
   #nav button{position:relative;border:0;background:none;border-radius:16px;padding:0;min-height:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    font-size:10.5px;letter-spacing:.06em;line-height:1;color:rgba(214,218,236,.55);transition:color .25s}
+    font-size:10.5px;letter-spacing:.06em;line-height:1;color:rgba(214,218,236,.62);transition:color .25s;white-space:nowrap}
+  @media (max-width:360px){#nav button{font-size:9.8px;letter-spacing:0}}
   #nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s,filter .25s}
   #nav button.on{color:#f4e6bc}
   #nav button.on svg{transform:translateY(-1px);filter:drop-shadow(0 0 6px rgba(244,214,140,.55))}
   #nav button.on::before{content:'';position:absolute;top:5px;width:4px;height:4px;border-radius:50%;background:#f4d68c;box-shadow:0 0 8px #f4d68c}
   #nav button:active svg{transform:scale(.9)}
   #nav .cnt{position:absolute;top:6px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e8925a;color:#1a1020;font:600 11px/17px sans-serif;font-style:normal;text-align:center;box-shadow:0 0 6px rgba(255,170,110,.6)}
-  #nextCare{pointer-events:auto;margin-top:6px;align-items:center;gap:6px;max-width:calc(100vw - 28px);padding:5px 12px;min-height:30px;font-size:12px;border-radius:15px;color:#ffc79a;border:1px solid rgba(255,170,110,.5);background:rgba(40,22,18,.6);white-space:nowrap;overflow:hidden;box-sizing:border-box}
+  #nextCare{pointer-events:auto;margin-top:6px;align-items:center;gap:6px;max-width:calc(100vw - 28px);padding:5px 13px;min-height:36px;font-size:12.5px;border-radius:18px;color:#ffc79a;border:1px solid rgba(255,170,110,.5);background:rgba(40,22,18,.6);white-space:nowrap;overflow:hidden;box-sizing:border-box}
+  body.msgOn #nextCare{opacity:0;pointer-events:none}
+  #nextCare{transition:opacity .3s}
   #nextCare span{color:#f3e9da;overflow:hidden;text-overflow:ellipsis}
   #nextCare em{font-style:normal;opacity:.65;font-size:11px}
   #nav .dot2{position:absolute;top:9px;right:calc(50% - 17px);min-width:8px;height:8px;border-radius:4px;background:#ffb36b;box-shadow:0 0 6px #ffb36b}
@@ -253,7 +256,10 @@
   #panel{height:max(236px,calc(40dvh - var(--navTop) - 10px));box-sizing:border-box;overflow:hidden!important}
   #pIn{display:flex;flex-direction:column;height:calc(100% - 16px);position:relative}
   #panel{transition:transform .38s cubic-bezier(.3,.7,.3,1),opacity .3s,height .3s cubic-bezier(.3,.7,.3,1)}
+  #panel.creating{height:max(300px,calc(40dvh - var(--navTop) + 62px))}
   #panel.tall{height:max(236px,calc(100dvh - var(--navTop) - 170px))}
+  #landNote{display:none;position:fixed;inset:0;z-index:200;background:#05060d;align-items:center;justify-content:center;text-align:center;font-size:15px;letter-spacing:.18em;line-height:2.4;color:#e8e2cf}
+  @media (orientation:landscape) and (max-height:520px){#landNote{display:flex}}   /* スマホを横にしたとき（第55版） */
   #pBar{position:absolute;right:-10px;width:4px;border-radius:2px;background:rgba(255,255,255,.1);display:none;pointer-events:none}
   #pBar i{display:block;width:100%;border-radius:2px;background:rgba(240,215,140,.8);box-shadow:0 0 4px rgba(240,215,140,.5);transition:transform .08s linear}
   body:has(#panel.tall[style*="block"]) .pNav{visibility:hidden}   /* 広げたときは ‹ › を隠す（名前と重なるので） */
@@ -334,7 +340,7 @@
   .pwBar{flex:1;min-width:40px;height:5px;border-radius:3px;background:rgba(232,217,168,.15);overflow:hidden}
   .pwBar u{display:block;height:100%;background:linear-gradient(90deg,#c9a85a,#f0d78c)}
   .autoRow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin:-2px 0 8px;opacity:.95}
-  .autoRow button{min-height:30px;padding:4px 12px;font-size:12px;border-radius:15px}
+  .autoRow button{min-height:36px;padding:4px 12px;font-size:12px;border-radius:15px}
   .autoRow button.on{border-color:rgba(150,220,170,.8);color:#bff0cc;background:rgba(120,200,150,.12)}
   .powerRow .ii{margin-left:2px}
   .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -468,8 +474,8 @@
   .kiDots{display:inline-flex;gap:3px;vertical-align:middle}
   .kiDots i{width:7px;height:7px;border-radius:50%;border:1px solid rgba(255,190,130,.6)}
   .kiDots i.on{background:#cfe8c8;border-color:#cfe8c8}
-  .kiN{font-size:10px;opacity:.55}
-  .compBar{display:flex;height:14px;border-radius:7px;overflow:hidden;font-size:9.5px;line-height:14px;color:rgba(10,12,20,.8)}
+  .kiN{font-size:11px;opacity:.7}
+  .compBar{display:flex;height:14px;border-radius:7px;overflow:hidden;font-size:10.5px;line-height:14px;color:rgba(10,12,20,.85)}
   .compBar u{display:block;text-decoration:none;text-align:center;white-space:nowrap;overflow:hidden}
   .szDots{display:inline-flex;gap:5px;align-items:center;vertical-align:middle}
   .szDots i{border-radius:50%;border:1px solid rgba(255,255,255,.3)}
@@ -491,12 +497,12 @@
   #spCtl{max-width:440px;margin:0 auto 6px}
   #spCtl .spF{position:relative;display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   #spCtl .spF::-webkit-scrollbar{display:none}
-  #spCtl button{flex:none;min-height:32px;padding:4px 11px;font-size:12px;border-radius:16px;letter-spacing:.04em;white-space:nowrap}
+  #spCtl button{flex:none;min-height:36px;padding:4px 11px;font-size:12px;border-radius:16px;letter-spacing:.04em;white-space:nowrap}
   #spCtl button em{font-style:normal;font-size:10.5px;opacity:.6;margin-left:5px}
   #spCtl button.on{border-color:rgba(232,217,168,.85);background:rgba(232,217,168,.14);color:#f4e6bc}
   #spCtl button.warn:not(.on){border-color:rgba(255,170,100,.5);color:#ffc890}
   #spCtl .spS{display:flex;gap:0;border:1px solid rgba(255,255,255,.14);border-radius:16px;overflow:hidden;width:max-content;max-width:100%;margin:0 auto}
-  #spCtl .spS button{border:0;border-radius:0;min-height:28px;font-size:11.5px;padding:3px 10px;background:transparent}
+  #spCtl .spS button{border:0;border-radius:0;min-height:36px;font-size:12px;padding:3px 10px;background:transparent}
   #spCtl .spS button.on{background:rgba(232,217,168,.16)}
   #spList{max-width:440px;margin:0 auto}
   #spList h4{font-weight:400;font-size:12px;letter-spacing:.2em;opacity:.6;margin:14px 2px 6px}
@@ -519,18 +525,18 @@
   .spT.run b{animation:tNow 2.6s ease-in-out infinite}
   @keyframes tNow{50%{box-shadow:0 0 13px rgba(190,220,255,1),0 0 2px #fff}}
   .spT.done b{background:#8e93a8;box-shadow:none} .spT.cr b{background:transparent;border:1px solid rgba(207,227,250,.6);box-shadow:none}
-  #spList .spG .gl{font-size:9.5px;opacity:.45;letter-spacing:0}
+  #spList .spG .gl{font-size:10.5px;opacity:.6;letter-spacing:0}
   #spList .spBar{position:relative;height:3px;margin-right:6px;border-radius:2px;background:rgba(255,255,255,.08);font-style:normal}
-  .spLife{display:block;position:relative;height:3px;margin:4px 6px 15px 0;border-radius:2px;background:rgba(255,255,255,.08);font-style:normal}
+  .spLife{display:block;position:relative;height:3px;margin:4px 6px 17px 0;border-radius:2px;background:rgba(255,255,255,.08);font-style:normal}
   .spLife u{position:absolute;left:0;top:0;height:100%;border-radius:2px;background:linear-gradient(90deg,rgba(120,200,190,.7),rgba(170,220,150,.8),rgba(240,215,140,.95))}
   .spLife i{position:absolute;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#11131f;border:1px solid rgba(255,255,255,.3);grid-row:auto;box-shadow:none}
   .spLife i.on{background:#cfe8c8;border-color:#cfe8c8}
   .spLife i:last-of-type.on{background:#f0d78c;border-color:#f0d78c;box-shadow:0 0 6px rgba(240,215,140,.8)}
   .spLife i.no{border-style:dashed;opacity:.35}
-  .spLife span{position:absolute;top:7px;transform:translateX(-50%);font-size:9.5px;opacity:.4;white-space:nowrap}
+  .spLife span{position:absolute;top:7px;transform:translateX(-50%);font-size:10.5px;opacity:.55;white-space:nowrap}
   .spLife span:last-of-type{transform:translateX(-80%)}
   .spLife span.on{opacity:.85}
-  .spLife span.no{opacity:.2;text-decoration:line-through}
+  .spLife span.no{opacity:.32;text-decoration:line-through}
   .spLife.dead u{background:rgba(170,175,195,.35)}
   .spLife.dead i.on{background:#8a8fa3;border-color:#8a8fa3}
   #spList .spBar u{display:block;height:100%;border-radius:1px;background:linear-gradient(90deg,rgba(150,200,240,.6),rgba(240,215,140,.85))}
@@ -591,6 +597,7 @@
   <div id="btns"><button id="btnGround2" class="btnGround" aria-label="地上を眺める" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 19l6.5-10 4 6 2.5-3.5L21.5 19z"/><path d="M7.4 11.5l1.6 1.2 1.4-1"/><circle cx="17.5" cy="6" r="1.6"/></svg><em>地上</em></button><button id="btnInbox" aria-label="知らせ">✉<em>知らせ</em><span id="inboxBadge"></span></button><button id="btnDev" aria-label="装置" style="display:none">⚙</button><button id="btnSpeed" aria-label="時の速さ"><b id="spdLabel">1億年</b><em>1日に</em></button><button id="btnRec" aria-label="記録" style="display:none">☰</button><button id="btnSnd" aria-label="音" style="display:none"><b id="sndIcon">♪</b><em>音</em></button></div>
 </div>
 <div id="hint"></div>
+<div id="landNote"><div>✦<br>この星は、縦にして眺めよう</div></div>
 <div id="qaPop"></div>
 <div id="coach"><div class="chHead"><span id="chStep"></span><button id="chSkip">案内をとばす</button></div><div id="chText"></div><button id="chOk" class="primary" style="display:none;width:100%;margin-top:10px">わかった</button></div>
 
@@ -883,6 +890,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 55, d: '2026-12-13', s: '重なっていた札や知らせを直した。小さな文字を少し大きく、うすい文字を少し濃く、小さなボタンを押しやすくした。時を流す前の星では気配がすべて見えるようにした。空のラボから原石を探しに行けるようにした。知らせの数は大事なものだけを数える。横向きのときは縦にしてと伝える' },
   { v: 54, d: '2026-12-13', s: '祈りが届いた星では、カードを畳んで星を見せるようにした。光の輪に触れると、祈りを受け取れる。結果のカードから重なっていたボタンを外し、右上の音のボタンはマイページだけにした。画面を移ると、説明の吹き出しが閉じるようにした' },
   { v: 53, d: '2026-12-11', s: '気配と御業のパネルは、上のつまみを指で押し上げると広がるようにした。中でスクロールできるときは、右に細い帯を出す' },
   { v: 52, d: '2026-12-11', s: '気配と御業のパネルを低くし、どのタブでも同じ高さにそろえた。入りきらないときは、パネルの中でスクロールできる' },
@@ -1278,10 +1286,17 @@ function openLab() {
 
   renderLab();
 }
+// 空のラボから、最後に開いた星系（なければ育てている星系）で原石を探す（第55版）
+document.addEventListener('click', e => {
+  if (!e.target.closest('#labGoSearch')) return;
+  const e2 = (player.lastSys != null && galaxy.systems[player.lastSys] && galaxy.systems[player.lastSys].sys) ? galaxy.systems[player.lastSys] : galaxy.systems.find(x => x.sys && !isNebula(x.sys));
+  if (!e2) { openGalaxy(); showMsg('星系を選ぼう', '星系の中で「原石を探す」と、原石が見つかる', 4); return; }
+  sys = e2.sys; showSystem(); setTimeout(() => { if (view === 'system' && !searching) $('btnSearch').click(); }, 350);
+});
 function renderLab() {
   $('labShards').textContent = `星のかけら ${player.shards}`;
   $('labRocks').innerHTML = vault.length ? vault.map((r, i) => `<button data-i="${i}" class="${labSel.includes(r) ? 'sel' : ''}">${ringWrap(r, `<i style="${rockDot(r)}"></i>`)}${esc(r.label)}${r.fused ? '⚗' : ''}${clrTxt(r)}<span style="opacity:.7">${r.clarity >= thSize(r) ? SIZES[r.size].name : '？'}</span></button>`).join('')
-    : '<div style="grid-column:1/-1;font-size:12px;opacity:.7;text-align:center;padding:8px 0">保管庫に原石がない</div>';
+    : '<div style="grid-column:1/-1;font-size:12.5px;opacity:.85;text-align:center;padding:6px 0 2px;line-height:1.8">保管庫に原石がない<br><button id="labGoSearch" style="margin-top:6px;padding:6px 16px;min-height:38px">原石を探しに行く</button></div>';
   $('labAp').querySelector('i').style.width = (player.apPower * 100) + '%';
   $('labApPct').textContent = Math.round(player.apPower * 100) + '%';
   $('labInfo').innerHTML = labSel.map(r => {
@@ -2166,8 +2181,10 @@ $('nav').addEventListener('click', e => {
   navSync();
 });
 let awayHours = 0;
+// 知らせの数は、大事なものだけ（第55版）。歩みの記録や、ごほうびの知らせは受信箱で光るが、数には入れない
+const IB_MINOR = /^(この星の命は、|命が空気をつくった|図鑑に新しい特徴|時が流れはじめた|環がかかった|文明が「|船が旅立った|星読みの目が冴えた|依頼を果たした|新しい恒星が生まれた|大地の民|この先へ)/;
 function updateBadge() {
-  const n = inbox.filter(x => !x.read).length, b = $('inboxBadge');
+  const n = inbox.filter(x => !x.read && !IB_MINOR.test(x.title || '')).length, b = $('inboxBadge');
   if (!b) return;
   b.textContent = n > 99 ? '99+' : n; b.style.display = n ? 'inline-block' : 'none';
 }
@@ -2234,6 +2251,7 @@ $('inboxList').addEventListener('click', e => {
 // もどったときのまとめ
 let wcPending = false;
 function showWelcome() {
+  holdMoment();
   if (replay) { wcPending = true; return; }   // 創世の記憶を見ている間は、見終わってから
   const news = inbox.filter(x => x.off);
   if (awayHours < 0.05 && !news.length) return;
@@ -3264,6 +3282,7 @@ function updatePanel() {
     sm.innerHTML = pv ? `<span class="pv">${pv}</span>${ACT_NOTE[a] ? `<span class="nt">${ACT_NOTE[a]}</span>` : a === 'tilt' ? `<span class="nt">いま ${Math.round(p.tilt * 90)}°</span>` : ''}` : (a === 'tilt' ? `いま ${Math.round(p.tilt * 90)}°` : b.dataset.desc);
   });
   $('btnStart').style.display = p.state === 'creating' ? 'block' : 'none';
+  $('panel').classList.toggle('creating', p.state === 'creating');   // 時を流す前は、気配がすべて見える高さに（第55版）
   setHTML($('nbr'), nbrHTML(p));
   const ev = p.events[0];
   $('event').style.display = ev ? 'block' : 'none';
@@ -3611,7 +3630,7 @@ function showCard(p) {
   $('cardCiv').style.display = si >= 0 ? 'block' : 'none';
   if (si >= 0) {
     const path = [0, 1, 2, si === 4 ? 4 : 3];
-    const track = path.map(i => `<span style="${i === si ? 'color:#ffd68c;font-weight:600' : i < si || (si === 4 && i <= 2) ? 'opacity:.85' : 'opacity:.35'}">${i === si ? '◆' : i < si || (si === 4 && i <= 2) ? '●' : '○'} ${CIV_ST[i].n}</span>`).join('<span style="opacity:.35"> ─ </span>');
+    const track = path.map(i => `<span style="${i === si ? 'color:#ffd68c;font-weight:600' : i < si || (si === 4 && i <= 2) ? 'opacity:.85' : 'opacity:.5'}">${i === si ? '◆' : i < si || (si === 4 && i <= 2) ? '●' : '○'} ${CIV_ST[i].n}</span>`).join('<span style="opacity:.45"> ─ </span>');
     const qa = (cv && cv.ans || []).map((k, i) => `<div style="margin-top:4px"><span style="opacity:.6">「${CIV_Q[i].q}」</span><br>→ ${CIV_Q[i].a[k]}</div>`).join('');
     const nextTxt = !cv || cv.n >= CIV_Q.length ? '' : cv.q >= 0 ? '問いが届いている。答えると、文明が一段進む' : `次の問いまで ${fmtReal(CIV_QH - cv.qT)}。答えると、文明が一段進む`;
     $('cardCiv').innerHTML = `<div style="font-size:12px;opacity:.7;margin-bottom:6px">文明の歩み</div><div style="font-size:13.5px;line-height:1.8">${track}</div>` +
@@ -3992,8 +4011,9 @@ function showMsg(h, sub, secs, force) {
   // 上のほうまでパネルや画面が来ているときは、文字が重ならないように上の小さな札にする
   m.classList.toggle('toast', !!(h && msgTall()));
   m.querySelector('h1').textContent = h || ''; m.querySelector('div').textContent = sub || ''; m.style.opacity = h ? 1 : 0;
+  document.body.classList.toggle('msgOn', !!h);   // 知らせの間は「手当てへ」を下げる（第55版）
   const hint = $('hint'); hint.style.opacity = h ? 0 : (hint.innerHTML ? .85 : 0);   // 知らせの間はヒントを隠す
-  if (h && secs) msgTimer = setTimeout(() => { m.style.opacity = 0; hint.style.opacity = hint.innerHTML ? .85 : 0; }, secs * 1000);
+  if (h && secs) msgTimer = setTimeout(() => { m.style.opacity = 0; document.body.classList.remove('msgOn'); hint.style.opacity = hint.innerHTML ? .85 : 0; }, secs * 1000);
 }
 
 // ---------- くわしい説明の吹き出し ----------
@@ -4020,11 +4040,14 @@ const tipAttr = s => `data-tip="${String(s).replace(/&/g, '&amp;').replace(/"/g,
 
 // 節目の知らせ：神の位や星読みが上がったときなど。おかえりなさいや創世の記憶を見ている間は待って、ひとつずつ出す
 const momentQ = []; let momentT = 0;
+let momentCur = null;
+// 知らせのカードが開いたら、出ている節目の知らせを下げて、あとでもう一度出す（第55版）
+function holdMoment() { if (momentT && momentCur) { clearTimeout(momentT); momentT = 0; momentQ.unshift(momentCur); momentCur = null; showMsg(''); setTimeout(pumpMoments, 1200); } }
 function showMoment(h, sub, secs = 5.5, notes) { momentQ.push([h, sub, secs, notes]); pumpMoments(); }
 function pumpMoments() {
   if (momentT || !momentQ.length) return;
   if (replay || view === 'intro' || ['welcome', 'inbox', 'records', 'rename', 'tutBook', 'chron'].some(id => { const d = $(id).style.display; return d && d !== 'none'; })) { momentT = setTimeout(() => { momentT = 0; pumpMoments(); }, 1200); return; }
-  const [h, sub, secs, notes] = momentQ.shift();
+  const [h, sub, secs, notes] = momentCur = momentQ.shift();
   showMsg(h, sub, secs, true); if (notes) chime(notes, 0.05, 5, 0.12);
   momentT = setTimeout(() => { momentT = 0; pumpMoments(); }, secs * 1000 + 500);
 }
@@ -4341,7 +4364,7 @@ function drawGalaxy(time) {
     const x = CX + nb.x * G, y = CY + nb.y * G;
     glowDisk(x, y, 0, G * 0.12, '255,140,200', 0.22); glowDisk(x + G * 0.03, y - G * 0.02, 0, G * 0.08, '140,180,255', 0.18);
   }
-  const sn = player.sn;
+  const sn = player.sn; let snLbl = null;
   if (sn && sn.phase === 'warn') {   // 赤く膨らむ星
     const x = CX + sn.x * G, y = CY + sn.y * G, pu = 0.5 + 0.5 * Math.sin(time * 0.004), k = 1 - sn.left / SN_WARN;
     glowDisk(x, y, 0, 10 + k * 18 + pu * 4, '255,90,60', 0.7);
@@ -4349,12 +4372,7 @@ function drawGalaxy(time) {
     // 札にして読みやすく。育てている星系に光が届くなら、そう書く
     const near = galaxy.systems.filter(e => e.sys && snNear(e)).map(e => e.name);
     const l1 = `膨らむ星　爆発まで ${fmtLeft(sn.left)}`, l2 = near.length ? `⚠ ${near.join('・')}に光が届く` : '育てている星系からは遠い';
-    ctx.font = '12px serif'; const tw = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) + 20;
-    const bx = Math.max(6, Math.min(W - tw - 6, x - tw / 2)), by = y - 66 < 70 ? y + 26 : y - 66;
-    ctx.fillStyle = 'rgba(40,14,14,.88)'; ctx.strokeStyle = 'rgba(255,130,100,.7)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(bx, by, tw, 40, 10); ctx.fill(); ctx.stroke();
-    ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,205,185,.98)'; ctx.fillText(l1, bx + tw / 2, by + 16);
-    ctx.font = '11px serif'; ctx.fillStyle = near.length ? 'rgba(255,180,120,.98)' : 'rgba(230,210,200,.7)'; ctx.fillText(l2, bx + tw / 2, by + 32);
+    snLbl = { id: 'sn', x, y, r: 22, box: true, lines: [[l1, '12px serif', 'rgba(255,205,185,.98)'], [l2, '11px serif', near.length ? 'rgba(255,180,120,.98)' : 'rgba(230,210,200,.75)']] };   // 名前の札と一緒に置き場所を選ぶ（第55版）
   }
   if (sn && sn.boom && Date.now() - sn.boom < 6000) {   // 衝撃波
     const k = (Date.now() - sn.boom) / 6000, x = CX + sn.x * G, y = CY + sn.y * G;
@@ -4404,6 +4422,7 @@ function drawGalaxy(time) {
     if (sy) takeBoom(sy);
     for (const b of booms) if (b.sid === e.id) drawBoom(x, y, G * 0.22, time)(b);
   }
+  if (snLbl) gl.unshift(snLbl);
   placeLabels(gl, galaxy.systems.map(e => { const [x, y] = galXY(e); return { x, y, r: STARS[e.star].size * 0.28 + 11 }; }));
 }
 // 札を、星（円）と他の札（四角）に重ならない場所に置く。下・上・右・左の順に試し、だめなら重なりのいちばん少ない場所に
@@ -4415,29 +4434,30 @@ function placeLabels(list, discs) {
   // 札ごとの候補（下・上・右・左・ななめ・少し離れた下と上）と、星との重なり・画面からのはみ出しの重さを先に測る
   const P = list.map(L => {
     let w = 0; L.lines.forEach(([t, f], k) => { ctx.font = f; w = Math.max(w, ctx.measureText(t).width + (L.dot && k === 0 ? 12 : 0)); });
-    w += 8; const h = L.lines.length * 14 + 4;
+    w += L.box ? 20 : 8; const h = L.lines.length * 14 + (L.box ? 12 : 4);
     const C = [[L.x - w / 2, L.y + L.r - 4], [L.x - w / 2, L.y - L.r - h + 4], [L.x + L.r - 2, L.y - h / 2], [L.x - L.r - w + 2, L.y - h / 2],
       [L.x + L.r - 4, L.y + 2], [L.x - L.r - w + 4, L.y + 2], [L.x + L.r - 4, L.y - h - 2], [L.x - L.r - w + 4, L.y - h - 2],
-      [L.x - w / 2, L.y + L.r + h], [L.x - w / 2, L.y - L.r - h * 2]].map(([x0, y0], i) => {
+      [L.x - w / 2, L.y + L.r + h], [L.x - w / 2, L.y - L.r - h * 2], [L.x + L.r + 10, L.y + h * 0.6], [L.x - L.r - w - 10, L.y + h * 0.6], [L.x + L.r + 10, L.y - h * 1.6], [L.x - L.r - w - 10, L.y - h * 1.6]].map(([x0, y0], i) => {
         const bx = { x0, y0, x1: x0 + w, y1: y0 + h };
         let sc = discs.reduce((a, d) => a + (Math.abs(d.x - L.x) < 0.5 && Math.abs(d.y - L.y) < 0.5 ? 0 : discLap(bx, d)), 0);   // 自分の星は数えない
-        if (x0 < 4 || x0 + w > W - 4) sc += 5000; if (y0 < top || y0 + h > bot) sc += 3000;
-        sc += (i === lblPos[L.id] ? 0 : 1) + (i >= 4 ? 40 : 0) + (i >= 8 ? 400 : 0);   // 同じ場所を少しだけ好む。近い場所ほど好む
+        if (x0 < 4 || x0 + w > W - 4) sc += 60000; if (y0 < top || y0 + h > bot) sc += 40000;   // 画面からはみ出すのは、何よりも避ける
+        sc += (i === lblPos[L.id] ? 0 : 1) + (i >= 4 ? 40 : 0) + (i >= 8 ? 400 : 0) + (i >= 10 ? 200 : 0);   // 同じ場所を少しだけ好む。近い場所ほど好む
         return { bx, sc };
       });
     return { L, w, h, C, pick: 0 };
   });
   // 1回目は順に、2回目はほかの札がすべて決まった上で選び直す（先に置いた札が、あとの札の邪魔をしないように）
-  for (let round = 0; round < 3; round++) P.forEach((q, n) => {
+  for (let round = 0; round < 5; round++) P.forEach((q, n) => {
     const others = P.filter((r, m) => m !== n && (round > 0 || m < n)).map(r => r.C[r.pick].bx);
     let best = 0, bs = Infinity;
-    q.C.forEach((c, i) => { const sc = c.sc + others.reduce((a, b) => a + lap(c.bx, b), 0); if (sc < bs) { bs = sc; best = i; } });
+    q.C.forEach((c, i) => { const sc = c.sc + others.reduce((a, b) => a + 5 * lap(c.bx, b), 0); if (sc < bs) { bs = sc; best = i; } });   // 文字どうしの重なりは、星にかかるより読みにくいので重く
     q.pick = best;
   });
   ctx.save(); ctx.shadowColor = 'rgba(5,6,13,.95)'; ctx.shadowBlur = 5; ctx.textAlign = 'center';
   for (const { L, w, C, pick } of P) {
     lblPos[L.id] = pick;
     const { x0, y0 } = C[pick].bx;
+    if (L.box) { ctx.save(); ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(40,14,14,.88)'; ctx.strokeStyle = 'rgba(255,130,100,.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x0 - 6, y0 - 3, w + 12, L.lines.length * 14 + 10, 9); ctx.fill(); ctx.stroke(); ctx.restore(); }
     L.lines.forEach(([t, f, c], k) => { ctx.font = f; ctx.fillStyle = c; ctx.fillText(t, x0 + w / 2 + (L.dot && k === 0 ? 6 : 0), y0 + 13 + k * 14); });
     if (L.dot) { ctx.font = L.lines[0][1]; const dx = x0 + w / 2 + 6 - ctx.measureText(L.lines[0][0]).width / 2 - 9; ctx.shadowBlur = 0; glowDisk(dx, y0 + 9, 0, 6, L.dot, 0.5); ctx.fillStyle = `rgb(${L.dot})`; ctx.beginPath(); ctx.arc(dx, y0 + 9, 2.6, 0, 6.2832); ctx.fill(); ctx.shadowBlur = 5; }
   }
