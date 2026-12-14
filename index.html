@@ -893,6 +893,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 57, d: '2026-12-14', s: '恒星の寿命で光にのまれた星も、星たちの一覧に残るようにした。いつ・なぜ終わったかも見える' },
   { v: 56, d: '2026-12-14', s: '星たちに「育っている」の絞りこみ。歩みを終えた星には、いつ・なぜ止まったかを添えた' },
   { v: 55, d: '2026-12-13', s: '重なっていた札や知らせを直した。小さな文字を少し大きく、うすい文字を少し濃く、小さなボタンを押しやすくした。時を流す前の星では気配がすべて見えるようにした。空のラボから原石を探しに行けるようにした。知らせの数は大事なものだけを数える。横向きのときは縦にしてと伝える' },
   { v: 54, d: '2026-12-13', s: '祈りが届いた星では、カードを畳んで星を見せるようにした。光の輪に触れると、祈りを受け取れる。結果のカードから重なっていたボタンを外し、右上の音のボタンはマイページだけにした。画面を移ると、説明の吹き出しが閉じるようにした' },
@@ -1594,7 +1595,7 @@ function deserSys(entry, d) {
 function save() {
   if (!galaxy || skipSave) return;
   savePlayer();
-  store.set('kiseki-galaxy-v5', { seed: galaxy.seed, gi: galaxy.gi || undefined, fin: galaxy.fin || undefined, finSeen: galaxy.finSeen || undefined, savedAt: Date.now(), inbox, systems: galaxy.systems.map(e => e.sys ? serSys(e.sys) : null), names: serNames() });
+  store.set('kiseki-galaxy-v5', { seed: galaxy.seed, gi: galaxy.gi || undefined, fin: galaxy.fin || undefined, finSeen: galaxy.finSeen || undefined, gone: galaxy.gone && galaxy.gone.length ? galaxy.gone : undefined, savedAt: Date.now(), inbox, systems: galaxy.systems.map(e => e.sys ? serSys(e.sys) : null), names: serNames() });
 }
 function allSystems() { return galaxy ? galaxy.systems.filter(e => e.sys).map(e => e.sys) : []; }
 function load() {
@@ -1607,6 +1608,7 @@ function load() {
   inbox = d && d.inbox ? d.inbox : [];
   if (!d && SAMPLE) { buildSample(); savedAt = Date.now(); }
   if (d) d.systems.forEach((sd, i) => { if (sd && galaxy.systems[i]) galaxy.systems[i].sys = deserSys(galaxy.systems[i], sd); });
+  if (d) galaxy.gone = d.gone || goneFromRecords();   // 光にのまれた星（第57版）。前のデータは記録から拾う
   else {
     // 前の試作の星系を、同じ種類の恒星の星系に引き継ぐ
     const old = store.get('kiseki-sys-v4', null);
@@ -2000,7 +2002,7 @@ function spRow(p) {
   const pw = !p.gas && p.state !== 'done' ? `<span style="color:#e8d9a8">◆${p.power}/${POWER_MAX}</span>` : '';
   const st = care ? careText(p) : shortStatus(p), stH = /ほどよい気配/.test(st) ? `${kiDots(p)}<br><span class="kiN">ほどよい気配</span>` : esc(st);
   return `<button class="spRow ${care ? 'care' : aw ? 'await' : ''}" data-sp="${p.sy.home.id}|${p.sy.planets.indexOf(p)}"><i class="spDot" style="${planetBall(p)};outline:2px solid rgba(${col},.75);outline-offset:2px"></i>`
-    + `<b>${esc(p.name)}</b><span class="st">${stH}${pw ? '<br>' + pw : ''}</span><small>${esc(p.sy.home.name)}${p.gas ? '・' + spAge(p) : ''}${p.state === 'running' && lifeStep(p) > 0 ? '・' + STEP_W[lifeStep(p)] : ''}</small>`
+    + `<b>${esc(p.name)}</b><span class="st">${stH}${pw ? '<br>' + pw : ''}</span><small>${esc(p.sy.home.name)}${p.gas && p.t > 0.01 ? '・' + spAge(p) : ''}${p.state === 'running' && lifeStep(p) > 0 ? '・' + STEP_W[lifeStep(p)] : ''}</small>`
     + (p.gas ? '' : `<div class="spG"><span class="gl">時</span>${timeLine(p)}<span class="gt">${p.state === 'creating' ? 'まだ' : yr(p.t)}</span>`
       + `<span class="gl">歩み</span>${lifeGauge(p)}</div>`) + (endWhy(p) ? `<div class="spWhy">${endWhy(p)}</div>` : '') + '</button>';
 }
@@ -2018,6 +2020,27 @@ function endWhy(p) {
   else { ic = '◇'; who = '命の判定'; s = FATES[F.kind] ? FATES[F.kind].why : '命は生まれなかった'; }
   return `<i>${ic}</i><span><b>${at}・${who}</b>${esc(w(s))}</span>`;
 }
+// 光にのまれた星（第57版）：恒星の最期で星系が空になっても、星たちの一覧に残す
+function goneFromRecords() {   // 前からあるデータ：まだ1つ目の銀河なら、記録から拾う
+  if (store.get('kiseki-past-v1', []).length) return [];
+  const names = galaxy.systems.filter(e => e.sys).map(e => e.sys.home.name);
+  return records.filter(r => (r.type === '光にのまれた星' || r.type === '短い奇跡の星') && names.some(n => (r.star || '').startsWith(n + '・')))
+    .map(r => { const e = galaxy.systems.find(q => q.sys && r.star.startsWith(q.sys.home.name + '・')), lt = (r.log || []).filter(l => l.t >= 0).pop();
+      return { n: r.name, s: e.id, t: lt ? lt.t : null, k: r.life ? 'short' : 'starEnd', sn: 1, d: r.date }; });
+}
+function goneWhy(g) {
+  const at = g.t == null ? '' : `誕生から${yr(g.t)}・`;
+  if (g.sn) return `<i>☀</i><span><b>${at}恒星の寿命</b>${g.k === 'short' ? '恒星が超新星になり、命は海の中で眠りについた。星は光にのまれた' : '命の判定より前に恒星が最期を迎え、星は光にのまれた'}</span>`;
+  const w = g.k === 'extinct' ? '命が途絶えた' : FATES[g.k] ? FATES[g.k].why : g.k === 'civ' ? '文明の星になった' : '命の時を歩みきった';
+  return `<i>☀</i><span><b>${at}歩みを終えたあと</b>${esc(w.replace(/。$/, ''))}。そのあと恒星が尽き、星は光にのまれた</span>`;
+}
+function goneRow(g) {
+  const e = galaxy.systems[g.s], nm = e ? e.name : '', fake = { state: 'done', t: g.t || 0, fate: {}, sy: { S: {} }, sn: g.sn };
+  return `<button class="spRow gone" data-gs="${g.s}"><i class="spDot" style="background:radial-gradient(circle at 35% 35%,#c9b8d8,#4a3d5a 70%);outline:2px solid rgba(255,150,120,.55);outline-offset:2px"></i>`
+    + `<b>${esc(g.n)}</b><span class="st">光にのまれた</span><small>${esc(nm)}${e && e.sys && isNebula(e.sys) ? '・星雲に名残の石' : ''}</small>`
+    + (g.t == null ? '' : `<div class="spG"><span class="gl">時</span>${timeLine(fake)}<span class="gt">${yr(g.t)}</span></div>`)
+    + `<div class="spWhy">${goneWhy(g)}</div></button>`;
+}
 // 時の流れ（第47版）：46億年の流れの中で、この星がいまどこにいるかを、光る印で。目盛りは10億年ごと
 // ◇ は命の判定の時、橙の線は恒星が尽きる時。「歩み」（命がどこまで育ったか）とは別に、時の位置だけを見せる
 function timeLine(p) {
@@ -2028,6 +2051,7 @@ function timeLine(p) {
   if (!p.fate && !cr) { h += `<i class="ck" style="left:${pc(ckOf(p))}%"></i>`; tip += `<br>◇ 命の判定まで、あと約${fmtLeft(Math.max(0, ckOf(p) - p.t))}`; }
   if (run && p.sy.S.short && p.sy.sl && p.sy.sl.phase === 'live') { const te = p.t + starLeft(p.sy); if (te < TOTAL) { h += `<i class="end" style="left:${pc(te)}%"></i>`; tip += `<br>恒星が尽きるまで、あと約${fmtLeft(starLeft(p.sy))}`; } }
   if (run) tip += `<br>46億年まで、あと約${fmtLeft(Math.max(0, TOTAL - p.t))}`;
+  if (p.sn) { h += `<i class="end" style="left:${pc(p.t)}%"></i>`; tip += '<br>ここで恒星の寿命が尽きた'; }
   return `<em class="spT ${run ? 'run' : cr ? 'cr' : 'done'}" ${tipAttr(tip)}>${h}<b style="left:${pc(p.t)}%"></b></em>`;
 }
 // 命の歩みのゲージ（第41版）：誕生→命→空→陸→動物→文明 を等しい間隔の節で見せる。届かない節は薄く、×をつける
@@ -2077,22 +2101,23 @@ $('spCtl').addEventListener('click', e => {
 });
 function renderStars() {
   const all = allSystems().flatMap(sy => sy.planets);
-  const fs = SP_F.map(([k, n, fn]) => [k, n, all.filter(fn).length]);
+  const gone = (galaxy.gone || []).slice().reverse();
+  const fs = SP_F.map(([k, n, fn]) => [k, n, all.filter(fn).length + (k === 'end' ? gone.length : 0)]);
   if (!fs.some(([k, , c]) => k === spF && c)) spF = 'all';
-  $('spCtl').innerHTML = all.length < 2 ? '' : `<div class="spF">${fs.filter(([k, , c]) => k === 'all' || c).map(([k, n, c]) => `<button data-f="${k}" class="${k === spF ? 'on' : ''} ${k === 'care' ? 'warn' : ''}">${n}<em>${c}</em></button>`).join('')}</div>`
+  $('spCtl').innerHTML = all.length + gone.length < 2 ? '' : `<div class="spF">${fs.filter(([k, , c]) => k === 'all' || c).map(([k, n, c]) => `<button data-f="${k}" class="${k === spF ? 'on' : ''} ${k === 'care' ? 'warn' : ''}">${n}<em>${c}</em></button>`).join('')}</div>`
     + `<div class="spS">${SP_S.map(([k, n]) => `<button data-s="${k}" class="${k === spS ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   const onB = $('spCtl').querySelector('.spF .on'); if (onB) { const r = onB.parentNode; r.scrollLeft = Math.max(0, onB.offsetLeft - r.clientWidth / 2 + onB.offsetWidth / 2); }   // 選んだ札が見えるように
   if (spF !== 'all' || spS !== 'st') {
     const nCiv = all.filter(isCivDone).length;
     $('starsPage').querySelector('.sum').textContent = `育っている星 ${all.filter(SP_F[1][2]).length}　文明の星 ${nCiv}/${GOAL_CIV}`;
-    const fn = SP_F.find(x => x[0] === spF)[2], L = all.filter(fn);
+    const fn = SP_F.find(x => x[0] === spF)[2], L = all.filter(fn), goneSec = ['all', 'end'].includes(spF) && gone.length ? '<h4>☀ 恒星とともに光にのまれた星</h4>' + gone.map(goneRow).join('') : '';
     if (spS === 'sys') {
       const g = new Map(); for (const p of L) { const k = p.sy.home.name; if (!g.has(k)) g.set(k, []); g.get(k).push(p); }
-      $('spList').innerHTML = [...g].map(([n, l]) => `<h4>${esc(n)}</h4>` + l.map(spRow).join('')).join('');
+      $('spList').innerHTML = [...g].map(([n, l]) => `<h4>${esc(n)}</h4>` + l.map(spRow).join('')).join('') + goneSec;
     } else {
       const order = SP_F.slice(1).map(x => x[2]), rank = p => { const i = order.findIndex(fn => fn(p)); return i < 0 ? 99 : i; };
       L.sort(spS === 'time' ? (a, b) => b.t - a.t : spS === 'walk' ? (a, b) => walkScore(b) - walkScore(a) || b.t - a.t : (a, b) => rank(a) - rank(b) || b.t - a.t);
-      $('spList').innerHTML = L.length ? L.map(spRow).join('') : '<div style="text-align:center;opacity:.6;font-size:13px;margin-top:20px">この様子の星はない</div>';
+      $('spList').innerHTML = L.length || goneSec ? L.map(spRow).join('') + goneSec : '<div style="text-align:center;opacity:.6;font-size:13px;margin-top:20px">この様子の星はない</div>';
     }
     return;
   }
@@ -2103,13 +2128,16 @@ function renderStars() {
   const nCiv = all.filter(isCivDone).length;
   $('starsPage').querySelector('.sum').textContent = `育っている星 ${all.filter(SP_F[1][2]).length}　文明の星 ${nCiv}/${GOAL_CIV}`;
   const sec = (h, l) => l.length ? `<h4>${h}</h4>` + l.map(spRow).join('') : '';
-  $('spList').innerHTML = all.length
+  $('spList').innerHTML = all.length || gone.length
     ? sec('⚠ 手当てが必要', care) + sec('✧ 祈りや問いが待っている', aw) + sec('育っている星', grow)
       + sec('✦ 文明にたどり着いた星', civ) + sec('歩みを終えた星', end)
+      + (gone.length ? '<h4>☀ 恒星とともに光にのまれた星</h4>' + gone.map(goneRow).join('') : '')
     : '<div style="text-align:center;opacity:.6;font-size:13px;line-height:1.9;margin-top:30px">まだ星はない。<br>銀河で星系を選んで、原石を置こう</div>';
 }
 function openStars() { renderStars(); $('starsPage').style.display = 'block'; $('starsPage').scrollTop = 0; navSync('stars'); }
 $('spList').addEventListener('click', e => {
+  const gb = e.target.closest('[data-gs]');
+  if (gb) { const ent = galaxy.systems[+gb.dataset.gs]; if (ent && ent.sys) { $('starsPage').style.display = 'none'; sys = ent.sys; save(); showSystem(); navSync(); } return; }
   const b = e.target.closest('[data-sp]'); if (!b) return;
   const [sid, i] = b.dataset.sp.split('|').map(Number), ent = galaxy.systems[sid], p = ent && ent.sys && ent.sys.planets[i]; if (!p) return;
   $('starsPage').style.display = 'none'; sys = p.sy; openPlanet(p); navSync();
@@ -2514,12 +2542,17 @@ function tickStar(sy, hours, real = hours) {   // hours：星の時計　real：
 // 恒星の最期：超新星になり、星系の星たちは光にのまれて「名残の石」になる。星雲が残る
 function starDeath(sy) {
   const wasLive = live, here = live && sys === sy && ['system', 'planet', 'ground'].includes(view);
+  galaxy.gone = galaxy.gone || [];
   for (const p of sy.planets) {
+    const byStar = p.state === 'running' && !p.gas;
     if (p.state === 'running' && !p.gas) {
       if (p.fate && p.fate.life) { p.fate.short = true; note(p, '恒星の寿命が尽きた', '恒星は超新星になった。命は海の中で、静かに眠りについた', true); }
       else if (!p.fate) { p.fate = { life: false, kind: 'starEnd' }; note(p, '恒星の寿命が尽きた', FATES.starEnd.why, true); }
       live = false; finish(p); live = wasLive;
     } else if (p.gas && !p.fate) { p.fate = { life: false, kind: 'gas' }; record(p); }
+    // 星たちの一覧に、光にのまれた星として残す（第57版）
+    if (!p.gas && p.state === 'done') galaxy.gone.push({ n: p.name, s: sy.home.id, t: +p.t.toFixed(2), k: p.fate.life ? (p.fate.short ? 'short' : p.fate.civ ? 'civ' : 'life') : p.fate.kind, sn: byStar ? 1 : 0, d: new Date().toISOString().slice(0, 10) });
+    if (galaxy.gone.length > 60) galaxy.gone.splice(0, galaxy.gone.length - 60);
     // 名残の石：星の組成を受け継いだ原石が、星雲の中を漂う
     const sg = makeSignal(); sg.relic = { name: p.name, w: p.rock.w, pot: clamp(p.rock.pot + 0.15), life: !!(p.fate && p.fate.life) }; sy.signals.push(sg);
   }
