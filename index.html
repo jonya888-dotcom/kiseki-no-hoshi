@@ -512,6 +512,9 @@
   #spList .spRow small{grid-column:2;font-size:11.5px;opacity:.6}
   #spList .spRow .st{grid-column:3;grid-row:1 / span 2;text-align:right;font-size:12px;line-height:1.6}
   #spList .spRow{position:relative;overflow:hidden}
+  #spList .spWhy{grid-column:1 / -1;display:flex;gap:8px;align-items:flex-start;margin:2px 2px 0;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.05);font-size:12px;line-height:1.55;color:#d8dcea}
+  #spList .spWhy i{font-style:normal;color:#f0c890;flex:none}
+  #spList .spWhy b{display:block;font-weight:400;font-size:11px;color:#f0c890;opacity:.9}
   #spList .spG{grid-column:1 / -1;display:grid;grid-template-columns:auto 1fr auto;gap:5px 8px;align-items:center;margin:8px 2px 0}
   #spList .spG .spLife{grid-column:2 / 4}
   #spList .spG .gt{font-size:10.5px;opacity:.75;white-space:nowrap;color:#cfe0f5}
@@ -890,6 +893,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 56, d: '2026-12-14', s: '星たちに「育っている」の絞りこみ。歩みを終えた星には、いつ・なぜ止まったかを添えた' },
   { v: 55, d: '2026-12-13', s: '重なっていた札や知らせを直した。小さな文字を少し大きく、うすい文字を少し濃く、小さなボタンを押しやすくした。時を流す前の星では気配がすべて見えるようにした。空のラボから原石を探しに行けるようにした。知らせの数は大事なものだけを数える。横向きのときは縦にしてと伝える' },
   { v: 54, d: '2026-12-13', s: '祈りが届いた星では、カードを畳んで星を見せるようにした。光の輪に触れると、祈りを受け取れる。結果のカードから重なっていたボタンを外し、右上の音のボタンはマイページだけにした。画面を移ると、説明の吹き出しが閉じるようにした' },
   { v: 53, d: '2026-12-11', s: '気配と御業のパネルは、上のつまみを指で押し上げると広がるようにした。中でスクロールできるときは、右に細い帯を出す' },
@@ -1998,7 +2002,21 @@ function spRow(p) {
   return `<button class="spRow ${care ? 'care' : aw ? 'await' : ''}" data-sp="${p.sy.home.id}|${p.sy.planets.indexOf(p)}"><i class="spDot" style="${planetBall(p)};outline:2px solid rgba(${col},.75);outline-offset:2px"></i>`
     + `<b>${esc(p.name)}</b><span class="st">${stH}${pw ? '<br>' + pw : ''}</span><small>${esc(p.sy.home.name)}${p.gas ? '・' + spAge(p) : ''}${p.state === 'running' && lifeStep(p) > 0 ? '・' + STEP_W[lifeStep(p)] : ''}</small>`
     + (p.gas ? '' : `<div class="spG"><span class="gl">時</span>${timeLine(p)}<span class="gt">${p.state === 'creating' ? 'まだ' : yr(p.t)}</span>`
-      + `<span class="gl">歩み</span>${lifeGauge(p)}</div>`) + '</button>';
+      + `<span class="gl">歩み</span>${lifeGauge(p)}</div>`) + (endWhy(p) ? `<div class="spWhy">${endWhy(p)}</div>` : '') + '</button>';
+}
+// 歩みが止まったわけ（第56版）：歩みを終えた星に、いつ・なぜ止まったかを1行で
+const END_CAUSE = { tempLow: '寒すぎて', tempHigh: '熱すぎて', waterLow: '水が足りず', waterHigh: '水が多すぎて', airLow: '大気が薄く', airHigh: '大気が濃すぎて', magLow: '磁場が弱く', stabLow: '星が揺れ続け' };
+function endWhy(p) {
+  if (p.state !== 'done' || p.gas || !p.fate || isCivDone(p)) return '';
+  const F = p.fate, at = `誕生から${yr(p.t)}`, w = s => s.replace(/。$/, '');
+  let ic, who, s;
+  if (F.life && F.short) { ic = '☀'; who = '恒星の寿命'; s = '恒星が超新星になり、命は海の中で眠りについた'; }
+  else if (F.kind === 'starEnd') { ic = '☀'; who = '恒星の寿命'; s = '命の判定より前に、恒星が最期を迎えた'; }
+  else if (F.kind === 'extinct') { const k = goodCount(p).worst; ic = '⚠'; who = '命が途絶えた'; s = (END_CAUSE[k] ? END_CAUSE[k] + '、' : '') + '命を守りきれなかった'; }
+  else if (F.life) { ic = '✦'; who = '46億年'; s = F.civ === false ? '命は育ったが、気配が足りず文明には届かなかった' : '命の時を歩みきった'; }
+  else if (F.kind === 'sleep') { ic = '◇'; who = '命の判定'; s = '条件は揃っていた。けれど、奇跡は起きなかった'; }
+  else { ic = '◇'; who = '命の判定'; s = FATES[F.kind] ? FATES[F.kind].why : '命は生まれなかった'; }
+  return `<i>${ic}</i><span><b>${at}・${who}</b>${esc(w(s))}</span>`;
 }
 // 時の流れ（第47版）：46億年の流れの中で、この星がいまどこにいるかを、光る印で。目盛りは10億年ごと
 // ◇ は命の判定の時、橙の線は恒星が尽きる時。「歩み」（命がどこまで育ったか）とは別に、時の位置だけを見せる
@@ -2040,6 +2058,7 @@ function lifeGauge(p) {
 let spF = 'all', spS = 'st';
 const SP_F = [
   ['all', 'すべて', () => true],
+  ['grow', '育っている', p => p.state === 'running' && !p.gas],   // 歩みを止めていない星すべて（第56版）
   ['care', '⚠ 手当て', p => needsCare(p)],
   ['aw', '✧ 祈り・問い', p => !needsCare(p) && awaits(p)],
   ['wait', '時を待つ', p => p.state === 'creating'],
@@ -2065,7 +2084,7 @@ function renderStars() {
   const onB = $('spCtl').querySelector('.spF .on'); if (onB) { const r = onB.parentNode; r.scrollLeft = Math.max(0, onB.offsetLeft - r.clientWidth / 2 + onB.offsetWidth / 2); }   // 選んだ札が見えるように
   if (spF !== 'all' || spS !== 'st') {
     const nCiv = all.filter(isCivDone).length;
-    $('starsPage').querySelector('.sum').textContent = `育っている星 ${all.filter(p => p.state !== 'done').length}　文明の星 ${nCiv}/${GOAL_CIV}`;
+    $('starsPage').querySelector('.sum').textContent = `育っている星 ${all.filter(SP_F[1][2]).length}　文明の星 ${nCiv}/${GOAL_CIV}`;
     const fn = SP_F.find(x => x[0] === spF)[2], L = all.filter(fn);
     if (spS === 'sys') {
       const g = new Map(); for (const p of L) { const k = p.sy.home.name; if (!g.has(k)) g.set(k, []); g.get(k).push(p); }
@@ -2082,7 +2101,7 @@ function renderStars() {
   const grow = all.filter(p => p.state !== 'done' && !needsCare(p)), done = all.filter(p => p.state === 'done' && !awaits(p));
   const civ = done.filter(isCivDone), end = done.filter(p => !isCivDone(p));
   const nCiv = all.filter(isCivDone).length;
-  $('starsPage').querySelector('.sum').textContent = `育っている星 ${grow.length + care.length}　文明の星 ${nCiv}/${GOAL_CIV}`;
+  $('starsPage').querySelector('.sum').textContent = `育っている星 ${all.filter(SP_F[1][2]).length}　文明の星 ${nCiv}/${GOAL_CIV}`;
   const sec = (h, l) => l.length ? `<h4>${h}</h4>` + l.map(spRow).join('') : '';
   $('spList').innerHTML = all.length
     ? sec('⚠ 手当てが必要', care) + sec('✧ 祈りや問いが待っている', aw) + sec('育っている星', grow)
