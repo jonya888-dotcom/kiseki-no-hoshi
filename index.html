@@ -197,7 +197,7 @@
   #peek.act{border-color:rgba(232,217,168,.75);color:#f3e6bd;animation:peekPulse 2.4s ease-in-out infinite}
   @keyframes peekPulse{0%,100%{box-shadow:0 0 0 rgba(232,217,168,0)}50%{box-shadow:0 0 16px rgba(232,217,168,.45)}}
   /* パネルの上のつまみ：タップか、下へスワイプで閉じる。指でつかみやすいよう、当たる範囲は広め */
-  .grip{display:block;width:100%;height:30px;margin:-14px 0 0;background:none;border:none;padding:0;min-height:0;cursor:grab;touch-action:none}
+  .grip{position:sticky;top:-12px;z-index:4;display:block;width:100%;height:30px;margin:-14px 0 0;background:linear-gradient(rgba(12,14,30,.9) 55%,rgba(12,14,30,0));border-radius:0;border:none;padding:0;min-height:0;cursor:grab;touch-action:none}
   .grip::before{content:'';display:block;width:42px;height:4px;border-radius:2px;background:rgba(255,255,255,.28);margin:13px auto 0}
   .sheet.dragging{transition:none!important}
   #planetsRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -565,7 +565,11 @@
   .pNav{position:fixed;z-index:4;display:none;width:40px;min-height:52px;padding:4px 0;border-radius:14px;font-size:24px;line-height:1;background:rgba(10,12,26,.55);transform:translateY(-50%)}
   .pNav small{display:block;width:18px;height:18px;border-radius:50%;margin:5px auto 0}
   #pPrev{left:6px} #pNext{right:6px}
-  #btnBack .crBk{opacity:1;color:#f0deb0}
+  #btnPrev{float:left;pointer-events:auto;width:38px;height:38px;min-height:38px;padding:0 2px 3px 0;margin-right:8px;border-radius:50%;font-size:24px;line-height:1;color:#f0deb0;background:rgba(14,16,32,.55);border-color:rgba(232,217,168,.45)}
+  #btnPrev[style*="block"]+#btnBack{max-width:calc(100% - 46px)}
+  #info{clear:both} #btnBack[style*="none"]+#info{clear:none;display:flow-root}
+  .pgBack{position:sticky;top:-42px;z-index:5;display:block;margin:-42px 0 4px -8px!important;min-height:38px;padding:0 16px 0 12px;font-size:14px;color:#f0deb0;background:rgba(14,16,32,.92);border-color:rgba(232,217,168,.4);width:max-content}
+  .chrTop{position:sticky;top:0;z-index:3;padding:6px 0;background:rgba(5,6,13,.92)}
   #btnBack .cr{opacity:.65} #btnBack .cr[data-cr]{opacity:1;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
   #btnBack .crNow{display:inline-block;max-width:7em;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;opacity:.65}
   #records h2{font-weight:400;letter-spacing:.3em;font-size:18px;margin:0 0 4px;text-align:center}
@@ -608,7 +612,7 @@
 <canvas id="c"></canvas>
 
 <div id="hud">
-  <div><button id="btnBack">← 星系へ</button><div id="info"></div><button id="nextCare" style="display:none"></button></div>
+  <div><button id="btnPrev" aria-label="1つ前の画面へ戻る" style="display:none">‹</button><button id="btnBack">← 星系へ</button><div id="info"></div><button id="nextCare" style="display:none"></button></div>
   <div id="btns"><button id="btnGround2" class="btnGround" aria-label="地上を眺める" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 19l6.5-10 4 6 2.5-3.5L21.5 19z"/><path d="M7.4 11.5l1.6 1.2 1.4-1"/><circle cx="17.5" cy="6" r="1.6"/></svg><em>地上</em></button><button id="btnInbox" aria-label="知らせ">✉<em>知らせ</em><span id="inboxBadge"></span></button><button id="btnDev" aria-label="装置" style="display:none">⚙</button><button id="btnSnd" aria-label="音を消す"><b id="sndIcon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></b><em>音</em></button><button id="btnSpeed" aria-label="時の速さ" aria-haspopup="true" aria-expanded="false"><b id="spdLabel">1億年</b><em>1日に ▾</em></button><button id="btnRec" aria-label="記録" style="display:none">☰</button></div><div id="spdMenu" role="menu"></div>
 </div>
 <div id="hint"></div>
@@ -905,6 +909,7 @@
 // 更新して公開するときは、いちばん上に1行足すだけでいい。
 // v が画面の「版」になり、sw.js にも伝わって、スマホに残った古い版が入れ替わる。
 const CHANGELOG = [
+  { v: 59, d: '2026-12-20', s: '画面の行き来を、ぜんぶ見直した。左上の「‹」と「戻る」「閉じる」は、どこからでも、さっき見ていた画面へ。パネルやページは、どこを下に弾いても閉じられる' },
   { v: 58, d: '2026-12-14', s: '時の速さは、押すと候補がひらいて、選んでから変わるようにした。音のオン・オフを右上に。スマホの「戻る」や左上の「‹」で、1つ前の画面に戻れるようにした' },
   { v: 57, d: '2026-12-14', s: '恒星の寿命で光にのまれた星も、星たちの一覧に残るようにした。いつ・なぜ終わったかも見える' },
   { v: 56, d: '2026-12-14', s: '星たちに「育っている」の絞りこみ。歩みを終えた星には、いつ・なぜ止まったかを添えた' },
@@ -1270,8 +1275,9 @@ function renderDevices() {
     return `<div class="dev"><div><b class="${next != null ? 'tp' : ''}" ${next != null ? tipAttr('強化すると：' + d.desc[lv + 1]) : ''}>${d.name}</b><span class="lv">${lv ? 'Lv' + lv : '未入手'}</span></div>${btn}<div class="d">${d.desc[lv]}</div></div>`;
   }).join('');
 }
-$('btnDev').addEventListener('click', () => { renderDevices(); hideSheets(); $('devices').style.display = 'block'; });
-$('devClose').addEventListener('click', () => { $('devices').style.display = 'none'; if (view === 'galaxy') setNav(true, 'galaxy'); restoreSheet(); });
+function openDevices() { renderDevices(); hideSheets(); $('devices').style.display = 'block'; }
+$('btnDev').addEventListener('click', openDevices);
+$('devClose').addEventListener('click', goPrev);
 $('devList').addEventListener('click', e => {
   const b = e.target.closest('button[data-dev]'); if (!b) return;
   const d = DEVICES.find(x => x.id === b.dataset.dev), lv = dev(d.id), c = d.cost[lv + 1];
@@ -1285,6 +1291,7 @@ function restoreSheet() {
   else if (view === 'planet' && cur) { if (cur.state === 'done') showCard(cur); else $('panel').style.display = 'block'; }
   else if (view === 'appraise') $('appraise').style.display = 'block';
   else if (view === 'lab') $('lab').style.display = 'block';
+  else if (view === 'ground') $('groundBar').style.display = 'block';
 }
 
 // ---------- ラボ：原石を混ぜる・砕く ----------
@@ -1292,7 +1299,6 @@ let labSel = [], labAnim = 0, labResult = null, breakArm = false;
 const SIZE_MASS = { s: 0.24, m: 1, l: 2.2, g: 6.9 }, BREAK_GAIN = { s: 0, m: 1, l: 2, g: 3 };
 const massToSize = m => m < 0.45 ? 's' : m < 1.5 ? 'm' : m < 4 ? 'l' : 'g';
 let returnTo = 'system';
-function goBack() { save(); if (returnTo === 'galaxy') { openGalaxy(); if (returnVault) openVault(); } else showSystem(); }
 let returnVault = false;
 function openLab() {
   returnTo = view === 'galaxy' ? 'galaxy' : view === 'lab' || view === 'appraise' ? returnTo : 'system';
@@ -1353,7 +1359,7 @@ $('labRocks').addEventListener('click', e => {
   curRock = labSel.includes(r) ? r : labSel[labSel.length - 1] || null; apStroke = 0; apScan = 0;
   renderLab();
 });
-$('labBack').addEventListener('click', goBack);
+$('labBack').addEventListener('click', goPrev);
 $('labBreak').addEventListener('click', () => {
   if (labSel.length !== 1) return;
   if (!breakArm) { breakArm = true; renderLab(); return; }
@@ -1752,7 +1758,6 @@ function navSync(force) {
   if (cn) { if (!nc) cn.remove(); else if (cn.textContent !== String(nc)) { cn.textContent = nc; sb.setAttribute('aria-label', `星たち（手当ての星 ${nc}）`); } }
 }
 setInterval(() => navSync(), 700);
-setInterval(histSync, 350);
 function openMyPage() {
   hideSheets(); renderMyPage(); $('mypage').style.display = 'block'; $('mypage').scrollTop = 0; navSync('me');
 }
@@ -1833,7 +1838,7 @@ async function verCheck(silent) {
 }
 $('mpVerCheck').addEventListener('click', () => verCheck(false));
 $('mpUpdTop').addEventListener('click', applyUpdate);
-$('mpDev').addEventListener('click', () => { closeOverlays(); renderDevices(); hideSheets(); $('devices').style.display = 'block'; navSync('me'); });
+$('mpDev').addEventListener('click', () => { closeOverlays(); openDevices(); navSync('me'); });
 document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { setSpeed(+b.dataset.sp); renderMyPage(); }));
 function renderVol() {
   for (const [k, id] of [['m', 'volM'], ['s', 'volS']]) { $(id).value = vol[k]; $(id + 'v').textContent = vol[k]; $(id).parentNode.classList.toggle('off', !soundOn); }
@@ -2156,7 +2161,7 @@ $('spList').addEventListener('click', e => {
   const [sid, i] = b.dataset.sp.split('|').map(Number), ent = galaxy.systems[sid], p = ent && ent.sys && ent.sys.planets[i]; if (!p) return;
   $('starsPage').style.display = 'none'; sys = p.sy; openPlanet(p); navSync();
 });
-$('btnStarsClose').addEventListener('click', () => { $('starsPage').style.display = 'none'; navSync(); });
+$('btnStarsClose').addEventListener('click', goPrev);
 // 星の画面の ‹ ›：となりの星へ、星系に戻らずに移る
 let pNavT = null;
 function planetNav() {
@@ -2182,7 +2187,7 @@ function nextCareSync(list) {
   if (b.style.display !== 'inline-flex') b.style.display = 'inline-flex';
 }
 $('nextCare').addEventListener('click', () => { const q = nextCareT; if (!q) return; save(); sys = q.sy; openPlanet(q); planetNav(); });
-for (const [id, k] of [['pPrev', 'prev'], ['pNext', 'next']]) $(id).addEventListener('click', () => { const q = pNavT && pNavT[k]; if (!q) return; save(); sys = q.sy; openPlanet(q); planetNav(); });
+for (const [id, k] of [['pPrev', 'prev'], ['pNext', 'next']]) $(id).addEventListener('click', () => { const q = pNavT && pNavT[k]; if (!q) return; save(); hSwap = true; sys = q.sy; openPlanet(q); planetNav(); });
 // 保管庫から、置き先の星系を選んで置く（星系までたどらなくてよい）
 let pickRock = null;
 function openPickSys(r) {
@@ -2196,7 +2201,7 @@ function openPickSys(r) {
     + (!grown.length && !fresh.length ? '<div style="font-size:13px;opacity:.7;line-height:1.8">いま置ける星系がない。星系がいっぱいか、星雲の中</div>' : '');
   $('pickSys').style.display = 'flex';
 }
-$('psCancel').addEventListener('click', () => { $('pickSys').style.display = 'none'; });
+$('psCancel').addEventListener('click', goPrev);
 $('pickSys').addEventListener('click', e => {
   if (e.target.id === 'pickSys') { $('pickSys').style.display = 'none'; return; }
   const b = e.target.closest('[data-ps]'); if (!b) return;
@@ -2207,67 +2212,135 @@ $('pickSys').addEventListener('click', e => {
 // 道しるべ：銀河 › 星系 › 星 › 地上。押したところへ戻れる
 function setCrumb(level) {
   const sy = sys || (cur && cur.sy), b = $('btnBack'); if (!sy) return;
-  // 星たち・記録などから来たときは、いちばん左を「‹ 来たところ」にする（第58版）。銀河へは下のタブから
-  const here = level === 'system' ? 's' + sy.home.id : cur ? 'p' + cur.sy.home.id + '|' + cur.sy.planets.indexOf(cur) + (level === 'ground' ? 'g' : '') : '';
-  let pi = hstack.length - 1; if (hstack[pi] && hstack[pi].k === here) pi--;
-  const pv = hstack[pi], pvN = pv && H_NAME[pv.k];
-  const seg = [pvN ? `<span class="cr crBk" data-cr="back">‹ ${pvN}</span>` : '<span class="cr" data-cr="galaxy">銀河</span>'];
-  if (level === 'system') seg.push(`<span class="crNow">${esc(sy.home.name)}</span>`);
-  else {
-    seg.push(`<span class="cr" data-cr="system">${esc(sy.home.name)}</span>`);
-    seg.push(level === 'planet' ? `<span class="crNow">${esc(cur.name)}</span>` : `<span class="cr crNow" data-cr="planet">${esc(cur.name)}</span>`);
-    if (level === 'ground') seg.push('<span class="crNow">地上</span>');
-  }
+  const seg = level !== 'system' && innerWidth <= 360 ? [] : ['<span class="cr" data-cr="galaxy">銀河</span>'];   // 幅のない画面では、星系の名前を優先（銀河へは下のタブから）
+  if (level !== 'system') seg.push(`<span class="cr" data-cr="system">${esc(sy.home.name)}</span>`);   // いまいる所の名前は、すぐ下に大きく出ているので入れない（第59版）
+  if (level === 'ground') seg.push(`<span class="cr" data-cr="planet">${esc(cur.name)}</span>`);
   b.innerHTML = seg.join(' › '); b.style.display = 'inline-block';
 }
-// ---------- 1つ前の画面へ（第58版） ----------
-// 画面が移るたびに、ブラウザの「戻る」（スマホの戻るしぐさ）にも1つ積む。戻ると、1つ前の画面をひらき直す
-const H_NAME = { stars: '星たち', rec: '記録', me: 'マイページ', vault: '保管庫', lab: 'ラボ' };
-let hstack = [], hRestoring = false, hSeq = 0;
-function scrKey() {
-  if ($('mypage').style.display === 'block') return 'me';
-  if ($('records').style.display === 'block') return 'rec';
-  if ($('starsPage').style.display === 'block') return 'stars';
-  if (view === 'lab') return 'lab';
-  if (view === 'appraise') return null;   // 鑑定は通り道。戻ると、その前の画面へ
-  if (view === 'galaxy') return $('vaultSheet').style.display === 'block' ? 'vault' : 'galaxy';
-  if (view === 'system' && sys) return 's' + sys.home.id;
-  if ((view === 'planet' || view === 'ground') && cur && cur.sy) { const i = cur.sy.planets.indexOf(cur); return i < 0 ? null : 'p' + cur.sy.home.id + '|' + i + (view === 'ground' ? 'g' : ''); }
-  return null;
+// ---------- 1つ前の画面へ（第59版で作り直した） ----------
+// 「見ていた順」をそのまま積んでおき、‹・閉じる・戻る・スマホの戻るしぐさは、どれも goPrev() で1つ前の画面をひらき直す。
+// 画面 = 土台（view と星系・星・原石）＋ sub（土台の中の様子）＋ page（全面のページ）＋ modal（上にかぶさる札）
+const H_PAGES = ['inbox', 'mypage', 'records', 'starsPage'], H_MODALS = ['rename', 'pickSys', 'galDone', 'tutBook', 'chron', 'welcome'];
+const H_FLEET = ['search', 'place', 'info', 'wait', 'pick', 'replay'];   // 途中の様子。終わったら積んだままにしない
+const isOpen = id => { const d = $(id).style.display; return !!d && d !== 'none'; };
+let hstack = [], hfwd = [], hIdx = 0, hSwap = false, hUser = false, hLeave = 0, hAskT = 0;
+function subNow() {
+  if (isOpen('devices')) return 'dev';
+  if (view === 'galaxy') return isOpen('vaultSheet') ? 'vault' : isOpen('galInfo') ? 'info' : '';
+  if (view === 'system') return searching ? 'search' : placing ? 'place' : isOpen('starInfo') ? 'info' : '';
+  if (view === 'planet') return replay ? 'replay' : picking ? 'pick' : isOpen('waitSheet') ? 'wait' : '';
+  return '';
 }
-function histSync() {
-  if (hRestoring || !galaxy || replay || player.tut >= 0) return;
-  const k = scrKey(); if (!k) return;
-  const top = hstack[hstack.length - 1];
-  if (top && top.k === k) return;
-  if (!top) { const e = { k, n: ++hSeq }; hstack = [e]; try { history.replaceState({ kh: e.n, k }, ''); } catch (er) {} return; }
-  const e = { k, n: ++hSeq }; hstack.push(e); if (hstack.length > 60) hstack.shift();
-  try { history.pushState({ kh: e.n, k }, ''); } catch (er) {}
+function scrNow() {
+  if (!started || !galaxy) return null;
+  const page = H_PAGES.find(isOpen) || '', o = { v: view, sy: null, p: null, rock: null, page, modal: H_MODALS.find(isOpen) || '', sub: page ? '' : subNow() };
+  if (view === 'planet' || view === 'ground') { if (!cur) return null; o.p = cur; o.sy = cur.sy; if (view === 'ground') o.i = G.i; }
+  else if (view !== 'galaxy') o.sy = sys;
+  if (view === 'appraise') o.rock = curRock;
+  if (view === 'appraise' || view === 'lab') o.ret = [returnTo, returnVault];
+  return o;
 }
-function histOpen(k) {
-  closeOverlays(); if ($('spdMenu').style.display === 'block') closeSpd();
-  const sysOf = id => { const e = galaxy.systems[+id]; return e && e.sys; };
-  if (k === 'galaxy') { if (view !== 'galaxy') openGalaxy(); else hideSheets(); }
-  else if (k === 'vault') { if (view !== 'galaxy') openGalaxy(); openVault(); }
-  else if (k === 'lab') { if (view !== 'lab') openLab(); }
-  else if (k === 'stars') openStars();
-  else if (k === 'rec') { renderRecords(); $('records').style.display = 'block'; }
-  else if (k === 'me') openMyPage();
-  else if (k[0] === 's') { const sy = sysOf(k.slice(1)); if (!sy) return false; sys = sy; showSystem(); }
-  else if (k[0] === 'p') { const [a, b] = k.slice(1).replace('g', '').split('|'), sy = sysOf(a), p = sy && sy.planets[+b]; if (!p) return false; sys = sy; openPlanet(p); }
-  return true;
+const scrSame = (a, b) => ['v', 'sy', 'p', 'rock', 'sub', 'page', 'modal'].every(k => a[k] === b[k]);
+const scrFleet = a => !!a.modal || !a.page && H_FLEET.includes(a.sub);
+const scrOk = a => (!a.sy || allSystems().includes(a.sy)) && (!a.p || a.sy.planets.includes(a.p)) && (!a.rock || vault.includes(a.rock));   // 星が還った・原石を置いた などで、もうない画面は飛ばす
+function scrMemo() { return { min: minimized, tab, y: H_PAGES.filter(isOpen).map(id => $(id).scrollTop)[0] || 0 }; }   // 戻ったときに、たたみ具合・タブ・読んでいた位置もそろえる
+function histMemo() { const n = scrNow(), t = hstack[hstack.length - 1]; if (n && t && scrSame(n, t)) t.d = scrMemo(); }
+// user：指で操作した直後か（出来事などで勝手に変わったときは、積まずに入れかえる）
+function histSync(user) {
+  user = user || hUser;
+  const n = scrNow(); if (!n) return;
+  const t = hstack[hstack.length - 1];
+  if (!t) hstack.push(n);
+  else if (!scrSame(n, t)) {
+    const over = n.modal && !t.modal, swap = !over && (scrFleet(t) || hSwap || !user && !scrFleet(n));
+    if (swap) hstack[hstack.length - 1] = n;
+    else { hstack.push(n); hfwd = []; if (hstack.length > 60) hstack.shift(); try { history.pushState({ kh: ++hIdx }, ''); } catch (e) {} }
+    while (hstack.length > 1) { const u = hstack[hstack.length - 2]; if (scrSame(u, n) || !scrOk(u)) hstack.splice(hstack.length - 2, 1); else break; }
+  }
+  hSwap = false;
+  hstack[hstack.length - 1].d = scrMemo();
+  const on = hstack.length > 1 || view !== 'galaxy'; if (isOpen('btnPrev') !== on) { $('btnPrev').style.display = on ? 'block' : 'none'; layout(true); }
 }
+// 1つ前がないとき（開き直したあとなど）は、親の画面へ
+function scrParent(a) {
+  const b = { v: a.v, sy: a.sy, p: a.p, rock: a.rock, ret: a.ret, i: a.i, sub: '', page: '', modal: '' };
+  if (a.modal) return { ...b, page: a.page, sub: H_FLEET.includes(a.sub) ? '' : a.sub };
+  if (a.page || a.sub) return b;
+  if (a.v === 'galaxy') return null;
+  if (a.v === 'ground') return { ...b, v: 'planet' };
+  return a.v === 'planet' || a.v === 'appraise' && a.sy ? { ...b, v: 'system', p: null, rock: null } : { ...b, v: 'galaxy', sy: null, p: null, rock: null };
+}
+function goPrev() {
+  if (isOpen('spdMenu')) { closeSpd(); return true; }
+  histSync(true);
+  const a = hstack[hstack.length - 1]; if (!a) return false;
+  let i = hstack.length - 2; while (i >= 0 && (!scrOk(hstack[i]) || scrSame(hstack[i], a))) i--;
+  const b = i >= 0 ? hstack[i] : scrParent(a); if (!b) return false;
+  hstack = i >= 0 ? hstack.slice(0, i + 1) : [b]; hfwd.push(a);
+  save(); openScr(b); return true;
+}
+function openScr(b) {
+  const d = b.d;
+  if (replay) endReplay();
+  if (picking) { picking = false; showMsg(''); }
+  // 上にかぶさっているものから閉じる
+  if (isOpen('welcome') && b.modal !== 'welcome') closeWelcome();
+  if (isOpen('rename')) closeRename();
+  if (isOpen('galDone')) closeGalDone();
+  for (const id of ['pickSys', 'tutBook', 'chron']) $(id).style.display = 'none';
+  if (isOpen('inbox') && b.page !== 'inbox') { inbox.forEach(x => { x.read = true; }); updateBadge(); }
+  for (const id of H_PAGES) if (id !== b.page) $(id).style.display = 'none';
+  // 土台：同じ場所なら、そのまま。違えば、ひらき直す
+  const here = view === b.v && (b.v === 'galaxy' || b.v === 'lab' || (b.v === 'system' ? sys === b.sy : b.v === 'appraise' ? curRock === b.rock : cur === b.p));
+  if (!here || !b.page && subNow() !== (b.sub === 'vault' || b.sub === 'dev' ? b.sub : '')) {
+    if (b.v === 'galaxy') openGalaxy();
+    else {
+      sys = b.sy;
+      if (b.v === 'system') showSystem();
+      else if (b.v === 'planet') openPlanet(b.p);
+      else if (b.v === 'ground') { openPlanet(b.p); openGround(b.p, b.i); }
+      else if (b.v === 'lab') openLab();
+      else if (b.v === 'appraise') openAppraise(b.rock);
+      if (b.ret) [returnTo, returnVault] = b.ret;
+    }
+    if (b.sub === 'vault') openVault();
+    if (b.sub === 'dev') openDevices();
+  } else if (!b.page && b.v !== 'galaxy' && ![...document.querySelectorAll('.sheet')].some(x => isOpen(x.id))) restoreSheet();
+  if (b.page && !isOpen(b.page)) {
+    if (b.page === 'inbox') openInbox(); else if (b.page === 'mypage') openMyPage(); else if (b.page === 'starsPage') openStars();
+    else { renderRecords(); $('records').style.display = 'block'; }
+    if (d) $(b.page).scrollTop = d.y;
+  }
+  const n = scrNow(); if (n) { n.d = d; hstack[hstack.length - 1] = n; }
+  queueMicrotask(() => {   // layout() の「たたんだ状態から始める」のあとに
+    if (!b.page && d && b.v !== 'galaxy' && !b.sub) {
+      if (view === 'planet' && cur && cur.state !== 'done' && d.tab !== tab) setTab(d.tab);
+      if (!(player.tut >= 0)) setMin(d.min);
+    }
+    if (b.sub) setMin(false);
+    histSync(); navSync();
+  });
+}
+$('btnPrev').addEventListener('click', goPrev);
+// ページの左上に、いつも見える「‹ 戻る」
+for (const id of H_PAGES) { const b = document.createElement('button'); b.className = 'pgBack'; b.textContent = '‹ 戻る'; b.addEventListener('click', goPrev); $(id).prepend(b); }
+for (const ev of ['pointerdown', 'click']) addEventListener(ev, histMemo, true);
+for (const ev of ['click', 'pointerup']) addEventListener(ev, () => { hUser = true; setTimeout(() => { histSync(true); hUser = false; }, 0); }, true);   // hUser：定期の確かめが先に走っても、操作のぶんを取りこぼさない
+setInterval(() => histSync(), 350);
+addEventListener('keydown', e => { if (e.key === 'Escape' && started) goPrev(); });
+// スマホの戻るしぐさ・ブラウザの戻る：1回で1つ前へ。いちばん最初の画面では、ひと声かけてから閉じる
+try { hIdx = (history.state && history.state.kh) || 0; history.replaceState({ kh: hIdx }, ''); } catch (e) {}
+function histStart() { try { history.pushState({ kh: ++hIdx }, ''); } catch (e) {} }   // はじめた直後に1つ積み、うっかり閉じないように
 addEventListener('popstate', e => {
-  const n = e.state && e.state.kh; if (!n || player.tut >= 0 || replay) return;
-  let i = hstack.findIndex(x => x.n === n);
-  if (i < 0) { if (!e.state.k) return; hstack.push({ k: e.state.k, n }); i = hstack.length - 1; }   // 「進む」で来たとき
-  save(); hRestoring = true;
-  let ok = false; try { ok = histOpen(hstack[i].k); } catch (er) {}
-  hstack = hstack.slice(0, i + 1);
-  if (!ok) hstack[i].k = scrKey() || hstack[i].k;
-  setTimeout(() => { hRestoring = false; navSync(); }, 60);
+  const i = (e.state && e.state.kh) || 0, back = i < hIdx; hIdx = i;
+  if (!started) return;
+  if (hLeave) { history.back(); return; }
+  if (!back) { const f = hfwd.pop(); if (f && scrOk(f) && !scrFleet(f)) { hstack.push(f); openScr(f); } return; }
+  if (goPrev()) return;
+  if (performance.now() < hAskT) { hLeave = 1; setTimeout(() => { hLeave = 0; }, 1500); history.back(); return; }
+  hAskT = performance.now() + 3500; showMsg('ここが、はじまりの画面', 'もう一度戻ると、ゲームを閉じる', 3);
 });
-function closeOverlays() { $('records').style.display = 'none'; $('mypage').style.display = 'none'; $('starsPage').style.display = 'none'; }
+function closeOverlays() { for (const id of [...H_PAGES, 'chron']) $(id).style.display = 'none'; }
 function openVault() {
   hideSheets(); setNav(true, 'vault'); selSys = null;
   $('vsHead').textContent = `保管庫 ${vault.length}/${vaultCap()}`;
@@ -2338,7 +2411,7 @@ function openInbox() {
   $('inbox').style.display = 'block';
 }
 $('btnInbox').addEventListener('click', openInbox);
-$('inboxClose').addEventListener('click', () => { inbox.forEach(x => { x.read = true; }); updateBadge(); save(); $('inbox').style.display = 'none'; });
+$('inboxClose').addEventListener('click', goPrev);   // 読んだ印は openScr で
 $('inboxList').addEventListener('click', e => {
   const c = e.target.closest('button[data-care]');
   if (c) { const [sid, nm] = c.dataset.care.split('|'); const ent = galaxy.systems[+sid]; const p = ent && ent.sys && ent.sys.planets.find(q => q.name === nm); $('inbox').style.display = 'none'; if (p) { sys = ent.sys; openPlanet(p); } return; }
@@ -2389,7 +2462,7 @@ function showWelcome() {
 }
 let wcHidden = [];
 function closeWelcome() { $('welcome').style.display = 'none'; wcHidden.forEach(e => { e.style.display = 'block'; }); wcHidden = []; }
-$('wcClose').addEventListener('click', closeWelcome);
+$('wcClose').addEventListener('click', goPrev);
 $('wcInbox').addEventListener('click', () => { closeWelcome(); openInbox(); });
 function openGalaxy() {
   view = 'galaxy'; cur = null; curRock = null; placing = null; sys = null; selSys = null; layout();
@@ -2445,7 +2518,7 @@ function openGalInfo(e) {
   $('giGo').textContent = locked ? '星々の神になると開く' : e.sys ? 'この星系へ' : 'この星系を育てる';
   hideSheets(); setNav(true, 'galaxy'); $('galInfo').style.display = 'block';
 }
-$('giClose').addEventListener('click', () => { $('galInfo').style.display = 'none'; selSys = null; });
+$('giClose').addEventListener('click', goPrev);
 $('giGo').addEventListener('click', () => { const e = selSys; if (!e) return; if (e.sys) { sys = e.sys; showSystem(); } else newSystem(e); });
 function nearestSystem(x, y) {
   let best = null, bd = 34;
@@ -2683,7 +2756,7 @@ function renderPlaceBar() {
   $('plOk').disabled = false;
 }
 $('plOk').addEventListener('click', () => { if (placing && placing.sel != null) place(placing.sel); });
-$('plCancel').addEventListener('click', () => { if (!placing) return; showHint(''); showSystem(); });
+$('plCancel').addEventListener('click', () => { if (!placing) return; showHint(''); goPrev(); });
 function place(rr) {
   const r = placing.rock; placing = null; showHint('');
   vault = vault.filter(x => x !== r); r.placed = true; r.k = sys.rocks.length; sys.rocks.push(r);
@@ -2699,6 +2772,7 @@ function openAppraise(r) {
   $('apPlace').disabled = false; $('apPlace').textContent = 'この原石を置く';   // 銀河の保管庫からでも、置き先の星系を選んで置ける（第36版）
   setNav(false); view = 'appraise'; curRock = r; scale = 0; scaleTarget = 1; layout();
   hideSheets(); $('appraise').style.display = 'block';
+  $('btnBack').style.display = 'none';
   $('info').innerHTML = `<b>${r.label}を鑑定する</b><br>${COMPS[r.main].look}原石`;
   apStroke = 0; apScan = 0; pad = null; trail.length = 0;
   showHint(records.length === 0 ? '研磨パッドで原石を撫でよう<br><span style="font-size:12.5px;opacity:.75">ゲージがたまると、中身が透けて見える</span>' : '撫でてゲージをため、スキャンしよう');
@@ -2719,7 +2793,7 @@ function updateAppraise() {
   $('apCost').textContent = r.clarity >= 1 ? '' : `なでてゲージがたまるとスキャンする。1回で鑑定の力を${Math.round(SCAN_COST / skill() * GRIND_COST[dev('grinder')] * 100)}%使う`;
 }
 function refreshAp() { if (view === 'lab') renderLab(); else updateAppraise(); }
-$('apBack').addEventListener('click', goBack);
+$('apBack').addEventListener('click', goPrev);
 $('apPlace').addEventListener('click', () => { const r = curRock; save(); if (returnTo === 'galaxy' || !sys) { openPickSys(r); return; } showSystem(); startPlacing(r); });
 // 鑑定：研磨パッドで撫でると「研磨ゲージ」がたまり、満タンになると観測装置がスキャンする。
 // 鑑定の力はスキャンのときだけ使う（軽く触れただけでは減らない）
@@ -3268,46 +3342,67 @@ function setInfo(p) {
   if (pwm) renderPower(p);
 }
 $('peek').addEventListener('click', () => setMin(false));
-// どのメニューにも、上のつまみを付ける。タップで閉じて、画面いっぱいに眺められる
-document.querySelectorAll('.sheet').forEach(sh => {
-  if (sh.id === 'welcome') return;
-  const g = document.createElement('button'); g.className = 'grip'; g.setAttribute('aria-label', 'メニューを閉じる');
-  // つまみを下へスワイプすると、指についてきて、離すと閉じる（少しだけなら元に戻る）
-  let drag = null, moved = false;
-  const tall = sh.id === 'panel';   // 気配と御業のパネルは、押し上げると広がる（第53版）
-  g.addEventListener('pointerdown', e => { drag = { y: e.clientY, t: performance.now(), dy: 0, h0: sh.offsetHeight, hn: tall ? panelH().n : 0, hx: tall ? panelH().x : 0 }; moved = false; g.setPointerCapture(e.pointerId); sh.classList.add('dragging'); });
-  g.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const raw = e.clientY - drag.y; if (Math.abs(raw) > 6) moved = true;
-    if (tall) {
-      const h = Math.max(drag.hn, Math.min(drag.hx, drag.h0 - raw)); sh.style.height = h + 'px';
-      drag.dy = Math.max(0, drag.hn - (drag.h0 - raw)); drag.h = h; pMore();
-    } else drag.dy = Math.max(0, raw);
-    sh.style.transform = `translateX(-50%) translateY(${drag.dy}px)`;
-  });
-  const end = e => {
-    if (!drag) return;
-    const d = drag; drag = null; sh.classList.remove('dragging');
-    const v = d.dy / Math.max(1, performance.now() - d.t);   // 指の速さ（px/ms）
-    if (tall && d.h !== undefined) {   // 広げる・戻すは、近いほうにぴたりと合わせる
-      const up = d.h - d.h0, wasTall = sh.classList.contains('tall');
-      sh.classList.toggle('tall', wasTall ? up > -60 : up > 40); sh.style.height = '';
-      if (d.dy > 0) sh.classList.remove('tall');
-    }
-    if (moved && (d.dy > 70 || (d.dy > 24 && v > 0.45))) { sh.style.transform = ''; setMin(true); }
-    else sh.style.transform = '';
-    if (tall) setTimeout(() => { layout(true); pMore(); }, 320);
-  };
-  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
-  g.addEventListener('click', () => { if (!moved) setMin(true); moved = false; });
-  sh.prepend(g);
-});
+// ---------- 下に弾いて閉じる（第59版で作り直した） ----------
+// つまみだけでなく、パネルのどこからでも。中身を送れるパネルは、いちばん上まで戻っているときに下へ弾くと閉じる
+// 作業のパネルは「たたむ」（︿ で開く）。説明などの札（SW_CLOSE）とページは「閉じる」（1つ前の画面へ）
+const SW_CLOSE = ['galInfo', 'starInfo', 'devices', 'vaultSheet', 'waitSheet', 'welcome'];
+document.querySelectorAll('.sheet').forEach(sh => { const g = document.createElement('button'); g.className = 'grip'; g.setAttribute('aria-label', 'メニューを閉じる'); g.addEventListener('click', () => swClose(sh)); sh.prepend(g); });
+function swClose(box) { if (box.classList.contains('sheet') && !SW_CLOSE.includes(box.id)) setMin(true); else goPrev(); }
+let sw = null, swEat = 0;
+const swMove = (b, y) => { b.style.transform = `${b.classList.contains('sheet') ? 'translateX(-50%) ' : ''}translateY(${y}px)`; };
+function swStart(el, x, y, ev) {
+  sw = null; if (!el || !el.closest) return;
+  if (el.closest('#peek')) { sw = { peek: true, x, y }; return; }
+  const box = el.closest('.sheet,#inbox,#mypage,#records,#starsPage,#chron,.rnCard'), grip = !!el.closest('.grip');
+  if (!box || el.closest('input[type=range],textarea')) return;
+  if (!grip) for (let q = el; q && q !== box.parentNode; q = q.parentNode) if (q.scrollTop > 0 && q.scrollHeight > q.clientHeight + 1) return;   // 中身を送っている途中
+  const pn = box.id === 'panel', tall = box.classList.contains('tall'), h0 = box.offsetHeight;
+  sw = { box, grip, x, y, dy: 0, T: 0, on: false, pn, tall, h0, n: tall ? panelH().n : h0, mx: pn ? Math.max(h0, panelH().x) : h0, pts: [[ev.timeStamp, y]] };
+}
+function swGo(x, y, ev) {
+  if (!sw) return;
+  const dx = x - sw.x, dy = y - sw.y, stop = () => { if (ev.cancelable) ev.preventDefault(); };
+  if (sw.peek) { if (dy < -14) { sw = null; swEat = performance.now(); setMin(false); } return; }
+  if (!sw.peek) { sw.pts.push([ev.timeStamp, y]); if (sw.pts.length > 30) sw.pts.shift(); }
+  if (!sw.on) {
+    if (sw.grip ? Math.abs(dy) > 5 : dy > 6 && dy > Math.abs(dx) * 1.2) { sw.on = true; sw.box.classList.add('dragging'); hideTip(); if (qaK) hideQa(); }
+    else { if (!sw.grip && (dy < -6 || Math.abs(dx) > 10)) sw = null; else if (dy > 0 && dy >= Math.abs(dx)) stop(); return; }
+  }
+  stop();
+  sw.dy = dy;
+  if (sw.pn) { sw.box.style.height = Math.max(sw.n, Math.min(sw.mx, sw.h0 - dy)) + 'px'; pMore(); }   // 気配と御業のパネルは、押し上げると広がる
+  sw.T = Math.max(0, dy - (sw.h0 - sw.n)); swMove(sw.box, sw.T);
+}
+function swEnd(ev, cancel) {
+  const d = sw; sw = null; if (!d || !d.on) return;
+  swEat = performance.now();
+  const now = ev ? ev.timeStamp : performance.now(), z = d.pts[d.pts.length - 1], a = d.pts.filter(q => now - q[0] > 130).pop() || d.pts[0];   // 指を離す直前の速さ（px/ms）。ゆっくり持ってから弾いても伝わる
+  const v = (z[1] - a[1]) / Math.max(16, now - a[0]), b = d.box;
+  const shut = !cancel && (d.T > 60 || d.T > 10 && v > 0.25);
+  if (d.pn) { b.style.height = ''; b.classList.toggle('tall', !shut && (d.tall ? !(d.dy > 40 || v > 0.3) : d.dy < -40 || d.dy < -10 && v < -0.3)); setTimeout(() => { layout(true); pMore(); }, 320); }
+  b.classList.remove('dragging');
+  if (!shut) { if (!b.classList.contains('sheet')) { b.style.transition = 'transform .2s'; setTimeout(() => { b.style.transition = ''; }, 220); } b.style.transform = ''; return; }
+  if (b.classList.contains('sheet') && !SW_CLOSE.includes(b.id)) { b.style.transform = ''; setMin(true); return; }
+  b.style.transition = 'transform .18s ease-in'; swMove(b, innerHeight);
+  setTimeout(() => { goPrev(); b.style.transition = 'none'; b.style.transform = ''; requestAnimationFrame(() => { b.style.transition = ''; }); }, 180);
+}
+// 指の下の文字が書きかわって消えても動きが途切れないように、触れた要素そのもので受ける。時刻は、描画が重くてもずれないよう出来事の時刻を使う
+document.addEventListener('touchstart', e => {
+  if (e.touches.length > 1) { swEnd(null, true); return; }
+  const el = e.target, t0 = e.touches[0]; swStart(el, t0.clientX, t0.clientY, e); if (!sw) return;
+  const mv = q => { if (q.touches.length === 1) swGo(q.touches[0].clientX, q.touches[0].clientY, q); };
+  const off = q => { el.removeEventListener('touchmove', mv); el.removeEventListener('touchend', off); el.removeEventListener('touchcancel', off); swEnd(q, q.type === 'touchcancel'); };
+  el.addEventListener('touchmove', mv, { passive: false }); el.addEventListener('touchend', off); el.addEventListener('touchcancel', off);
+}, { passive: true });
+addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) swStart(e.target, e.clientX, e.clientY, e); });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && sw) { if (e.buttons) swGo(e.clientX, e.clientY, e); else swEnd(e, true); } });
+addEventListener('pointerup', e => { if (e.pointerType === 'mouse') swEnd(e); });
+addEventListener('click', e => { if (performance.now() - swEat < 120) { e.stopPropagation(); e.preventDefault(); } }, true);   // 弾いた指の下のボタンは押さない
 setInterval(() => { if (minimized) updatePeek(); }, 1000);
 $('btnBack').addEventListener('click', ev => {
   const c = ev.target.closest('[data-cr]'); if (!c && ev.target.closest('.crNow')) return;   // いまいる所は押しても動かない
   const to = c ? c.dataset.cr : view === 'system' ? 'galaxy' : view === 'ground' ? 'planet' : 'system';
   save();
-  if (to === 'back') { history.back(); return; }
   if (to === 'galaxy') openGalaxy(); else if (to === 'planet') openPlanet(cur); else { sys = sys || (cur && cur.sy); showSystem(); }
 });
 function setTab(t) {
@@ -3591,7 +3686,7 @@ function chronOfPlanet(p) {
 }
 document.addEventListener('click', e => { if (e.target.closest('.chrOpen') && cur) chronOfPlanet(cur); });
 document.addEventListener('click', e => { if (e.target.closest('.toChron') && cur) setTab('chron'); });
-$('chrClose').addEventListener('click', () => { $('chron').style.display = 'none'; });
+$('chrClose').addEventListener('click', goPrev);
 $('records').addEventListener('click', e => {
   const li = e.target.closest('li[data-chr]'); if (!li) return;
   const r = records[+li.dataset.chr]; if (r && r.log) openChron(r.name, r.log, `${r.star}・${r.type}`);
@@ -3856,7 +3951,7 @@ function openGround(p, i) {
   fillPlanet(p); groundText();
   $('groundBar').style.display = 'block';
 }
-$('gBack').addEventListener('click', () => openPlanet(cur));
+$('gBack').addEventListener('click', goPrev);
 function groundKind() {
   const p = G.p, i = G.i, d = p.h[i] - p.sea, c = [col[i * 3], col[i * 3 + 1], col[i * 3 + 2]], L = lifeVis(p);
   const bright = (c[0] + c[1] + c[2]) / 3, green = c[1] > c[0] + 8 && c[1] > c[2];
@@ -4128,7 +4223,7 @@ function openStarInfo(S, sy) {
   $('siSpec').innerHTML = starSpecHTML(S, sy);
   hideSheets(); $('starInfo').style.display = 'block';
 }
-$('siClose').addEventListener('click', () => { $('starInfo').style.display = 'none'; if (view === 'system') $('tray').style.display = 'block'; });
+$('siClose').addEventListener('click', goPrev);
 function showHint(html) { $('hint').innerHTML = html; $('hint').style.opacity = html ? .85 : 0; }
 let msgTimer = null;
 const msgTall = () => [...document.querySelectorAll('.sheet')].some(e => e.style.display === 'block' && !minimized && e.getBoundingClientRect().top < 250)
@@ -4246,7 +4341,8 @@ cv.addEventListener('pointerup', e => {
   if ((view === 'appraise' || view === 'lab') && mode === 'rub') used = true;
   if (view === 'planet' && tap && !picking && prayAt && cur && cur.prayers > 0 && Math.hypot(e.clientX - prayAt[0], e.clientY - prayAt[1]) < prayAt[2] + 30) { used = true; $('btnPray').click(); }
   if (view === 'planet' && tap && picking) { used = true; const i = pickVertex(e.clientX, e.clientY); picking = false; showMsg(''); if (i >= 0) openGround(cur, i); else setMin(false); }
-  if (tap && !used && ptrs.size === 0) setMin(!minimized);
+  // 説明などの札が出ていれば閉じる。作業のパネルなら、たたむ・開く
+  if (tap && !used && ptrs.size === 0) { if (SW_CLOSE.some(isOpen)) goPrev(); else if (view !== 'galaxy') setMin(!minimized); }
   if (ptrs.size === 0) { mode = null; downHit = null; }
 });
 cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); if (ptrs.size === 0) mode = null; });
@@ -5103,12 +5199,12 @@ function renderRecords() {
     : '<li style="text-align:center;opacity:.6;line-height:1.9">まだ記録はない<br><small>星の時が流れきると、ここに残っていく</small></li>';
 }
 $('btnRec').addEventListener('click', () => { renderRecords(); $('records').style.display = 'block'; });
-$('gdStay').addEventListener('click', closeGalDone);
+$('gdStay').addEventListener('click', goPrev);
 $('gdNext').addEventListener('click', () => {
   if (!gdArm) { gdArm = true; $('gdConfirm').style.display = 'block'; $('gdNext').textContent = '旅立つ'; return; }
   nextGalaxy();
 });
-$('btnRecClose').addEventListener('click', () => { $('records').style.display = 'none'; navSync(); });
+$('btnRecClose').addEventListener('click', goPrev);
 
 // ---------- はじまり ----------
 if (SAMPLE) {   // 見本の銀河にいることを、いつも小さく示す
@@ -5128,7 +5224,7 @@ $('intro').addEventListener('click', () => {
   initAudio();
   $('intro').style.opacity = 0;
   setTimeout(() => { $('intro').style.display = 'none'; }, 1400);
-  openGalaxy();
+  openGalaxy(); histStart();
   setTimeout(showWelcome, 900);
 });
 updateBadge();
